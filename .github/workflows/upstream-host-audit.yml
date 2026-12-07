@@ -1,0 +1,78 @@
+name: Auditoría host upstream
+on:
+  push:
+    branches: ["codex/f0-coordination"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: upstream-audit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  nacht-host:
+    name: NACHTFAHRT v1.0.2 sin cambios
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Obtener SinteSerrano
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Obtener upstream exacto
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: FartyPants/fm1-nachtfahrt
+          ref: 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+          path: .audit/nachtfahrt
+          persist-credentials: false
+      - name: Registrar entorno e identidad
+        shell: bash
+        run: |
+          mkdir -p .audit/evidence
+          {
+            date -u
+            uname -a
+            printf 'SinteSerrano: '
+            git rev-parse HEAD
+            printf 'Upstream: '
+            git -C .audit/nachtfahrt rev-parse HEAD
+            printf 'ImageOS=%s ImageVersion=%s\n' "$ImageOS" "$ImageVersion"
+            cc --version
+            python3 --version
+            node --version
+          } > .audit/evidence/environment.txt
+          test "$(git -C .audit/nachtfahrt rev-parse HEAD)" = 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+      - name: Preparar dependencia local de fuentes
+        shell: bash
+        run: |
+          python3 -m venv .audit/venv
+          .audit/venv/bin/python -m pip install Pillow==12.0.0 > .audit/evidence/dependencies.txt 2>&1
+          .audit/venv/bin/python -m pip freeze >> .audit/evidence/dependencies.txt
+      - name: Ejecutar suite host original
+        shell: bash
+        run: |
+          export PATH="$GITHUB_WORKSPACE/.audit/venv/bin:$PATH"
+          cd .audit/nachtfahrt
+          bash tests/run_tests.sh 2>&1 | tee ../evidence/tests.txt
+      - name: Registrar omisiones e integridad del checkout
+        if: always()
+        shell: bash
+        run: |
+          {
+            printf '%s\n' 'Sin build pi32v2, sin amb.fwsc, sin stock V15/V16, sin emcc y sin dispositivo.'
+            printf '%s\n' 'Los skips del upstream no satisfacen los gates de firmware/WASM/hardware.'
+            git -C .audit/nachtfahrt diff --exit-code
+            git -C .audit/nachtfahrt status --short
+          } > .audit/evidence/scope.txt
+      - name: Conservar logs y renders de la sonda
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: nacht-host-audit
+          path: |
+            .audit/evidence/
+            .audit/nachtfahrt/build/host/*.log
+            .audit/nachtfahrt/build/scenarios/
+          include-hidden-files: true
+          retention-days: 14
