@@ -39,6 +39,7 @@ jobs:
             git -C .audit/sdk status --short
             find .audit/sdk -maxdepth 2 -type f \( -iname '*license*' -o -iname '*notice*' -o -iname 'copying*' \)
           } | tee .audit/evidence/sdk-inventory.txt
+          test "$(git -C .audit/sdk rev-parse HEAD)" = d179b4484759423312073f5fbb232501aa491047
           license_found=0
           for license_file in LICENSE LICENSE.txt LICENSE.md COPYING; do
             if test -f ".audit/sdk/$license_file"; then
@@ -80,6 +81,22 @@ jobs:
           cd .audit/nachtfahrt
           python3 tools/build.py 2>&1 | tee ../evidence/build-package.txt
           sha256sum build/amb.bin build/loader/ota.bin build/amb.fwsc | tee ../evidence/package-hashes.txt
+          git diff --exit-code
+      - name: Probar actualización con modelos host
+        shell: bash
+        run: |
+          export PATH="$GITHUB_WORKSPACE/.audit/venv/bin:$PATH"
+          cd .audit/nachtfahrt
+          {
+            cc -o build/ota_test tests/ota_test.c
+            build/ota_test build/amb.fwsc
+            head -c 100000 build/amb.bin > build/old_app.bin
+            python3 tools/fm1pkg_make.py build/old_app.bin build/loader/ota.bin build/old.fwsc
+            cc -o build/ldr_test tests/ldr_test.c
+            build/ldr_test build/old.fwsc build/amb.fwsc
+            python3 tests/install_test.py
+            echo "Sin paquetes stock V15/V16: pins/retorno stock no verificados."
+          } 2>&1 | tee ../evidence/update-tests.txt
           git diff --exit-code
       - name: Conservar solo evidencia, sin SDK ni binarios
         if: always()
