@@ -1,0 +1,53 @@
+name: Inventario del entorno F1
+on:
+  push:
+    branches: ["codex/f1-baseline"]
+    paths: [".github/workflows/f1-environment.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Verificar fuente e inventariar imagen oficial
+        shell: bash
+        run: |
+          mkdir -p .baseline/evidence
+          {
+            date -u
+            git rev-parse HEAD
+            git ls-tree HEAD third_party/nachtfahrt
+            git -C third_party/nachtfahrt rev-parse HEAD
+            git -C third_party/nachtfahrt status --short
+            docker version
+          } > .baseline/evidence/host.txt
+          test "$(git -C third_party/nachtfahrt rev-parse HEAD)" = 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+          docker pull --platform linux/amd64 emscripten/emsdk:6.0.13
+          docker image inspect emscripten/emsdk:6.0.13 > .baseline/evidence/image.json
+          docker image inspect --format '{{index .RepoDigests 0}} {{.Architecture}} {{.Os}}' emscripten/emsdk:6.0.13 | tee .baseline/evidence/image-digest.txt
+          docker run --rm --platform linux/amd64 -v "$PWD/.baseline:/work" -w /work emscripten/emsdk:6.0.13 bash -c '
+            set -e
+            {
+              cat /etc/os-release
+              python3 --version
+              cc --version
+              node --version
+              emcc --version
+              python3 -m pip --version
+            } | tee /work/evidence/container.txt
+            python3 -m pip download --only-binary=:all: --no-deps Pillow==12.0.0 -d /work/wheels
+            sha256sum /work/wheels/*.whl | tee /work/evidence/wheel.sha256
+          '
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: f1-environment-inventory
+          path: .baseline/evidence
+          include-hidden-files: true
+          retention-days: 14
