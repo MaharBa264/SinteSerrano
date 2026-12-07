@@ -37,6 +37,11 @@ jobs:
           export PATH="$GITHUB_WORKSPACE/.audit/venv/bin:$PATH"
           cd .audit/nachtfahrt
           CC="cc -g" sh host/build_host.sh 2>&1 | tee ../evidence/build-host.txt
+          {
+            cc -O2 -std=c99 -D_GNU_SOURCE -DEN_HOST -Ifirmware/src -Ifirmware/src/dsp -Ibuild/gen -dM -E host/amb_host.c | awk '/FORTIFY/'
+            nm --defined-only build/host/amb_host | awk '$NF == "read" || $NF == "write" || $NF == "waitpid" || $NF == "_exit"'
+            objdump -d --disassemble=read build/host/amb_host
+          } | tee ../evidence/libc-symbols.txt
       - name: Observar CPU y procesos del escenario aislado
         shell: bash
         run: |
@@ -88,7 +93,7 @@ jobs:
               puts("DIRECT START P_TUNE=0, 6890 bloques");
               fflush(stdout);
               orph_run(P_TUNE, 0, energy, &hash);
-              printf("DIRECT END hash=%08x\\n", hash);
+              printf("DIRECT END hash=%08x\n", hash);
               return 0;
           }
           C
