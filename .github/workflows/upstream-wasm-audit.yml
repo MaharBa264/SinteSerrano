@@ -1,0 +1,73 @@
+name: Auditoría WASM upstream
+on:
+  push:
+    branches: ["codex/f0-platform"]
+    paths: [".github/workflows/upstream-wasm-audit.yml"]
+  pull_request:
+    paths: [".github/workflows/upstream-wasm-audit.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: upstream-wasm-audit-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+jobs:
+  nacht-wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Obtener upstream exacto
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: FartyPants/fm1-nachtfahrt
+          ref: 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+          path: .audit/nachtfahrt
+          persist-credentials: false
+      - name: Obtener Emscripten SDK fijado
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: emscripten-core/emsdk
+          ref: 35659964bc2762fffec0d257997fb61475f765b7 # 6.0.13
+          path: .audit/emsdk
+          persist-credentials: false
+      - name: Preparar entorno local del job
+        shell: bash
+        run: |
+          mkdir -p .audit/evidence
+          {
+            date -u
+            uname -a
+            git -C .audit/nachtfahrt rev-parse HEAD
+            git -C .audit/emsdk rev-parse HEAD
+            printf 'ImageOS=%s ImageVersion=%s\n' "$ImageOS" "$ImageVersion"
+            python3 --version
+            node --version
+          } > .audit/evidence/environment.txt
+          test "$(git -C .audit/nachtfahrt rev-parse HEAD)" = 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+          python3 -m venv .audit/venv
+          .audit/venv/bin/python -m pip install --report .audit/evidence/pip-report.json Pillow==12.0.0 > .audit/evidence/dependencies.txt 2>&1
+          .audit/emsdk/emsdk install 6.0.13 > .audit/evidence/emsdk-install.txt 2>&1
+          .audit/emsdk/emsdk activate 6.0.13 >> .audit/evidence/emsdk-install.txt 2>&1
+      - name: Compilar y probar las dos envolturas web
+        shell: bash
+        run: |
+          source .audit/emsdk/emsdk_env.sh
+          export PATH="$GITHUB_WORKSPACE/.audit/venv/bin:$PATH"
+          emcc --version > .audit/evidence/emcc-version.txt
+          cd .audit/nachtfahrt
+          {
+            sh web/emu/build.sh
+            node tests/host/emu_test.mjs build/emu/amb.wasm
+            sh web/app/build.sh
+            node tests/host/app_test.mjs build/app/amb.wasm
+            sha256sum build/emu/amb.wasm build/app/amb.wasm
+            git diff --exit-code
+          } 2>&1 | tee ../evidence/wasm-tests.txt
+      - name: Conservar evidencia
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: nacht-wasm-audit
+          path: .audit/evidence/
+          include-hidden-files: true
+          retention-days: 14
