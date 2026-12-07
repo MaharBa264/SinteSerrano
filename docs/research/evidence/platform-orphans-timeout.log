@@ -1,0 +1,309 @@
+2026-12-07T18:26:14.1531522Z Current runner version: '2.338.2'
+2026-12-07T18:26:14.1568583Z ##[group]Runner Image Provisioner
+2026-12-07T18:26:14.1570201Z Hosted Compute Agent
+2026-12-07T18:26:14.1571378Z Version: 20261111.635
+2026-12-07T18:26:14.1572496Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-07T18:26:14.1573973Z Build Date: 2026-11-11T01:49:01Z
+2026-12-07T18:26:14.1575248Z Worker ID: {01830327-d869-41d0-9eab-1b2f5f81422d}
+2026-12-07T18:26:14.1576584Z Region: eastus
+2026-12-07T18:26:14.1577713Z Cloud: Azure
+2026-12-07T18:26:14.1578725Z ##[endgroup]
+2026-12-07T18:26:14.1581916Z ##[group]Operating System
+2026-12-07T18:26:14.1583114Z Ubuntu
+2026-12-07T18:26:14.1584060Z 24.04.5
+2026-12-07T18:26:14.1585090Z LTS
+2026-12-07T18:26:14.1586075Z ##[endgroup]
+2026-12-07T18:26:14.1587090Z ##[group]Runner Image
+2026-12-07T18:26:14.1588338Z Image: ubuntu-24.04
+2026-12-07T18:26:14.1589677Z Version: 20261129.29.1
+2026-12-07T18:26:14.1591990Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-07T18:26:14.1595248Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-07T18:26:14.1597113Z ##[endgroup]
+2026-12-07T18:26:14.1598993Z ##[group]GITHUB_TOKEN Permissions
+2026-12-07T18:26:14.1602306Z Contents: read
+2026-12-07T18:26:14.1603325Z Metadata: read
+2026-12-07T18:26:14.1604404Z ##[endgroup]
+2026-12-07T18:26:14.1607568Z Secret source: Actions
+2026-12-07T18:26:14.1609280Z Cache mode: write
+2026-12-07T18:26:14.1611187Z Prepare workflow directory
+2026-12-07T18:26:14.2088752Z Prepare all required actions
+2026-12-07T18:26:14.2160410Z Getting action download info
+2026-12-07T18:26:14.4488883Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-07T18:26:14.6253914Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-07T18:26:14.8444288Z Complete job name: orphans
+2026-12-07T18:26:14.9332872Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-07T18:26:14.9333959Z with:
+2026-12-07T18:26:14.9334425Z   repository: FartyPants/fm1-nachtfahrt
+2026-12-07T18:26:14.9335035Z   ref: 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+2026-12-07T18:26:14.9335634Z   path: .audit/nachtfahrt
+2026-12-07T18:26:14.9336146Z   persist-credentials: false
+2026-12-07T18:26:14.9340317Z   token: ***
+2026-12-07T18:26:14.9340831Z   ssh-strict: true
+2026-12-07T18:26:14.9341340Z   ssh-user: git
+2026-12-07T18:26:14.9341827Z   clean: true
+2026-12-07T18:26:14.9342334Z   sparse-checkout-cone-mode: true
+2026-12-07T18:26:14.9342866Z   fetch-depth: 1
+2026-12-07T18:26:14.9343303Z   fetch-tags: false
+2026-12-07T18:26:14.9343760Z   show-progress: true
+2026-12-07T18:26:14.9344210Z   lfs: false
+2026-12-07T18:26:14.9344630Z   submodules: false
+2026-12-07T18:26:14.9345085Z   set-safe-directory: true
+2026-12-07T18:26:14.9345823Z ##[endgroup]
+2026-12-07T18:26:15.2119310Z Syncing repository: FartyPants/fm1-nachtfahrt
+2026-12-07T18:26:15.2122399Z ##[group]Getting Git version info
+2026-12-07T18:26:15.2123930Z Working directory is '/home/runner/work/SinteSerrano/SinteSerrano/.audit/nachtfahrt'
+2026-12-07T18:26:15.2126114Z [command]/usr/bin/git version
+2026-12-07T18:26:15.2263790Z git version 2.56.1
+2026-12-07T18:26:15.2269890Z ##[endgroup]
+2026-12-07T18:26:15.2287042Z Temporarily overriding HOME='/home/runner/work/_temp/3c49bd79-6f98-4803-8918-9f839e05c336' before making global git config changes
+2026-12-07T18:26:15.2288689Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T18:26:15.2293656Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SinteSerrano/SinteSerrano/.audit/nachtfahrt
+2026-12-07T18:26:15.2348731Z ##[group]Initializing the repository
+2026-12-07T18:26:15.2356132Z [command]/usr/bin/git init /home/runner/work/SinteSerrano/SinteSerrano/.audit/nachtfahrt
+2026-12-07T18:26:15.2482749Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-07T18:26:15.2485003Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-07T18:26:15.2486654Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-07T18:26:15.2487850Z hint: call:
+2026-12-07T18:26:15.2488657Z hint:
+2026-12-07T18:26:15.2489705Z hint: 	git config --global init.defaultBranch <name>
+2026-12-07T18:26:15.2490689Z hint:
+2026-12-07T18:26:15.2491629Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-07T18:26:15.2493196Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-07T18:26:15.2494397Z hint:
+2026-12-07T18:26:15.2495040Z hint: 	git branch -m <name>
+2026-12-07T18:26:15.2495794Z hint:
+2026-12-07T18:26:15.2496899Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-07T18:26:15.2498833Z Initialized empty Git repository in /home/runner/work/SinteSerrano/SinteSerrano/.audit/nachtfahrt/.git/
+2026-12-07T18:26:15.2519165Z [command]/usr/bin/git remote add origin https://github.com/FartyPants/fm1-nachtfahrt
+2026-12-07T18:26:15.2580050Z ##[endgroup]
+2026-12-07T18:26:15.2581700Z ##[group]Disabling automatic garbage collection
+2026-12-07T18:26:15.2584949Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-07T18:26:15.2662187Z ##[endgroup]
+2026-12-07T18:26:15.2663053Z ##[group]Setting up auth
+2026-12-07T18:26:15.2672293Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T18:26:15.2716876Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T18:26:15.3183699Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T18:26:15.3233932Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T18:26:15.3503436Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-07T18:26:15.3561197Z ##[endgroup]
+2026-12-07T18:26:15.3562225Z ##[group]Fetching the repository
+2026-12-07T18:26:15.3573861Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+2026-12-07T18:26:15.7389241Z From https://github.com/FartyPants/fm1-nachtfahrt
+2026-12-07T18:26:15.7391579Z  * branch            5c3d69c4a04421cf4d06390e31eed0bf1271cf92 -> FETCH_HEAD
+2026-12-07T18:26:15.7396157Z ##[endgroup]
+2026-12-07T18:26:15.7404931Z ##[group]Determining the checkout info
+2026-12-07T18:26:15.7407158Z ##[endgroup]
+2026-12-07T18:26:15.7408517Z [command]/usr/bin/git sparse-checkout disable
+2026-12-07T18:26:15.7491064Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-07T18:26:15.7544032Z ##[group]Checking out the ref
+2026-12-07T18:26:15.7549954Z [command]/usr/bin/git checkout --progress --force 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+2026-12-07T18:26:15.7891316Z Note: switching to '5c3d69c4a04421cf4d06390e31eed0bf1271cf92'.
+2026-12-07T18:26:15.7892786Z 
+2026-12-07T18:26:15.7893432Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-07T18:26:15.7894737Z changes and commit them, and you can discard any commits you make in this
+2026-12-07T18:26:15.7896024Z state without impacting any branches by switching back to a branch.
+2026-12-07T18:26:15.7896829Z 
+2026-12-07T18:26:15.7897407Z If you want to create a new branch to retain commits you create, you may
+2026-12-07T18:26:15.7898634Z do so (now or later) by using -c with the switch command. Example:
+2026-12-07T18:26:15.7899623Z 
+2026-12-07T18:26:15.7900123Z   git switch -c <new-branch-name>
+2026-12-07T18:26:15.7900724Z 
+2026-12-07T18:26:15.7901108Z Or undo this operation with:
+2026-12-07T18:26:15.7902313Z 
+2026-12-07T18:26:15.7902888Z   git switch -
+2026-12-07T18:26:15.7903662Z 
+2026-12-07T18:26:15.7904517Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-07T18:26:15.7905573Z 
+2026-12-07T18:26:15.7906380Z HEAD is now at 5c3d69c Lead in: Off at its top, the Lead plays only the keys and MIDI in
+2026-12-07T18:26:15.7910574Z ##[endgroup]
+2026-12-07T18:26:15.7961178Z [command]/usr/bin/git log -1 --format=%H
+2026-12-07T18:26:15.8004910Z 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+2026-12-07T18:26:15.8014960Z ##[group]Removing auth
+2026-12-07T18:26:15.8018604Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T18:26:15.8063186Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T18:26:15.8315494Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T18:26:15.8351197Z http.https://github.com/.extraheader
+2026-12-07T18:26:15.8361229Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-07T18:26:15.8406667Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T18:26:15.8639794Z ##[endgroup]
+2026-12-07T18:26:15.8900062Z ##[group]Run mkdir -p .audit/evidence
+2026-12-07T18:26:15.8901568Z mkdir -p .audit/evidence
+2026-12-07T18:26:15.8902802Z {
+2026-12-07T18:26:15.8903764Z   date -u
+2026-12-07T18:26:15.8904804Z   uname -a
+2026-12-07T18:26:15.8905847Z   cc --version
+2026-12-07T18:26:15.8907094Z   git -C .audit/nachtfahrt rev-parse HEAD
+2026-12-07T18:26:15.8908530Z   command -v strace || true
+2026-12-07T18:26:15.8910128Z } > .audit/evidence/environment.txt
+2026-12-07T18:26:15.8911547Z python3 -m venv .audit/venv
+2026-12-07T18:26:15.8913512Z .audit/venv/bin/python -m pip install Pillow==12.0.0 > .audit/evidence/dependencies.txt 2>&1
+2026-12-07T18:26:15.8915826Z export PATH="$GITHUB_WORKSPACE/.audit/venv/bin:$PATH"
+2026-12-07T18:26:15.8917392Z cd .audit/nachtfahrt
+2026-12-07T18:26:15.8918896Z sh host/build_host.sh 2>&1 | tee ../evidence/build-host.txt
+2026-12-07T18:26:15.8968394Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T18:26:15.8970075Z ##[endgroup]
+2026-12-07T18:26:20.5296933Z In file included from /usr/include/features.h:502,
+2026-12-07T18:26:20.5297606Z                  from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+2026-12-07T18:26:20.5298139Z                  from /usr/include/stdio.h:28,
+2026-12-07T18:26:20.5298537Z                  from host/amb_host.c:43:
+2026-12-07T18:26:20.5300035Z host/../firmware/src/app/ui.c:87:26: warning: comparison between ‘enum <anonymous>’ and ‘enum <anonymous>’ [-Wenum-compare]
+2026-12-07T18:26:20.5301214Z    87 | _Static_assert(P_NPARAMS <= K_LEDS, "the knobs' own codes must come after the parameters");
+2026-12-07T18:26:20.5301825Z       |                          ^~
+2026-12-07T18:26:26.7526469Z host: build/host/amb_host
+2026-12-07T18:26:26.7575746Z ##[group]Run cd .audit/nachtfahrt
+2026-12-07T18:26:26.7576115Z cd .audit/nachtfahrt
+2026-12-07T18:26:26.7576385Z mkdir -p build/orphans
+2026-12-07T18:26:26.7576788Z runner=(/usr/bin/time -v timeout --signal=TERM --kill-after=5s 120s)
+2026-12-07T18:26:26.7577248Z if command -v strace >/dev/null; then
+2026-12-07T18:26:26.7577677Z   runner+=(strace -f -e trace=process -o ../evidence/process-trace.txt)
+2026-12-07T18:26:26.7578084Z fi
+2026-12-07T18:26:26.7578587Z "${runner[@]}" stdbuf -oL build/host/amb_host tests/scenarios/orphans.amb build/orphans > ../evidence/orphans.txt 2>&1 &
+2026-12-07T18:26:26.7579405Z probe_pid=$!
+2026-12-07T18:26:26.7579983Z while kill -0 "$probe_pid" 2>/dev/null; do
+2026-12-07T18:26:26.7580285Z   {
+2026-12-07T18:26:26.7580483Z     date -u
+2026-12-07T18:26:26.7580932Z     ps -eo pid,ppid,stat,etime,time,pcpu,comm | awk 'NR == 1 || /amb_host|timeout|strace/'
+2026-12-07T18:26:26.7581445Z   } >> ../evidence/process-samples.txt
+2026-12-07T18:26:26.7581744Z   sleep 10
+2026-12-07T18:26:26.7581948Z done
+2026-12-07T18:26:26.7582135Z set +e
+2026-12-07T18:26:26.7582335Z wait "$probe_pid"
+2026-12-07T18:26:26.7582580Z probe_rc=$?
+2026-12-07T18:26:26.7582788Z set -e
+2026-12-07T18:26:26.7583002Z cat ../evidence/orphans.txt
+2026-12-07T18:26:26.7583314Z cat ../evidence/process-samples.txt
+2026-12-07T18:26:26.7583636Z git diff --exit-code
+2026-12-07T18:26:26.7583886Z exit "$probe_rc"
+2026-12-07T18:26:26.7628813Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T18:26:26.7629184Z ##[endgroup]
+2026-12-07T18:28:26.9340926Z Command exited with non-zero status 124
+2026-12-07T18:28:26.9343380Z 	Command being timed: "timeout --signal=TERM --kill-after=5s 120s strace -f -e trace=process -o ../evidence/process-trace.txt stdbuf -oL build/host/amb_host tests/scenarios/orphans.amb build/orphans"
+2026-12-07T18:28:26.9344837Z 	User time (seconds): 119.91
+2026-12-07T18:28:26.9345248Z 	System time (seconds): 0.02
+2026-12-07T18:28:26.9345646Z 	Percent of CPU this job got: 99%
+2026-12-07T18:28:26.9346166Z 	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:00.00
+2026-12-07T18:28:26.9346741Z 	Average shared text size (kbytes): 0
+2026-12-07T18:28:26.9347218Z 	Average unshared data size (kbytes): 0
+2026-12-07T18:28:26.9347678Z 	Average stack size (kbytes): 0
+2026-12-07T18:28:26.9348127Z 	Average total size (kbytes): 0
+2026-12-07T18:28:26.9348579Z 	Maximum resident set size (kbytes): 3796
+2026-12-07T18:28:26.9349151Z 	Average resident set size (kbytes): 0
+2026-12-07T18:28:26.9349829Z 	Major (requiring I/O) page faults: 16
+2026-12-07T18:28:26.9350333Z 	Minor (reclaiming a frame) page faults: 671
+2026-12-07T18:28:26.9350835Z 	Voluntary context switches: 756
+2026-12-07T18:28:26.9351270Z 	Involuntary context switches: 766
+2026-12-07T18:28:26.9351685Z 	Swaps: 0
+2026-12-07T18:28:26.9352128Z 	File system inputs: 4104
+2026-12-07T18:28:26.9352514Z 	File system outputs: 16
+2026-12-07T18:28:26.9352913Z 	Socket messages sent: 0
+2026-12-07T18:28:26.9353289Z 	Socket messages received: 0
+2026-12-07T18:28:26.9353703Z 	Signals delivered: 0
+2026-12-07T18:28:26.9354062Z 	Page size (bytes): 4096
+2026-12-07T18:28:26.9354420Z 	Exit status: 124
+2026-12-07T18:28:26.9355294Z Mon Dec  7 18:26:26 UTC 2026
+2026-12-07T18:28:26.9355762Z     PID    PPID STAT     ELAPSED     TIME %CPU COMMAND
+2026-12-07T18:28:26.9356305Z    2436    2433 S          00:00 00:00:00  0.0 timeout
+2026-12-07T18:28:26.9356799Z    2438    2436 D          00:00 00:00:00  0.0 strace
+2026-12-07T18:28:26.9357275Z Mon Dec  7 18:26:36 UTC 2026
+2026-12-07T18:28:26.9357717Z     PID    PPID STAT     ELAPSED     TIME %CPU COMMAND
+2026-12-07T18:28:26.9358234Z    2436    2433 S          00:10 00:00:00  0.0 timeout
+2026-12-07T18:28:26.9358720Z    2438    2436 S          00:10 00:00:00  0.0 strace
+2026-12-07T18:28:26.9360431Z    2442    2438 R          00:09 00:00:09 99.6 amb_host
+2026-12-07T18:28:26.9361061Z    2443    2442 Z          00:09 00:00:00  4.0 amb_host
+2026-12-07T18:28:26.9361597Z Mon Dec  7 18:26:46 UTC 2026
+2026-12-07T18:28:26.9361902Z     PID    PPID STAT     ELAPSED     TIME %CPU COMMAND
+2026-12-07T18:28:26.9362220Z    2436    2433 S          00:20 00:00:00  0.0 timeout
+2026-12-07T18:28:26.9362750Z    2438    2436 S          00:20 00:00:00  0.0 strace
+2026-12-07T18:28:26.9363259Z    2442    2438 R          00:19 00:00:19 99.8 amb_host
+2026-12-07T18:28:26.9363795Z    2443    2442 Z          00:19 00:00:00  2.0 amb_host
+2026-12-07T18:28:26.9364293Z Mon Dec  7 18:26:56 UTC 2026
+2026-12-07T18:28:26.9365038Z     PID    PPID STAT     ELAPSED     TIME %CPU COMMAND
+2026-12-07T18:28:26.9365681Z    2436    2433 S          00:30 00:00:00  0.0 timeout
+2026-12-07T18:28:26.9366202Z    2438    2436 S          00:30 00:00:00  0.0 strace
+2026-12-07T18:28:26.9366736Z    2442    2438 R          00:29 00:00:29 99.9 amb_host
+2026-12-07T18:28:26.9367261Z    2443    2442 Z          00:29 00:00:00  1.3 amb_host
+2026-12-07T18:28:26.9367842Z Mon Dec  7 18:27:06 UTC 2026
+2026-12-07T18:28:26.9368295Z     PID    PPID STAT     ELAPSED     TIME %CPU COMMAND
+2026-12-07T18:28:26.9368827Z    2436    2433 S          00:40 00:00:00  0.0 timeout
+2026-12-07T18:28:26.9369340Z    2438    2436 S          00:40 00:00:00  0.0 strace
+2026-12-07T18:28:26.9370042Z    2442    2438 R          00:40 00:00:39 99.9 amb_host
+2026-12-07T18:28:26.9370510Z    2443    2442 Z          00:39 00:00:00  1.0 amb_host
+2026-12-07T18:28:26.9370989Z Mon Dec  7 18:27:16 UTC 2026
+2026-12-07T18:28:26.9371416Z     PID    PPID STAT     ELAPSED     TIME %CPU COMMAND
+2026-12-07T18:28:26.9371960Z    2436    2433 S          00:50 00:00:00  0.0 timeout
+2026-12-07T18:28:26.9372471Z    2438    2436 S          00:50 00:00:00  0.0 strace
+2026-12-07T18:28:26.9372992Z    2442    2438 R          00:50 00:00:49 99.9 amb_host
+2026-12-07T18:28:26.9373521Z    2443    2442 Z          00:50 00:00:00  0.8 amb_host
+2026-12-07T18:28:26.9373982Z Mon Dec  7 18:27:26 UTC 2026
+2026-12-07T18:28:26.9374411Z     PID    PPID STAT     ELAPSED     TIME %CPU COMMAND
+2026-12-07T18:28:26.9374919Z    2436    2433 S          01:00 00:00:00  0.0 timeout
+2026-12-07T18:28:26.9375417Z    2438    2436 S          01:00 00:00:00  0.0 strace
+2026-12-07T18:28:26.9375913Z    2442    2438 R          01:00 00:01:00 99.9 amb_host
+2026-12-07T18:28:26.9376428Z    2443    2442 Z          01:00 00:00:00  0.6 amb_host
+2026-12-07T18:28:26.9376883Z Mon Dec  7 18:27:36 UTC 2026
+2026-12-07T18:28:26.9377338Z     PID    PPID STAT     ELAPSED     TIME %CPU COMMAND
+2026-12-07T18:28:26.9377916Z    2436    2433 S          01:10 00:00:00  0.0 timeout
+2026-12-07T18:28:26.9378416Z    2438    2436 S          01:10 00:00:00  0.0 strace
+2026-12-07T18:28:26.9378895Z    2442    2438 R          01:10 00:01:10 99.9 amb_host
+2026-12-07T18:28:26.9379190Z    2443    2442 Z          01:10 00:00:00  0.5 amb_host
+2026-12-07T18:28:26.9379712Z Mon Dec  7 18:27:46 UTC 2026
+2026-12-07T18:28:26.9379996Z     PID    PPID STAT     ELAPSED     TIME %CPU COMMAND
+2026-12-07T18:28:26.9380324Z    2436    2433 S          01:20 00:00:00  0.0 timeout
+2026-12-07T18:28:26.9380608Z    2438    2436 S          01:20 00:00:00  0.0 strace
+2026-12-07T18:28:26.9381327Z    2442    2438 R          01:20 00:01:20 99.9 amb_host
+2026-12-07T18:28:26.9381850Z    2443    2442 Z          01:20 00:00:00  0.4 amb_host
+2026-12-07T18:28:26.9382320Z Mon Dec  7 18:27:56 UTC 2026
+2026-12-07T18:28:26.9382767Z     PID    PPID STAT     ELAPSED     TIME %CPU COMMAND
+2026-12-07T18:28:26.9383302Z    2436    2433 S          01:30 00:00:00  0.0 timeout
+2026-12-07T18:28:26.9383801Z    2438    2436 S          01:30 00:00:00  0.0 strace
+2026-12-07T18:28:26.9384328Z    2442    2438 R          01:30 00:01:30 99.9 amb_host
+2026-12-07T18:28:26.9384834Z    2443    2442 Z          01:30 00:00:00  0.4 amb_host
+2026-12-07T18:28:26.9385317Z Mon Dec  7 18:28:06 UTC 2026
+2026-12-07T18:28:26.9385981Z     PID    PPID STAT     ELAPSED     TIME %CPU COMMAND
+2026-12-07T18:28:26.9386534Z    2436    2433 S          01:40 00:00:00  0.0 timeout
+2026-12-07T18:28:26.9387043Z    2438    2436 S          01:40 00:00:00  0.0 strace
+2026-12-07T18:28:26.9387549Z    2442    2438 R          01:40 00:01:40 99.9 amb_host
+2026-12-07T18:28:26.9388056Z    2443    2442 Z          01:40 00:00:00  0.3 amb_host
+2026-12-07T18:28:26.9388520Z Mon Dec  7 18:28:16 UTC 2026
+2026-12-07T18:28:26.9388964Z     PID    PPID STAT     ELAPSED     TIME %CPU COMMAND
+2026-12-07T18:28:26.9389675Z    2436    2433 S          01:50 00:00:00  0.0 timeout
+2026-12-07T18:28:26.9390183Z    2438    2436 S          01:50 00:00:00  0.0 strace
+2026-12-07T18:28:26.9390881Z    2442    2438 R          01:50 00:01:50 99.9 amb_host
+2026-12-07T18:28:26.9391385Z    2443    2442 Z          01:50 00:00:00  0.3 amb_host
+2026-12-07T18:28:26.9622026Z ##[error]Process completed with exit code 124.
+2026-12-07T18:28:26.9701992Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-07T18:28:26.9702424Z with:
+2026-12-07T18:28:26.9702631Z   name: nacht-orphans-diagnostic
+2026-12-07T18:28:26.9702889Z   path: .audit/evidence/
+2026-12-07T18:28:26.9703124Z   include-hidden-files: true
+2026-12-07T18:28:26.9703360Z   retention-days: 14
+2026-12-07T18:28:26.9703577Z   if-no-files-found: warn
+2026-12-07T18:28:26.9703802Z   compression-level: 6
+2026-12-07T18:28:26.9704008Z   overwrite: false
+2026-12-07T18:28:26.9704219Z ##[endgroup]
+2026-12-07T18:28:27.1498697Z (node:2523) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-07T18:28:27.1500235Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-07T18:28:27.1594442Z With the provided path, there will be 6 files uploaded
+2026-12-07T18:28:27.1595378Z Artifact name is valid!
+2026-12-07T18:28:27.1595816Z Root directory input is valid!
+2026-12-07T18:28:27.3555920Z Beginning upload of artifact content to blob storage
+2026-12-07T18:28:27.3828059Z (node:2523) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-07T18:28:27.4273258Z Uploaded bytes 2872
+2026-12-07T18:28:27.4444016Z Finished uploading artifact content to blob storage!
+2026-12-07T18:28:27.4445153Z SHA256 digest of uploaded artifact zip is e1472f5fb7afefed263447df7633bdf949f324a7b5b57ddec349f288e5df4968
+2026-12-07T18:28:27.4446568Z Finalizing artifact upload
+2026-12-07T18:28:27.7722308Z Artifact nacht-orphans-diagnostic.zip successfully finalized. Artifact ID 16090688217
+2026-12-07T18:28:27.7724198Z Artifact nacht-orphans-diagnostic has been successfully uploaded! Final size is 2872 bytes. Artifact ID is 16090688217
+2026-12-07T18:28:27.7730004Z Artifact download URL: https://github.com/MaharBa264/SinteSerrano/actions/runs/47890583112/artifacts/16090688217
+2026-12-07T18:28:27.7984212Z Post job cleanup.
+2026-12-07T18:28:27.8883700Z [command]/usr/bin/git version
+2026-12-07T18:28:27.8927514Z git version 2.56.1
+2026-12-07T18:28:27.9005103Z Temporarily overriding HOME='/home/runner/work/_temp/a19829c1-0e2e-471c-9511-f5b0261e3ba8' before making global git config changes
+2026-12-07T18:28:27.9006481Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T18:28:27.9011601Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SinteSerrano/SinteSerrano/.audit/nachtfahrt
+2026-12-07T18:28:27.9056796Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T18:28:27.9100129Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T18:28:27.9404781Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T18:28:27.9462044Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T18:28:27.9952409Z Cleaning up orphan processes
+2026-12-07T18:28:28.0354401Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

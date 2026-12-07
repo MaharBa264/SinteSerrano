@@ -1,0 +1,288 @@
+{
+  "description": "Small source extracts for reproducible static audit; upstream copyright and licensing remain applicable. Line numbering is 1-based from exact GitHub blob.",
+  "upstreams": [
+    {
+      "name": "NACHTFAHRT",
+      "commit": "5c3d69c4a04421cf4d06390e31eed0bf1271cf92",
+      "files": [
+        {
+          "path": "firmware/src/dsp/amb.c",
+          "blob": "05febdfdec8f862397c1328291d9b6a1a558e0d0",
+          "url": "https://github.com/FartyPants/fm1-nachtfahrt/blob/5c3d69c4a04421cf4d06390e31eed0bf1271cf92/firmware/src/dsp/amb.c",
+          "extracts": [
+            {
+              "first": 1896,
+              "last": 1916,
+              "text": "/* (BERLIN, the Lead's memory: the report's \"remembered-motif Lead\") four motifs, each up to LD_MOTN entries (a drawn\n * one up to 7; a theme the keys played up to CP_MAX): a scale degree\n * from the chord root's degree (LD_REST: a rest) and its length in sixteenths; slot 0 the theme (never a fresh draw's).\n * Rendered at a phrase's start from the chord then (a motif again over a new chord: transposed; a note in flight never\n * moves). Played in pairs: a call, its last note an open ending (a chord tone not the root, now and then the 9th),\n * then after a breath of a beat or two (on a beat; the user: an answer two bars late \"feels unsatisfying\") its answer,\n * the same rhythm with a closed ending (the root, or 30% the fifth) held twice as long. The pairs come in blocks on one\n * motif (spec 7.1): 1 pair at Memory under 20, else 2 (calm) or 3 (busy), a breath of bars between them. A block plays\n * the line's own idea (one of slots 1..3): at a block's start it's kept (Memory's chance), else half the time varied\n * once (not before it's been heard twice), half the time a fresh one drawn into the oldest of slots 1..3; from its third\n * hearing any pass may vary it once (1 - Memory a pass). Memory is read at a block's start and held for it. A busy\n * block of 3 half the time a sentence instead: the motif, again shifted a degree or two, its first half twice, then the\n * run (the cadence) down (or 30% up) into a closed ending. A calm block now and then (the Bridge's half the time) is\n * played with its values doubled. The theme (slot 0, the piece's first idea, or a figure played on the white keys:\n * ld_take) breaks in for one pair when Solo begins, after the rise's peak, when a Bridge begins (cutting a block short\n * at its next pair; not before Lead in, nor while the theme is playing) and after 6 blocks without it; then the idea\n * goes on. Under Memory 20 no theme comes back: a\n * fresh motif every pair. Intensity (spec 3.1, from the arc, at every phrase): Flow and Bridge 0.2, Solo 0.4 + 0.6 the\n * rise; more notes and shorter values in a fresh motif, a shorter breath, the register's centre up to 5 degrees higher\n * (walking a degree a pair); a motif remembered is played in the octave nearest the register's home, an octave up in\n * the top of the rise (an octave keeps its harmony; its notes stay as they were made) */"
+            },
+            {
+              "first": 1945,
+              "last": 1955,
+              "text": "/* (spec 3.5, 7.3) the white keys write the theme: each key the Lead plays from them while the music runs is written\n * down, its degree and its length in sixteenths of the grid (counted tick by tick while it's held, each key on the\n * sixteenth nearest it; a breath under a beat before the next key joins the note before it, a beat or more is a\n * rest). Two beats with no key held close the figure (ld_take): 3 notes or more in its last 4 bars (CP_MAX entries at\n * most) are the theme; fewer, a gesture, let go. (Part 3, the user: \"it basically repeats what I played\") the Lead\n * doesn't play it back: the player's figure was the call, and the Lead answers it, as after a call of its own (1-2\n * beats on, in any section, whatever Lead in and the roll: the user asked by playing): the figure's rhythm, the\n * generator's notes, near where it was played, closing on the chord. The figure itself comes back whole at the theme's\n * moments. After the answer, the next block at the bar line after a breath (not on the roll): the line's fresh ideas\n * are its offspring for a while (ld_offspring), the first then. PANIC and a piece change let the figure go (not the\n * theme; a piece change draws a new bank) */"
+            },
+            {
+              "first": 3044,
+              "last": 3057,
+              "text": "static int ld_take(void)\n{\n    ld_motif_t *m = &ld_bank[0];\n    const int r = ld_cdeg(0);\n    int i, k = cp_n, tot = 0, c = 0;\n    for (i = 0; i < cp_n; i++)\n        cp_du[i] = (uint8_t)(cp_du[i] ? cp_du[i] : 1);   /* (a key let go before a tick: a sixteenth) */\n    while (k > 0 && tot + cp_du[k - 1] <= 64)\n        tot += cp_du[--k];\n    while (k < cp_n && cp_dg[k] == LD_REST)\n        k++;\n    for (i = k; i < cp_n; i++)\n        c += cp_dg[i] != LD_REST;\n    if (c >= 3) {"
+            },
+            {
+              "first": 3176,
+              "last": 3188,
+              "text": "    if (cp_n) {                                  /* the figure on the keys: the key held a sixteenth longer, or a\n                                                  * sixteenth more of quiet after it (two beats: taken, or let go) */\n        if (ld_key >= 0 && (ld_cap & CP_HELD))\n            cp_du[cp_n - 1] = (uint8_t)(cp_du[cp_n - 1] < 32 ? cp_du[cp_n - 1] + 1 : 32);\n        else if (++cp_q >= 8) {\n            if (off)\n                cp_n = cp_q = 0;                 /* (Off: the figure only played, not kept) */\n            else\n                ld_take();\n        }\n    }\n    if (ld_key >= 0)                             /* (the keys play it: its own phrases wait) */\n        return;"
+            },
+            {
+              "first": 3279,
+              "last": 3296,
+              "text": "/* the grid: one call a sixteenth (MIDI clock: 6 ticks) */\nstatic void tick(void)\n{\n    int st = (int)(sixteenth & 15u), d;\n    if (st == 0)\n        bar_start();\n    noise_step((int)(sixteenth & 31u));         /* (the noise's groove: two bars) */\n    for (d = 0; d < EN_NDRUM; d++)\n        en_drum_pos[d] = (uint8_t)st;\n    seq_tick();\n    lead_tick();\n#ifdef EN_HOST\n    if (ld_draws > en_lead_dmax)                 /* (the draws this tick; any made between ticks counted with it) */\n        en_lead_dmax = ld_draws;\n    ld_draws = 0;\n#endif\n    sixteenth++;\n    en_bars = sixteenth;"
+            },
+            {
+              "first": 3803,
+              "last": 3805,
+              "text": "static uint32_t ext_age;\n\nstatic void tempo_set(void) { step_len = EN_SR * 60.0f / ((float)par[P_TEMPO] * 4.0f); }"
+            },
+            {
+              "first": 6341,
+              "last": 6348,
+              "text": "void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)\n{\n    const float gain = (float)gain_q12 * (1.0f / 4096.0f) * 2.0f;\n    if (en_load > 75u)                           /* (the last block ran heavy: shed for half a second; the classics\n                                                  * pass: from 75, was 80, and shedding more) */\n        shed_left = (int32_t)(0.5f * EN_SR);\n    else if (shed_left > 0)\n        shed_left -= (int32_t)n;"
+            }
+          ]
+        },
+        {
+          "path": "firmware/src/dsp/amb.h",
+          "blob": "f26bdfc6cbbe4dff926acfcece60075a17946b38",
+          "url": "https://github.com/FartyPants/fm1-nachtfahrt/blob/5c3d69c4a04421cf4d06390e31eed0bf1271cf92/firmware/src/dsp/amb.h",
+          "extracts": [
+            {
+              "first": 30,
+              "last": 40,
+              "text": "#define EN_SR 44100.0f\n#define EN_NLOOP 4                     /* ping loops */\n#define EN_LOOP_MAX 29\n#define EN_NDRUM 5                     /* kick, shaker, open hat, rim, clap */\n#define EN_NPAD 4                      /* chord voices */\n#define EN_LDIN_OFF 65                 /* Lead in's top: Off, the Lead plays only what the keys and MIDI in play (no\n                                        * phrases of its own, no answers, no theme taken: fm1-nachtfahrt #3) */\n\n/* modes: pools relative to the root (bit i: root + i semitones) */\nenum { MODE_IONIAN, MODE_DORIAN, MODE_PHRYGIAN, MODE_LYDIAN, MODE_MIXOLYDIAN, MODE_AEOLIAN, MODE_PENT_MAJ,\n       MODE_PENT_MIN, EN_NMODES };"
+            },
+            {
+              "first": 270,
+              "last": 274,
+              "text": "#define LD_REST (-128)                          /* a rest inside a motif */\n#ifndef EN_LEAD_CPMAX\n#define EN_LEAD_CPMAX 16                        /* (the user's ear, Part 3) the white keys' figure: the most entries\n                                                 * (notes and rests) kept as the theme, within its last 4 bars; the one\n                                                 * constant (8 was the first build's) */"
+            }
+          ]
+        },
+        {
+          "path": "firmware/src/app/ui.c",
+          "blob": "a5554c68172d1c420b715cba17bdee8dd894c5f6",
+          "url": "https://github.com/FartyPants/fm1-nachtfahrt/blob/5c3d69c4a04421cf4d06390e31eed0bf1271cf92/firmware/src/app/ui.c",
+          "extracts": [
+            {
+              "first": 973,
+              "last": 998,
+              "text": "static const uint8_t STEP_KEY[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};   /* the white keys */\n/* (BERLIN, spec 13) the black keys in normal playing: an effect each while held, eight of the grid's and three moves\n * (EN_MV_*, coded 100 + the move) */\n#define NBLACK 11\nstatic const uint8_t BLACK_KEY[NBLACK] = {1, 3, 5, 8, 10, 13, 15, 17, 20, 22, 25};\nstatic const uint8_t BLACK_DO[NBLACK] = {EN_FX_TAKEOFF, EN_FX_SUPERNOVA, EN_FX_TWITTER, EN_FX_REPEAT, EN_FX_SHIMMER,\n                                         EN_FX_FREEZE, EN_FX_OCTAVE, EN_FX_RETURN, 100 + EN_MV_RISE, 100 + EN_MV_CLOSE,\n                                         100 + EN_MV_TRANSPOSE};\nstatic const char *const BLACK_NAME[NBLACK] = {\"Take-off\", \"Supernova\", \"Twitter\", \"Repeat\", \"Shimmer\", \"Freeze\",\n                                               \"Octave\", \"Return\", \"Rise\", \"Close\", \"Transpose\"};\nstatic int black_of(uint32_t key)                /* the black key's index (0..10), or -1 */\n{\n    int b;\n    for (b = 0; b < NBLACK && BLACK_KEY[b] != key; b++)\n        ;\n    return b < NBLACK ? b : -1;\n}\nstatic void black_set(int b, int on)             /* a black key's effect on or off, to the engine */\n{\n    const int d = BLACK_DO[b];\n    if (d >= 100)\n        ui.mv = (uint8_t)(on ? ui.mv | (d - 100) : ui.mv & ~(d - 100));\n    else\n        ui.bfx = on ? ui.bfx | 1u << d : ui.bfx & ~(1u << d);\n    en_fx(ui.fx | ui.bfx);\n    en_move(ui.mv);"
+            },
+            {
+              "first": 1454,
+              "last": 1464,
+              "text": "            if (!down && black_of(i) >= 0)       /* (BERLIN) a black key let go: its effect ends, whatever took it */\n                black_set(black_of(i), 0);\n            if (!down) {                         /* (BERLIN) a white key let go: the Lead let go of it first, whatever\n                                                  * takes the key now (REC, an effect, PERFORM, a page); the engine\n                                                  * ignores a release that isn't its key */\n                int st;\n                for (st = 0; st < 16 && STEP_KEY[st] != i; st++)\n                    ;\n                if (st < 16)\n                    en_lead_key(st, 0);\n            }"
+            },
+            {
+              "first": 1482,
+              "last": 1490,
+              "text": "            else {                               /* (BERLIN) the white keys: the Lead, in the scale; the black: nothing */\n                int st;\n                for (st = 0; st < 16 && STEP_KEY[st] != i; st++)\n                    ;\n                if (st < 16 && down)\n                    en_lead_key(st, 1);          /* (its release sent above) */\n                else if (down && black_of(i) >= 0) {   /* the black keys: their effects (spec 13) */\n                    black_set(black_of(i), 1);\n                    say(BLACK_NAME[black_of(i)], 0);"
+            }
+          ]
+        },
+        {
+          "path": "tools/build.py",
+          "blob": "6ed6a77913657f0c5b4dc28792fb0d64a28594a2",
+          "url": "https://github.com/FartyPants/fm1-nachtfahrt/blob/5c3d69c4a04421cf4d06390e31eed0bf1271cf92/tools/build.py",
+          "extracts": [
+            {
+              "first": 280,
+              "last": 296,
+              "text": "    # the FPU is single precision; a soft-double routine in the image means a double crept in\n    soft = sorted(set(re.findall(r\"\\s(__(?:add|sub|mul|div|neg|cmp|eq|ne|lt|le|gt|ge|un|extendsf|truncdf|fixdf|fixunsdf|floatsidf|floatunsidf|floatdidf)\\w*df\\w*)$\", syms, re.M)))\n    if soft:\n        errors.append(f\"soft-double routines linked: {soft[:6]} (a double in the code)\")\n    else:\n        notes.append(\"no soft-double routines (single-precision FPU only)\")\n\n    def sym(name):\n        mm = re.search(r\"^([0-9a-f]+) .*\\s\" + name + r\"$\", syms, re.M)\n        return int(mm.group(1), 16) if mm else 0\n    bss = sym(\"_bss_end\") - 0x01C08000\n    pool = sym(\"_pool_end\") - sym(\"_pool_start\")\n    notes.append(f\"image {len(img)} B; RAM .data+.bss {bss} B of 98304; pool {pool} B of {0x54000}\")\n    if bss > 96 * 1024:\n        errors.append(\"RAM region overflow\")\n    if 0x54000 - pool < 8192:                     # keep >= 8 KiB of the pool spare\n        errors.append(f\"pool headroom {0x54000 - pool} B < 8192 B\")"
+            }
+          ]
+        },
+        {
+          "path": "firmware/src/app/main_fm1.c",
+          "blob": "5078018ccd0ad1fa72f9834925718caabc795d9f",
+          "url": "https://github.com/FartyPants/fm1-nachtfahrt/blob/5c3d69c4a04421cf4d06390e31eed0bf1271cf92/firmware/src/app/main_fm1.c",
+          "extracts": [
+            {
+              "first": 13,
+              "last": 15,
+              "text": "#define FS 44100u\n#define REND_FRAMES 256u                    /* en_render's frames per call */\n#if FELUCCA_UAC"
+            }
+          ]
+        },
+        {
+          "path": "LICENSING.md",
+          "blob": "676ee712ec7f8d49534fad147b49bb0f751f1f9c",
+          "url": "https://github.com/FartyPants/fm1-nachtfahrt/blob/5c3d69c4a04421cf4d06390e31eed0bf1271cf92/LICENSING.md",
+          "extracts": [
+            {
+              "first": 1,
+              "last": 7,
+              "text": "# NACHTFAHRT licensing\n\nNACHTFAHRT is free software under the GNU General Public License, version 3 only\n(`GPL-3.0-only`, full text in `LICENSE`). It is a fork of [DUB-1](https://github.com/sbegueria/fm1-dub), itself a\nfork of [AMB-1](https://github.com/charlesvestal/fm1-amb) by Charles Vestal (GPL-3.0-only), which is built on\nFelucca's platform layer (through X0X and FoMni), and keeps their licence. If you distribute NACHTFAHRT, or firmware\nderived from it, you must give your recipients its complete corresponding source under the same licence."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AISLING",
+      "commit": "93d5fe802a39735eff2aede6e5bab54177b97ff7",
+      "files": [
+        {
+          "path": "firmware/src/dsp/amb.c",
+          "blob": "8b81e617430ea2439c4ea39299a12c1b95c9c854",
+          "url": "https://github.com/stephencummins/fm1-aisling/blob/93d5fe802a39735eff2aede6e5bab54177b97ff7/firmware/src/dsp/amb.c",
+          "extracts": [
+            {
+              "first": 1948,
+              "last": 1969,
+              "text": "/* (AISLING) a recipe's pulse: in Auto, the accents it sets (a jig's every third step) always play, accented, over\n * the grown pattern (a step it never grew: the root); not once the keys have written the pattern, nor in Pattern */\nstatic uint16_t seq_pulse(int l)\n{\n    return par[P_SMODE] || sq_written[l] ? 0u : (uint16_t)par[l ? P_SACC1 : P_SACC0];\n}\nstatic int seq_note(const seq_t *q, int l, int s);\nstatic void seq_publish(void)                    /* the lanes as Auto plays them, for the Pattern page */\n{\n    int l, i;\n    for (l = 0; l < 2; l++) {\n        const uint16_t pu = seq_pulse(l);\n        uint16_t g = 0;\n        for (i = 0; i < SEQ_MAX && i < sq[l].len; i++)\n            if ((pu >> i & 1u) ||\n                ((sq[l].gate >> i & 1u) && (sq_written[l] || sq_prio[l][i] < 25 + 3 * pe(P_DENSITY) / 4)))\n                g |= (uint16_t)(1u << i);\n        en_seq_lane[l] = g;\n        en_seq_lane[2 + l] = sq[l].oct;\n        en_seq_acc[l] = sq[l].acc | pu;\n        en_seq_len[l] = sq[l].len;\n        {                                        /* (1.8) the steps' notes, for the Sequence pages */"
+            },
+            {
+              "first": 2302,
+              "last": 2310,
+              "text": "/* (AISLING, step 6) the airs: each piece's theme the opening of an air, traditional or O'Carolan's (no arrangement),\n * as printed in O'Neill's Music of Ireland (Chicago, 1903: its number there); in semitones over the piece's root (in\n * its key: every note in the piece's mode, amb_test) and sixteenths (a bar of 3/4 twelve, of 2/4 eight: the air's own\n * time, over the pieces' 4/4). Written into slot 0 as a piece begins (C_REGROW, or at power-on the Lead's first draw,\n * ld_airq; FORGET lets it go) and played as the keys' theme is (LD_PLAYED: the first block, back at the arc's moments\n * at any Memory, the line's ideas its offspring for a while after the Lead comes in), but as written: in the scale's\n * frame, not the chord's (over the bVII as over the I), its notes never varied (a return in a quiet stretch may come\n * at half speed, ld_aug, as any theme's may; never its first), its call's last note its own; its answer closes on the\n * chord as any answer does. A figure on the keys takes its place (ld_take) */"
+            },
+            {
+              "first": 2514,
+              "last": 2529,
+              "text": "/* (packs: Rocky Road) a slip jig's (both sequences in nine), a jig's or a shuffle's (twelve over six; none of\n * the eight is either): the same in threes, an eighth two sixteenths, a bar\n * eighteen: ta-TUM (2 4), ONE two three four five (4 2 4 2 6), runs of eighths to a held note */\nstatic const uint8_t LD_RHY3[][7] = {\n    {18, 18}, {12, 6}, {6, 12},\n    {6, 6, 6}, {4, 2, 12}, {2, 4, 12}, {6, LD_RST | 2, 4, 6},\n    {4, 2, 4, 8}, {2, 4, 2, 10}, {6, 2, 4, 6},\n    {4, 2, 4, 2, 6}, {2, 4, 2, 4, 6}, {2, 2, 2, 6, 6}, {4, 2, 4, 2, 6},\n    {2, 4, 2, 4, 2, 4}, {4, 2, 4, 2, 2, 4}, {2, 2, 2, 2, 2, 8},\n};\n#define LD_NRHY ((int)(sizeof LD_RHY / sizeof LD_RHY[0]))\ntypedef char ld_rhy3_rows[sizeof LD_RHY3 == sizeof LD_RHY ? 1 : -1];   /* (a template for a template) */\nstatic const uint8_t *ld_rhy(int j)\n{\n    const int nine = par[P_SEQLEN] == 9 && par[P_SEQ2LEN] == 9, twelve = par[P_SEQLEN] == 12 && par[P_SEQ2LEN] == 6;\n    return (nine || twelve) && !par[P_SEQGRID] ? LD_RHY3[j] : LD_RHY[j];   /* (twelve over six: a jig, a shuffle) */"
+            },
+            {
+              "first": 3468,
+              "last": 3488,
+              "text": "static int ld_take(void)\n{\n    ld_motif_t *m = &ld_bank[0];\n    const int r = ld_cdeg(0);\n    int i, k = cp_n, tot = 0, c = 0;\n    for (i = 0; i < cp_n; i++)\n        cp_du[i] = (uint8_t)(cp_du[i] ? cp_du[i] : 1);   /* (a key let go before a tick: a sixteenth) */\n    while (k > 0 && tot + cp_du[k - 1] <= 64)\n        tot += cp_du[--k];\n    while (k < cp_n && cp_dg[k] == LD_REST)\n        k++;\n    for (i = k; i < cp_n; i++)\n        c += cp_dg[i] != LD_REST;\n    if (c >= 3) {\n        for (i = k; i < cp_n; i++) {\n            m->off[i - k] = (int8_t)(cp_dg[i] == LD_REST ? LD_REST : cp_dg[i] - r);\n            m->dur[i - k] = cp_du[i];\n        }\n        m->n = (uint8_t)(cp_n - k);\n        m->heard = 1;\n        m->cm = (uint16_t)(ld_cmask() | LD_PLAYED);"
+            },
+            {
+              "first": 3777,
+              "last": 3795,
+              "text": "/* the grid: one call a sixteenth (MIDI clock: 6 ticks) */\nstatic void tick(void)\n{\n    int st = (int)(sixteenth & 15u), d;\n    if (st == 0)\n        bar_start();\n    noise_step((int)(sixteenth & 31u));         /* (the noise's groove: two bars) */\n    for (d = 0; d < EN_NDRUM; d++)\n        en_drum_pos[d] = (uint8_t)st;\n    gate_at = 0.0f;\n    seq_tick();\n    lead_tick();\n#ifdef EN_HOST\n    if (ld_draws > en_lead_dmax)                 /* (the draws this tick; any made between ticks counted with it) */\n        en_lead_dmax = ld_draws;\n    ld_draws = 0;\n#endif\n    sixteenth++;\n    en_bars = sixteenth;"
+            },
+            {
+              "first": 4305,
+              "last": 4307,
+              "text": "static uint32_t ext_age;\n\nstatic void tempo_set(void) { step_len = EN_SR * 60.0f / ((float)par[P_TEMPO] * 4.0f); }"
+            },
+            {
+              "first": 7504,
+              "last": 7512,
+              "text": "void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)\n{\n    const float gain = (float)gain_q12 * (1.0f / 4096.0f) * 2.0f;\n    usb_at = en_usb_out;\n    if (en_load > 75u)                           /* (the last block ran heavy: shed for half a second; the classics\n                                                  * pass: from 75, was 80, and shedding more) */\n        shed_left = (int32_t)(0.5f * EN_SR);\n    else if (shed_left > 0)\n        shed_left -= (int32_t)n;"
+            }
+          ]
+        },
+        {
+          "path": "firmware/src/dsp/amb.h",
+          "blob": "e5e379c468607d99eedf256e7b6762c85df475c0",
+          "url": "https://github.com/stephencummins/fm1-aisling/blob/93d5fe802a39735eff2aede6e5bab54177b97ff7/firmware/src/dsp/amb.h",
+          "extracts": [
+            {
+              "first": 30,
+              "last": 41,
+              "text": "#define EN_SR 44100.0f\n#define EN_NLOOP 4                     /* ping loops */\n#define EN_LOOP_MAX 29\n#define EN_NDRUM 5                     /* kick, shaker, open hat, rim, clap */\n#define EN_NPAD 4                      /* chord voices */\n\n/* modes: pools relative to the root (bit i: root + i semitones) */\nenum { MODE_IONIAN, MODE_DORIAN, MODE_PHRYGIAN, MODE_LYDIAN, MODE_MIXOLYDIAN, MODE_AEOLIAN, MODE_PENT_MAJ,\n       MODE_PENT_MIN, MODE_HEX_MAJ, MODE_HEX_MIN, MODE_BLUES, EN_NMODES };   /* (AISLING: the two gapped scales of the airs, after\n                                                                   * the eight, so a mode's number keeps its meaning) */\nextern const char *const EN_MODE_NAME[EN_NMODES];\nextern const uint16_t EN_MODE_POOL[EN_NMODES];"
+            },
+            {
+              "first": 203,
+              "last": 212,
+              "text": "#define EN_NCV 7                         /* (BERLIN) the Drone's voices: Organ, Strings, Horn, Saws, Glass, Choir */\n#define EN_NBV 10                        /* (the Lead's: Odyssey, Mini, Flute, Theremin, Synthi; AISLING appends\n                                         * Chanter, Fiddle, Voice; Saints & Sinners the Slide) */\n#define EN_NSV 9                        /* (BERLIN) the Sequence's voices: 2600, Moog, Synthi, Pulse, Glass, Harp\n                                         * (Pluck), Bouzouki, Dulcimer */\n#define EN_NS2V 11                      /* Sequence 2's: the same five, Sub, Harp, Bouzouki, Dulcimer, Bodhran (the\n                                         * voices batch: Pluck appended to both, so every saved value keeps its voice;\n                                         * AISLING's step 4 the same: the Sequence's 5..7 are Harp, Bouzouki,\n                                         * Dulcimer, Sequence 2's 5 Sub and 6..9 the Harp .. Bodhran) */\nextern const char *const EN_SV_NAME[EN_NS2V];   /* all ten: 2600 .. Glass, Sub, Harp, Bouzouki, Dulcimer, Bodhran (the"
+            },
+            {
+              "first": 302,
+              "last": 310,
+              "text": "#define LD_REST (-128)                          /* a rest inside a motif */\n#ifndef EN_LEAD_CPMAX\n#define EN_LEAD_CPMAX 16                        /* (the user's ear, Part 3) the white keys' figure: the most entries\n                                                 * (notes and rests) kept as the theme, within its last 4 bars; the one\n                                                 * constant (8 was the first build's) */\n#endif\n/* (host tests only, between renders) motif slot `slot` (0..3) written: n entries (1..8), each a scale degree from the\n * chord root's degree (LD_REST: a rest) and its length in sixteenths; the Lead's next pair plays it */\nvoid en_lead_motif(int slot, const int8_t *off, const uint8_t *dur, int n);"
+            }
+          ]
+        },
+        {
+          "path": "firmware/src/app/ui.c",
+          "blob": "a418ab283d10a1ae475c111da3cef53460a27d4e",
+          "url": "https://github.com/stephencummins/fm1-aisling/blob/93d5fe802a39735eff2aede6e5bab54177b97ff7/firmware/src/app/ui.c",
+          "extracts": [
+            {
+              "first": 1217,
+              "last": 1242,
+              "text": "static const uint8_t STEP_KEY[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};   /* the white keys */\n/* (BERLIN, spec 13) the black keys in normal playing: an effect each while held, eight of the grid's and three moves\n * (EN_MV_*, coded 100 + the move) */\n#define NBLACK 11\nstatic const uint8_t BLACK_KEY[NBLACK] = {1, 3, 5, 8, 10, 13, 15, 17, 20, 22, 25};\nstatic const uint8_t BLACK_DO[NBLACK] = {EN_FX_TAKEOFF, EN_FX_SUPERNOVA, EN_FX_TWITTER, EN_FX_REPEAT, EN_FX_SHIMMER,\n                                         EN_FX_FREEZE, EN_FX_OCTAVE, EN_FX_RETURN, 100 + EN_MV_RISE, 100 + EN_MV_CLOSE,\n                                         100 + EN_MV_TRANSPOSE};\n/* (AISLING) the first three black keys (the user's OP1, OP2, OP3) named as the user asked: Ceo, Macalla, Fras */\nstatic const char *const BLACK_NAME[NBLACK] = {\"Ceo\", \"Macalla\", \"Fras\", \"Repeat\", \"Shimmer\", \"Freeze\",\n                                               \"Octave\", \"Return\", \"Rise\", \"Close\", \"Transpose\"};\nstatic int black_of(uint32_t key)                /* the black key's index (0..10), or -1 */\n{\n    int b;\n    for (b = 0; b < NBLACK && BLACK_KEY[b] != key; b++)\n        ;\n    return b < NBLACK ? b : -1;\n}\nstatic void black_set(int b, int on)             /* a black key's effect on or off, to the engine */\n{\n    const int d = BLACK_DO[b];\n    if (d >= 100)\n        ui.mv = (uint8_t)(on ? ui.mv | (d - 100) : ui.mv & ~(d - 100));\n    else\n        ui.bfx = on ? ui.bfx | 1u << d : ui.bfx & ~(1u << d);\n    fx_send();"
+            }
+          ]
+        },
+        {
+          "path": "firmware/src/app/pack.h",
+          "blob": "99c67e86963786af7902aa6f853fdf62a6dcb99f",
+          "url": "https://github.com/stephencummins/fm1-aisling/blob/93d5fe802a39735eff2aede6e5bab54177b97ff7/firmware/src/app/pack.h",
+          "extracts": [
+            {
+              "first": 1,
+              "last": 16,
+              "text": "/* SPDX-License-Identifier: GPL-3.0-only */\n/* A sound pack: eight pieces as data (tools/make_pack.py writes one from packs/NAME.json; the Packs page sends it\n * over the link, area 10; the FM-1 keeps one, OBJ_PACK, beside its own eight). Bytes, little-endian:\n *\n *    0  \"APK1\"\n *    4  format (1)      5  level: the engine it needs (EN_LEVEL or lower)      6  pieces (8)      7  0\n *    8  length.2: all of it      10  version.2      12  name[20], NUL-padded\n *   32  the pieces, one after another:\n *         name[16], NUL-padded      flags (bit 0: a Saint, the white screen)      air notes (0..16)      pairs\n *         patches (level 3; else 0): a bit a layer, 1 the Drone's, 2 the Sequence's, 4 the Lead's, 8 Sequence 2's\n *         the air: its notes' semitones over the root (int8), then their sixteenths (1..255)\n *         the recipe: pairs of parameter (a byte), value (int16), over the defaults (en_recipe_apply)\n *         the patches (level 3): EN_PATCH_N bytes for each layer that has one, in that order (en_patch: what the\n *         layer's voice \"Patch\" plays; a layer without one plays the plain Patch)\n *\n * Nothing here is trusted: pk_check walks the lot before a pack is kept or played. A parameter the engine has not"
+            },
+            {
+              "first": 33,
+              "last": 37,
+              "text": "#define PK_MAX 3840                              /* (a storage object's payload) */\n#define PK_LIGHT 1u\n\ntypedef struct {\n    const uint8_t *name;                         /* (PK_PNAME bytes, NUL-terminated: pk_check) */"
+            }
+          ]
+        },
+        {
+          "path": "tools/build.py",
+          "blob": "331b70ba2619c1c1394530269750d01983d0b37d",
+          "url": "https://github.com/stephencummins/fm1-aisling/blob/93d5fe802a39735eff2aede6e5bab54177b97ff7/tools/build.py",
+          "extracts": [
+            {
+              "first": 289,
+              "last": 305,
+              "text": "    # the FPU is single precision; a soft-double routine in the image means a double crept in\n    soft = sorted(set(re.findall(r\"\\s(__(?:add|sub|mul|div|neg|cmp|eq|ne|lt|le|gt|ge|un|extendsf|truncdf|fixdf|fixunsdf|floatsidf|floatunsidf|floatdidf)\\w*df\\w*)$\", syms, re.M)))\n    if soft:\n        errors.append(f\"soft-double routines linked: {soft[:6]} (a double in the code)\")\n    else:\n        notes.append(\"no soft-double routines (single-precision FPU only)\")\n\n    def sym(name):\n        mm = re.search(r\"^([0-9a-f]+) .*\\s\" + name + r\"$\", syms, re.M)\n        return int(mm.group(1), 16) if mm else 0\n    bss = sym(\"_bss_end\") - 0x01C08000\n    pool = sym(\"_pool_end\") - sym(\"_pool_start\")\n    notes.append(f\"image {len(img)} B; RAM .data+.bss {bss} B of 98304; pool {pool} B of {0x54000}\")\n    if bss > 96 * 1024:\n        errors.append(\"RAM region overflow\")\n    if 0x54000 - pool < 8192:                     # keep >= 8 KiB of the pool spare\n        errors.append(f\"pool headroom {0x54000 - pool} B < 8192 B\")"
+            }
+          ]
+        },
+        {
+          "path": "firmware/src/app/main_fm1.c",
+          "blob": "021ec7ee285b46b558ad9022dd2fa111a5be1d3d",
+          "url": "https://github.com/stephencummins/fm1-aisling/blob/93d5fe802a39735eff2aede6e5bab54177b97ff7/firmware/src/app/main_fm1.c",
+          "extracts": [
+            {
+              "first": 17,
+              "last": 19,
+              "text": "#define FS 44100u\n#define REND_FRAMES 256u                    /* en_render's frames per call */\n#if FELUCCA_UAC"
+            }
+          ]
+        },
+        {
+          "path": "web/emu/reader.pin",
+          "blob": "d7b24befe79792bc44d54b8b850445d8e63d6546",
+          "url": "https://github.com/stephencummins/fm1-aisling/blob/93d5fe802a39735eff2aede6e5bab54177b97ff7/web/emu/reader.pin",
+          "extracts": [
+            {
+              "first": 1,
+              "last": 17,
+              "text": "# fm1-reader (https://github.com/charlesvestal/fm1-reader), for the emulator's screen reader: the commit its files come\n# from, and the sum of each file the site gets from it (web/emu/build.sh copies exactly these into build/emu/reader/).\n# tools/get_reader.sh fetches that commit into build/fm1-reader; web/emu/build.sh checks the files against these sums\n# before it copies them, wherever they come from. To move to another commit: read what changed in these files, then\n# change the commit and the sums together.\ncommit 15355a6c76858f3c8141ec7bb7efb39195073fe1\na19c79baa28915cdc1ed488e5b3a8f9cc4d54c64cac3e61535a39ffda6e9f001  LICENSE\n35d52656e251f841510f2560332c0db5802ab9858d29067b6abede30c014da62  web/words.js\ndab0b00aa0c4c4a448b632b32a10b745a802f69503ad85e0f08790fdeb0136b9  web/tts.js\n51ec8f5e67886b0df8e79c515e25acb0146ab922794fb84eb6f569244be55e24  web/tts_worker.js\nd586a0ff139b4d5704b6d22177e098153ad6bd9a63089d5100884a071614f7b8  web/espeak/espeak.js\n5e0ca4ab0a259bfb32e79d3c121e08f4bd968632f032f9c2dbca2de834159450  web/espeak/espeak.wasm\na3f537b2f674f17ee16394d69d07ea5fd2d7c3fd6b187d04e2b4fbb75da9b778  web/espeak/tts_wrap.c\n8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903  web/espeak/LICENSE\n799bebd9bb2d0811f3c3285b8816a0355cbbf04c36eccfc8034bac841f425b14  web/espeak/README.md\n9ccdda8b78ec514209bb30a106351d4a8545a517f48c91ac0c2633a56caf7b50  tools/build_espeak_web.sh\n"
+            }
+          ]
+        },
+        {
+          "path": "plugin/CMakeLists.txt",
+          "blob": "42c07104f6a8435d315c3f180183f3306461fad5",
+          "url": "https://github.com/stephencummins/fm1-aisling/blob/93d5fe802a39735eff2aede6e5bab54177b97ff7/plugin/CMakeLists.txt",
+          "extracts": [
+            {
+              "first": 22,
+              "last": 28,
+              "text": "include(FetchContent)\nFetchContent_Declare(JUCE\n    GIT_REPOSITORY https://github.com/juce-framework/JUCE.git\n    GIT_TAG 8.0.15\n    GIT_SHALLOW TRUE)\nFetchContent_MakeAvailable(JUCE)\n"
+            }
+          ]
+        },
+        {
+          "path": "LICENSING.md",
+          "blob": "967b9c39c177bd05d577695741173a9fec00c803",
+          "url": "https://github.com/stephencummins/fm1-aisling/blob/93d5fe802a39735eff2aede6e5bab54177b97ff7/LICENSING.md",
+          "extracts": [
+            {
+              "first": 1,
+              "last": 7,
+              "text": "# AISLING licensing\n\nAISLING is free software under the GNU General Public License, version 3 only\n(`GPL-3.0-only`, full text in `LICENSE`). It is a fork of [NACHTFAHRT](https://github.com/FartyPants/fm1-nachtfahrt),\nitself a fork of [DUB-1](https://github.com/sbegueria/fm1-dub), a fork of\n[AMB-1](https://github.com/charlesvestal/fm1-amb) by Charles Vestal (GPL-3.0-only), which is built on\nFelucca's platform layer (through X0X and FoMni), and keeps their licence. If you distribute AISLING, or firmware"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+

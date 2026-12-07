@@ -1,0 +1,3 @@
+[submodule "third_party/nachtfahrt"]
+	path = third_party/nachtfahrt
+	url = https://github.com/FartyPants/fm1-nachtfahrt.git

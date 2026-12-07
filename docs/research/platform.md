@@ -29,4 +29,4 @@ CI Linux es una sonda del baseline sin cambio funcional. Dependencias dentro de 
 ## Límites de reproducibilidad
 Ubuntu-24.04 de GitHub es una imagen móvil: guardar ImageVersion y versiones reales en cada corrida.
 Pillow se fija por versión para la sonda; antes del baseline distribuible fijar hashes de dependencias e imagen.
-No se ha compilado pi32v2 ni WASM. El documento BASELINE.md upstream contiene mediciones históricas de DUB-1/BERLIN: no son mediciones de SinteSerrano ni del tag auditado.
+Las sondas CI app-only pi32v2, paquete de referencia y WASM compilaron y pasaron sus verificadores; ver [presupuesto](budget.md) y [verificación](validation.md). No se publicó paquete ni se ejecutó hardware. BASELINE.md upstream contiene mediciones históricas de DUB-1/BERLIN: no son mediciones de SinteSerrano ni del tag auditado.

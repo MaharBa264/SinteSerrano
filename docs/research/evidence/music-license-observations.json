@@ -1,0 +1,88 @@
+{
+  "date_utc": "2026-12-07",
+  "primary_sources": [
+    {
+      "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/LICENSE",
+      "observed": "CC0 1.0 Universal; full license read; WAV not downloaded",
+      "commit": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+      "truncated": false,
+      "selected_entries": [
+        {
+          "path": "Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_C2_v2_rr1_Player.wav",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "3e64901412fe7935e3a1152b0b7a2d93645e53ef",
+          "size": 4116252,
+          "url": "https://api.github.com/repos/sgossner/VCSL/git/blobs/3e64901412fe7935e3a1152b0b7a2d93645e53ef"
+        },
+        {
+          "path": "Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_C3_v2_rr1_Player.wav",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "2449d26c97873705e234ad85b94e0c651018d4a5",
+          "size": 4283328,
+          "url": "https://api.github.com/repos/sgossner/VCSL/git/blobs/2449d26c97873705e234ad85b94e0c651018d4a5"
+        },
+        {
+          "path": "Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_C4_v2_rr1_Player.wav",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "09dfd90293a537066bd825dac73f823bf46d0aa9",
+          "size": 2613976,
+          "url": "https://api.github.com/repos/sgossner/VCSL/git/blobs/09dfd90293a537066bd825dac73f823bf46d0aa9"
+        },
+        {
+          "path": "Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_C5_v2_rr1_Player.wav",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "197b04e4b6bbaf93ecb4bf436b5c4831a5afdec3",
+          "size": 1706624,
+          "url": "https://api.github.com/repos/sgossner/VCSL/git/blobs/197b04e4b6bbaf93ecb4bf436b5c4831a5afdec3"
+        },
+        {
+          "path": "Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_C6_v2_rr1_Player.wav",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "38e2ea4d854e7ccb211981e664337d9ed551e95e",
+          "size": 666520,
+          "url": "https://api.github.com/repos/sgossner/VCSL/git/blobs/38e2ea4d854e7ccb211981e664337d9ed551e95e"
+        },
+        {
+          "path": "LICENSE",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "0e259d42c996742e9e3cba14c677129b2c1b6311",
+          "size": 7048,
+          "url": "https://api.github.com/repos/sgossner/VCSL/git/blobs/0e259d42c996742e9e3cba14c677129b2c1b6311"
+        }
+      ]
+    },
+    {
+      "url": "https://github.com/FartyPants/fm1-nachtfahrt/blob/5c3d69c4a04421cf4d06390e31eed0bf1271cf92/tools/make_piano.c",
+      "blob": "5b7dff186d5b89987116b6c86291cc368523369a",
+      "observation": "Source comments document Felucca filenames C2,C4,C5 as sounding C3,C5,C6; 22.05kHz mono, 2.38s and 0.4s fade. Conversion not rerun."
+    },
+    {
+      "url": "https://github.com/juce-framework/JUCE/blob/8.0.15/LICENSE.md",
+      "observed": "JUCE modules dual licensed AGPLv3 or commercial; additional dependencies enumerated in primary license; tag read, exact tag commit not resolved."
+    },
+    {
+      "url": "https://github.com/charlesvestal/fm1-reader/blob/15355a6c76858f3c8141ec7bb7efb39195073fe1/LICENSE",
+      "observed": "MIT License, Copyright (c) 2026 Charles Vestal; full license read."
+    }
+  ],
+  "failed_lookups": [
+    {
+      "url": "https://api.github.com/repos/versilianstudios/VSCO-2-CE",
+      "result": "GitHub connector isError=true; not used as VCSL license evidence."
+    }
+  ],
+  "not_proven": [
+    "Exact input WAV bytes used to produce pianosamp.c",
+    "Pitch measurement or conversion reproduction",
+    "Standalone license of author's rain recording",
+    "External SDK redistribution compliance",
+    "JUCE plugin complete dependency closure"
+  ]
+}
+

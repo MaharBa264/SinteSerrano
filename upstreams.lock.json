@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "baseline": {
+    "name": "NACHTFAHRT",
+    "repository": "https://github.com/FartyPants/fm1-nachtfahrt.git",
+    "ref": "v1.0.2",
+    "commit": "5c3d69c4a04421cf4d06390e31eed0bf1271cf92",
+    "tree": "a1721b1ea086c2b13ee4adb5de3d8281024b3e6b",
+    "license": "GPL-3.0-only",
+    "status": "baseline software verificado para F1; sin cambios funcionales",
+    "target_path": "third_party/nachtfahrt"
+  },
+  "references": [
+    {
+      "name": "AISLING",
+      "repository": "https://github.com/stephencummins/fm1-aisling",
+      "commit": "93d5fe802a39735eff2aede6e5bab54177b97ff7",
+      "imported": false
+    },
+    {
+      "name": "ECHOFIELD",
+      "repository": "https://github.com/Philip-Bos/echofield-fm1",
+      "commit": "005c76dad3ad19ce49c11f5e5d708f17d2d9565e",
+      "imported": false
+    },
+    {
+      "name": "Felucca",
+      "repository": "https://github.com/hugelton/Felucca",
+      "ref": "1.8.4",
+      "commit": "a099e112dafc1654127ad5c9e560257dd0d31159",
+      "imported": false
+    }
+  ],
+  "build": {
+    "toolchain": {
+      "url": "https://pkgman.jieliapp.com/s/linux-toolchain",
+      "directory": "jieli-linux-toolchains-20260730.1",
+      "clang": "4.0.1",
+      "target": "pi32v2",
+      "sha256": "a1545cddbc451a06bac43eb5cd96d831470c42a97c5c0b1f98879a20fc7647bd"
+    },
+    "sdk": {
+      "repository": "https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git",
+      "ref": "AC79NN_SDK_V1.2.1_2023-12-13",
+      "tag_object": "b02c8c9354c077238ccbf764e36eff53782e1c16",
+      "commit": "d179b4484759423312073f5fbb232501aa491047",
+      "root_license": "Apache-2.0",
+      "files": {
+        "cpu/wl82/tools/uboot.boot": "4e3b4c220dc96641cb5a723f41e68ce41d5261ae9434bb33fbd7f2c59976ded4",
+        "cpu/wl82/tools/cfg_tool.bin": "276579954f076886a6a7694f65dc71c034a63a2c204b76749065c0ac7b010d1b",
+        "cpu/wl82/tools/cfg/eq_cfg_hw.bin": "41167491bffed4651750719c973d2758adeb9021a5670d02d6a53c85ed80ea7d"
+      }
+    },
+    "emsdk": {
+      "repository": "https://github.com/emscripten-core/emsdk",
+      "version": "6.0.13",
+      "commit": "35659964bc2762fffec0d257997fb61475f765b7"
+    },
+    "pillow": {
+      "version": "12.0.0",
+      "all_platform_hash_lock_complete": false
+    },
+    "host_cc": "cc -include unistd.h -include sys/wait.h",
+    "runner": "ubuntu-24.04",
+    "observed_runner_image": "20261129.29.1",
+    "hermetic": false
+  },
+  "physical_target": {
+    "model": "M-VAVE FM-1",
+    "flash": "UCUN UC25HQ80",
+    "jedec": "0xB36014",
+    "flash_bytes": 1048576,
+    "evidence": "Propietario: pruebas 2026-11-30; no repetidas en esta sesión",
+    "pcb_revision": null
+  }
+}

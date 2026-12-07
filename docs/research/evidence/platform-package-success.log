@@ -1,0 +1,485 @@
+2026-12-07T18:38:49.8393365Z Current runner version: '2.338.2'
+2026-12-07T18:38:49.8412377Z ##[group]Runner Image Provisioner
+2026-12-07T18:38:49.8413186Z Hosted Compute Agent
+2026-12-07T18:38:49.8413680Z Version: 20261111.635
+2026-12-07T18:38:49.8414195Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-07T18:38:49.8414902Z Build Date: 2026-11-11T01:49:01Z
+2026-12-07T18:38:49.8415455Z Worker ID: {b006c02c-231b-4400-bc06-4bad279f48c6}
+2026-12-07T18:38:49.8416038Z Region: centralus
+2026-12-07T18:38:49.8416497Z Cloud: Azure
+2026-12-07T18:38:49.8416934Z ##[endgroup]
+2026-12-07T18:38:49.8418081Z ##[group]Operating System
+2026-12-07T18:38:49.8418582Z Ubuntu
+2026-12-07T18:38:49.8418993Z 24.04.5
+2026-12-07T18:38:49.8419449Z LTS
+2026-12-07T18:38:49.8419870Z ##[endgroup]
+2026-12-07T18:38:49.8420389Z ##[group]Runner Image
+2026-12-07T18:38:49.8420876Z Image: ubuntu-24.04
+2026-12-07T18:38:49.8421304Z Version: 20261129.29.1
+2026-12-07T18:38:49.8422835Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-07T18:38:49.8424106Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-07T18:38:49.8424888Z ##[endgroup]
+2026-12-07T18:38:49.8425763Z ##[group]GITHUB_TOKEN Permissions
+2026-12-07T18:38:49.8427459Z Contents: read
+2026-12-07T18:38:49.8428006Z Metadata: read
+2026-12-07T18:38:49.8428491Z ##[endgroup]
+2026-12-07T18:38:49.8430450Z Secret source: Actions
+2026-12-07T18:38:49.8431248Z Cache mode: write
+2026-12-07T18:38:49.8432105Z Prepare workflow directory
+2026-12-07T18:38:49.8781651Z Prepare all required actions
+2026-12-07T18:38:49.8821634Z Getting action download info
+2026-12-07T18:38:50.1877621Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-07T18:38:50.3385159Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-07T18:38:50.5746198Z Complete job name: sdk
+2026-12-07T18:38:50.6383292Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-07T18:38:50.6384161Z with:
+2026-12-07T18:38:50.6384633Z   repository: FartyPants/fm1-nachtfahrt
+2026-12-07T18:38:50.6385216Z   ref: 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+2026-12-07T18:38:50.6385767Z   path: .audit/nachtfahrt
+2026-12-07T18:38:50.6386285Z   persist-credentials: false
+2026-12-07T18:38:50.6389749Z   token: ***
+2026-12-07T18:38:50.6390186Z   ssh-strict: true
+2026-12-07T18:38:50.6390624Z   ssh-user: git
+2026-12-07T18:38:50.6391035Z   clean: true
+2026-12-07T18:38:50.6391506Z   sparse-checkout-cone-mode: true
+2026-12-07T18:38:50.6392193Z   fetch-depth: 1
+2026-12-07T18:38:50.6392630Z   fetch-tags: false
+2026-12-07T18:38:50.6393129Z   show-progress: true
+2026-12-07T18:38:50.6393569Z   lfs: false
+2026-12-07T18:38:50.6394015Z   submodules: false
+2026-12-07T18:38:50.6394444Z   set-safe-directory: true
+2026-12-07T18:38:50.6395040Z env:
+2026-12-07T18:38:50.6395471Z   GIT_TERMINAL_PROMPT: 0
+2026-12-07T18:38:50.6396025Z   JIELI_DOCKER: 0
+2026-12-07T18:38:50.6396467Z ##[endgroup]
+2026-12-07T18:38:50.8554211Z Syncing repository: FartyPants/fm1-nachtfahrt
+2026-12-07T18:38:50.8556997Z ##[group]Getting Git version info
+2026-12-07T18:38:50.8558301Z Working directory is '/home/runner/work/SinteSerrano/SinteSerrano/.audit/nachtfahrt'
+2026-12-07T18:38:50.8560129Z [command]/usr/bin/git version
+2026-12-07T18:38:50.8609247Z git version 2.56.1
+2026-12-07T18:38:50.8626443Z ##[endgroup]
+2026-12-07T18:38:50.8636074Z Temporarily overriding HOME='/home/runner/work/_temp/101a1b46-2b69-433b-a69b-ba523c76ee85' before making global git config changes
+2026-12-07T18:38:50.8638239Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T18:38:50.8641825Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SinteSerrano/SinteSerrano/.audit/nachtfahrt
+2026-12-07T18:38:50.8681048Z ##[group]Initializing the repository
+2026-12-07T18:38:50.8685993Z [command]/usr/bin/git init /home/runner/work/SinteSerrano/SinteSerrano/.audit/nachtfahrt
+2026-12-07T18:38:50.8762199Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-07T18:38:50.8764056Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-07T18:38:50.8765764Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-07T18:38:50.8766838Z hint: call:
+2026-12-07T18:38:50.8767651Z hint:
+2026-12-07T18:38:50.8768611Z hint: 	git config --global init.defaultBranch <name>
+2026-12-07T18:38:50.8769618Z hint:
+2026-12-07T18:38:50.8772722Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-07T18:38:50.8774333Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-07T18:38:50.8775476Z hint:
+2026-12-07T18:38:50.8776296Z hint: 	git branch -m <name>
+2026-12-07T18:38:50.8778056Z hint:
+2026-12-07T18:38:50.8779331Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-07T18:38:50.8781326Z Initialized empty Git repository in /home/runner/work/SinteSerrano/SinteSerrano/.audit/nachtfahrt/.git/
+2026-12-07T18:38:50.8785094Z [command]/usr/bin/git remote add origin https://github.com/FartyPants/fm1-nachtfahrt
+2026-12-07T18:38:50.8834755Z ##[endgroup]
+2026-12-07T18:38:50.8836073Z ##[group]Disabling automatic garbage collection
+2026-12-07T18:38:50.8841548Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-07T18:38:50.8872136Z ##[endgroup]
+2026-12-07T18:38:50.8873583Z ##[group]Setting up auth
+2026-12-07T18:38:50.8880427Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T18:38:50.8919470Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T18:38:50.9296963Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T18:38:50.9339970Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T18:38:50.9547638Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-07T18:38:50.9602812Z ##[endgroup]
+2026-12-07T18:38:50.9604013Z ##[group]Fetching the repository
+2026-12-07T18:38:50.9613892Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+2026-12-07T18:38:51.4968776Z From https://github.com/FartyPants/fm1-nachtfahrt
+2026-12-07T18:38:51.4971555Z  * branch            5c3d69c4a04421cf4d06390e31eed0bf1271cf92 -> FETCH_HEAD
+2026-12-07T18:38:51.4977695Z ##[endgroup]
+2026-12-07T18:38:51.4980101Z ##[group]Determining the checkout info
+2026-12-07T18:38:51.4983181Z ##[endgroup]
+2026-12-07T18:38:51.4984902Z [command]/usr/bin/git sparse-checkout disable
+2026-12-07T18:38:51.5037071Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-07T18:38:51.5064915Z ##[group]Checking out the ref
+2026-12-07T18:38:51.5068912Z [command]/usr/bin/git checkout --progress --force 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+2026-12-07T18:38:51.5330982Z Note: switching to '5c3d69c4a04421cf4d06390e31eed0bf1271cf92'.
+2026-12-07T18:38:51.5332476Z 
+2026-12-07T18:38:51.5333239Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-07T18:38:51.5335113Z changes and commit them, and you can discard any commits you make in this
+2026-12-07T18:38:51.5337477Z state without impacting any branches by switching back to a branch.
+2026-12-07T18:38:51.5338964Z 
+2026-12-07T18:38:51.5339884Z If you want to create a new branch to retain commits you create, you may
+2026-12-07T18:38:51.5342413Z do so (now or later) by using -c with the switch command. Example:
+2026-12-07T18:38:51.5344028Z 
+2026-12-07T18:38:51.5345118Z   git switch -c <new-branch-name>
+2026-12-07T18:38:51.5346307Z 
+2026-12-07T18:38:51.5347070Z Or undo this operation with:
+2026-12-07T18:38:51.5348036Z 
+2026-12-07T18:38:51.5348762Z   git switch -
+2026-12-07T18:38:51.5349525Z 
+2026-12-07T18:38:51.5350762Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-07T18:38:51.5352569Z 
+2026-12-07T18:38:51.5354094Z HEAD is now at 5c3d69c Lead in: Off at its top, the Lead plays only the keys and MIDI in
+2026-12-07T18:38:51.5358231Z ##[endgroup]
+2026-12-07T18:38:51.5385898Z [command]/usr/bin/git log -1 --format=%H
+2026-12-07T18:38:51.5407182Z 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+2026-12-07T18:38:51.5420805Z ##[group]Removing auth
+2026-12-07T18:38:51.5424292Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T18:38:51.5452862Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T18:38:51.5624442Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T18:38:51.5644842Z http.https://github.com/.extraheader
+2026-12-07T18:38:51.5652732Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-07T18:38:51.5698142Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T18:38:51.5855721Z ##[endgroup]
+2026-12-07T18:38:51.6069638Z ##[group]Run mkdir -p .audit/evidence
+2026-12-07T18:38:51.6071129Z mkdir -p .audit/evidence
+2026-12-07T18:38:51.6072975Z sdk_url=https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git
+2026-12-07T18:38:51.6074532Z sdk_ref=AC79NN_SDK_V1.2.1_2023-12-13
+2026-12-07T18:38:51.6076648Z timeout 120s git ls-remote "$sdk_url" "refs/tags/$sdk_ref" "refs/heads/$sdk_ref" | tee .audit/evidence/sdk-refs.txt
+2026-12-07T18:38:51.6078781Z test -s .audit/evidence/sdk-refs.txt
+2026-12-07T18:38:51.6081060Z timeout 180s git clone --depth 1 --single-branch --branch "$sdk_ref" "$sdk_url" .audit/sdk > .audit/evidence/sdk-clone.txt 2>&1
+2026-12-07T18:38:51.6083438Z {
+2026-12-07T18:38:51.6084295Z   date -u
+2026-12-07T18:38:51.6085303Z   git -C .audit/sdk rev-parse HEAD
+2026-12-07T18:38:51.6086549Z   git -C .audit/sdk status --short
+2026-12-07T18:38:51.6088599Z   find .audit/sdk -maxdepth 2 -type f \( -iname '*license*' -o -iname '*notice*' -o -iname 'copying*' \)
+2026-12-07T18:38:51.6090613Z } | tee .audit/evidence/sdk-inventory.txt
+2026-12-07T18:38:51.6091862Z license_found=0
+2026-12-07T18:38:51.6093463Z for license_file in LICENSE LICENSE.txt LICENSE.md COPYING; do
+2026-12-07T18:38:51.6095122Z   if test -f ".audit/sdk/$license_file"; then
+2026-12-07T18:38:51.6096826Z     printf '%s\n' "Archivo: $license_file" >> .audit/evidence/sdk-license.txt
+2026-12-07T18:38:51.6098720Z     cat ".audit/sdk/$license_file" >> .audit/evidence/sdk-license.txt
+2026-12-07T18:38:51.6100199Z     license_found=1
+2026-12-07T18:38:51.6101190Z   fi
+2026-12-07T18:38:51.6102131Z done
+2026-12-07T18:38:51.6103026Z test "$license_found" = 1
+2026-12-07T18:38:51.6104199Z cat .audit/evidence/sdk-license.txt
+2026-12-07T18:38:51.6105350Z (
+2026-12-07T18:38:51.6106252Z   cd .audit/sdk/cpu/wl82/tools
+2026-12-07T18:38:51.6107564Z   sha256sum uboot.boot cfg_tool.bin cfg/eq_cfg_hw.bin
+2026-12-07T18:38:51.6109566Z   echo '4e3b4c220dc96641cb5a723f41e68ce41d5261ae9434bb33fbd7f2c59976ded4  uboot.boot'
+2026-12-07T18:38:51.6112126Z   echo '276579954f076886a6a7694f65dc71c034a63a2c204b76749065c0ac7b010d1b  cfg_tool.bin'
+2026-12-07T18:38:51.6114649Z   echo '41167491bffed4651750719c973d2758adeb9021a5670d02d6a53c85ed80ea7d  cfg/eq_cfg_hw.bin'
+2026-12-07T18:38:51.6116788Z ) > .audit/evidence/sdk-files.txt
+2026-12-07T18:38:51.6118002Z cat .audit/evidence/sdk-files.txt
+2026-12-07T18:38:51.6119654Z head -n 3 .audit/evidence/sdk-files.txt > .audit/evidence/sdk-actual.sha256
+2026-12-07T18:38:51.6121768Z tail -n 3 .audit/evidence/sdk-files.txt > .audit/evidence/sdk-expected.sha256
+2026-12-07T18:38:51.6124043Z cmp .audit/evidence/sdk-actual.sha256 .audit/evidence/sdk-expected.sha256
+2026-12-07T18:38:51.6125967Z echo "AC79_SDK=$GITHUB_WORKSPACE/.audit/sdk" >> "$GITHUB_ENV"
+2026-12-07T18:38:51.6157504Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T18:38:51.6158898Z env:
+2026-12-07T18:38:51.6159739Z   GIT_TERMINAL_PROMPT: 0
+2026-12-07T18:38:51.6160736Z   JIELI_DOCKER: 0
+2026-12-07T18:38:51.6161626Z ##[endgroup]
+2026-12-07T18:38:58.2723776Z b02c8c9354c077238ccbf764e36eff53782e1c16	refs/tags/AC79NN_SDK_V1.2.1_2023-12-13
+2026-12-07T18:39:39.2939539Z Mon Dec  7 18:39:39 UTC 2026
+2026-12-07T18:39:39.2952898Z d179b4484759423312073f5fbb232501aa491047
+2026-12-07T18:39:39.5085572Z .audit/sdk/LICENSE
+2026-12-07T18:39:39.5106978Z Archivo: LICENSE
+2026-12-07T18:39:39.5107831Z                                  Apache License
+2026-12-07T18:39:39.5108359Z                            Version 2.0, January 2004
+2026-12-07T18:39:39.5109169Z                         http://www.apache.org/licenses/
+2026-12-07T18:39:39.5109489Z 
+2026-12-07T18:39:39.5110249Z    TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+2026-12-07T18:39:39.5110704Z 
+2026-12-07T18:39:39.5110856Z    1. Definitions.
+2026-12-07T18:39:39.5111093Z 
+2026-12-07T18:39:39.5111337Z       "License" shall mean the terms and conditions for use, reproduction,
+2026-12-07T18:39:39.5112236Z       and distribution as defined by Sections 1 through 9 of this document.
+2026-12-07T18:39:39.5114556Z 
+2026-12-07T18:39:39.5114776Z       "Licensor" shall mean the copyright owner or entity authorized by
+2026-12-07T18:39:39.5115231Z       the copyright owner that is granting the License.
+2026-12-07T18:39:39.5115472Z 
+2026-12-07T18:39:39.5115698Z       "Legal Entity" shall mean the union of the acting entity and all
+2026-12-07T18:39:39.5116121Z       other entities that control, are controlled by, or are under common
+2026-12-07T18:39:39.5116608Z       control with that entity. For the purposes of this definition,
+2026-12-07T18:39:39.5117046Z       "control" means (i) the power, direct or indirect, to cause the
+2026-12-07T18:39:39.5117475Z       direction or management of such entity, whether by contract or
+2026-12-07T18:39:39.5117935Z       otherwise, or (ii) ownership of fifty percent (50%) or more of the
+2026-12-07T18:39:39.5118360Z       outstanding shares, or (iii) beneficial ownership of such entity.
+2026-12-07T18:39:39.5118612Z 
+2026-12-07T18:39:39.5118827Z       "You" (or "Your") shall mean an individual or Legal Entity
+2026-12-07T18:39:39.5119213Z       exercising permissions granted by this License.
+2026-12-07T18:39:39.5119495Z 
+2026-12-07T18:39:39.5119709Z       "Source" form shall mean the preferred form for making modifications,
+2026-12-07T18:39:39.5120156Z       including but not limited to software source code, documentation
+2026-12-07T18:39:39.5120537Z       source, and configuration files.
+2026-12-07T18:39:39.5120741Z 
+2026-12-07T18:39:39.5120961Z       "Object" form shall mean any form resulting from mechanical
+2026-12-07T18:39:39.5121372Z       transformation or translation of a Source form, including but
+2026-12-07T18:39:39.5121796Z       not limited to compiled object code, generated documentation,
+2026-12-07T18:39:39.5122376Z       and conversions to other media types.
+2026-12-07T18:39:39.5122648Z 
+2026-12-07T18:39:39.5122808Z       "Work" shall mean the work of authorship, whether in Source or
+2026-12-07T18:39:39.5123302Z       Object form, made available under the License, as indicated by a
+2026-12-07T18:39:39.5123732Z       copyright notice that is included in or attached to the work
+2026-12-07T18:39:39.5124737Z       (an example is provided in the Appendix below).
+2026-12-07T18:39:39.5124965Z 
+2026-12-07T18:39:39.5125173Z       "Derivative Works" shall mean any work, whether in Source or Object
+2026-12-07T18:39:39.5125630Z       form, that is based on (or derived from) the Work and for which the
+2026-12-07T18:39:39.5126091Z       editorial revisions, annotations, elaborations, or other modifications
+2026-12-07T18:39:39.5126555Z       represent, as a whole, an original work of authorship. For the purposes
+2026-12-07T18:39:39.5126999Z       of this License, Derivative Works shall not include works that remain
+2026-12-07T18:39:39.5127461Z       separable from, or merely link (or bind by name) to the interfaces of,
+2026-12-07T18:39:39.5127851Z       the Work and Derivative Works thereof.
+2026-12-07T18:39:39.5128072Z 
+2026-12-07T18:39:39.5128289Z       "Contribution" shall mean any work of authorship, including
+2026-12-07T18:39:39.5128702Z       the original version of the Work and any modifications or additions
+2026-12-07T18:39:39.5129115Z       to that Work or Derivative Works thereof, that is intentionally
+2026-12-07T18:39:39.5129563Z       submitted to Licensor for inclusion in the Work by the copyright owner
+2026-12-07T18:39:39.5130033Z       or by an individual or Legal Entity authorized to submit on behalf of
+2026-12-07T18:39:39.5130477Z       the copyright owner. For the purposes of this definition, "submitted"
+2026-12-07T18:39:39.5130927Z       means any form of electronic, verbal, or written communication sent
+2026-12-07T18:39:39.5131470Z       to the Licensor or its representatives, including but not limited to
+2026-12-07T18:39:39.5132068Z       communication on electronic mailing lists, source code control systems,
+2026-12-07T18:39:39.5132577Z       and issue tracking systems that are managed by, or on behalf of, the
+2026-12-07T18:39:39.5133016Z       Licensor for the purpose of discussing and improving the Work, but
+2026-12-07T18:39:39.5133468Z       excluding communication that is conspicuously marked or otherwise
+2026-12-07T18:39:39.5133925Z       designated in writing by the copyright owner as "Not a Contribution."
+2026-12-07T18:39:39.5134206Z 
+2026-12-07T18:39:39.5134489Z       "Contributor" shall mean Licensor and any individual or Legal Entity
+2026-12-07T18:39:39.5135187Z       on behalf of whom a Contribution has been received by Licensor and
+2026-12-07T18:39:39.5135714Z       subsequently incorporated within the Work.
+2026-12-07T18:39:39.5136192Z 
+2026-12-07T18:39:39.5136622Z    2. Grant of Copyright License. Subject to the terms and conditions of
+2026-12-07T18:39:39.5137086Z       this License, each Contributor hereby grants to You a perpetual,
+2026-12-07T18:39:39.5137530Z       worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+2026-12-07T18:39:39.5137973Z       copyright license to reproduce, prepare Derivative Works of,
+2026-12-07T18:39:39.5138384Z       publicly display, publicly perform, sublicense, and distribute the
+2026-12-07T18:39:39.5138857Z       Work and such Derivative Works in Source or Object form.
+2026-12-07T18:39:39.5139073Z 
+2026-12-07T18:39:39.5139270Z    3. Grant of Patent License. Subject to the terms and conditions of
+2026-12-07T18:39:39.5139699Z       this License, each Contributor hereby grants to You a perpetual,
+2026-12-07T18:39:39.5140136Z       worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+2026-12-07T18:39:39.5140551Z       (except as stated in this section) patent license to make, have made,
+2026-12-07T18:39:39.5141006Z       use, offer to sell, sell, import, and otherwise transfer the Work,
+2026-12-07T18:39:39.5141487Z       where such license applies only to those patent claims licensable
+2026-12-07T18:39:39.5142236Z       by such Contributor that are necessarily infringed by their
+2026-12-07T18:39:39.5142865Z       Contribution(s) alone or by combination of their Contribution(s)
+2026-12-07T18:39:39.5143336Z       with the Work to which such Contribution(s) was submitted. If You
+2026-12-07T18:39:39.5143915Z       institute patent litigation against any entity (including a
+2026-12-07T18:39:39.5144452Z       cross-claim or counterclaim in a lawsuit) alleging that the Work
+2026-12-07T18:39:39.5145057Z       or a Contribution incorporated within the Work constitutes direct
+2026-12-07T18:39:39.5145565Z       or contributory patent infringement, then any patent licenses
+2026-12-07T18:39:39.5145967Z       granted to You under this License for that Work shall terminate
+2026-12-07T18:39:39.5146367Z       as of the date such litigation is filed.
+2026-12-07T18:39:39.5146557Z 
+2026-12-07T18:39:39.5146768Z    4. Redistribution. You may reproduce and distribute copies of the
+2026-12-07T18:39:39.5147208Z       Work or Derivative Works thereof in any medium, with or without
+2026-12-07T18:39:39.5147632Z       modifications, and in Source or Object form, provided that You
+2026-12-07T18:39:39.5148000Z       meet the following conditions:
+2026-12-07T18:39:39.5148197Z 
+2026-12-07T18:39:39.5148383Z       (a) You must give any other recipients of the Work or
+2026-12-07T18:39:39.5148763Z           Derivative Works a copy of this License; and
+2026-12-07T18:39:39.5148961Z 
+2026-12-07T18:39:39.5149176Z       (b) You must cause any modified files to carry prominent notices
+2026-12-07T18:39:39.5149560Z           stating that You changed the files; and
+2026-12-07T18:39:39.5149780Z 
+2026-12-07T18:39:39.5149937Z       (c) You must retain, in the Source form of any Derivative Works
+2026-12-07T18:39:39.5150351Z           that You distribute, all copyright, patent, trademark, and
+2026-12-07T18:39:39.5150827Z           attribution notices from the Source form of the Work,
+2026-12-07T18:39:39.5151285Z           excluding those notices that do not pertain to any part of
+2026-12-07T18:39:39.5151658Z           the Derivative Works; and
+2026-12-07T18:39:39.5151823Z 
+2026-12-07T18:39:39.5152171Z       (d) If the Work includes a "NOTICE" text file as part of its
+2026-12-07T18:39:39.5152622Z           distribution, then any Derivative Works that You distribute must
+2026-12-07T18:39:39.5153090Z           include a readable copy of the attribution notices contained
+2026-12-07T18:39:39.5153711Z           within such NOTICE file, excluding those notices that do not
+2026-12-07T18:39:39.5154190Z           pertain to any part of the Derivative Works, in at least one
+2026-12-07T18:39:39.5154600Z           of the following places: within a NOTICE text file distributed
+2026-12-07T18:39:39.5155044Z           as part of the Derivative Works; within the Source form or
+2026-12-07T18:39:39.5155457Z           documentation, if provided along with the Derivative Works; or,
+2026-12-07T18:39:39.5155893Z           within a display generated by the Derivative Works, if and
+2026-12-07T18:39:39.5156339Z           wherever such third-party notices normally appear. The contents
+2026-12-07T18:39:39.5156917Z           of the NOTICE file are for informational purposes only and
+2026-12-07T18:39:39.5157366Z           do not modify the License. You may add Your own attribution
+2026-12-07T18:39:39.5157810Z           notices within Derivative Works that You distribute, alongside
+2026-12-07T18:39:39.5158215Z           or as an addendum to the NOTICE text from the Work, provided
+2026-12-07T18:39:39.5158641Z           that such additional attribution notices cannot be construed
+2026-12-07T18:39:39.5159002Z           as modifying the License.
+2026-12-07T18:39:39.5159191Z 
+2026-12-07T18:39:39.5159380Z       You may add Your own copyright statement to Your modifications and
+2026-12-07T18:39:39.5159845Z       may provide additional or different license terms and conditions
+2026-12-07T18:39:39.5160264Z       for use, reproduction, or distribution of Your modifications, or
+2026-12-07T18:39:39.5160719Z       for any such Derivative Works as a whole, provided Your use,
+2026-12-07T18:39:39.5161132Z       reproduction, and distribution of the Work otherwise complies with
+2026-12-07T18:39:39.5161516Z       the conditions stated in this License.
+2026-12-07T18:39:39.5161711Z 
+2026-12-07T18:39:39.5162154Z    5. Submission of Contributions. Unless You explicitly state otherwise,
+2026-12-07T18:39:39.5162613Z       any Contribution intentionally submitted for inclusion in the Work
+2026-12-07T18:39:39.5163069Z       by You to the Licensor shall be under the terms and conditions of
+2026-12-07T18:39:39.5163472Z       this License, without any additional terms or conditions.
+2026-12-07T18:39:39.5163924Z       Notwithstanding the above, nothing herein shall supersede or modify
+2026-12-07T18:39:39.5164418Z       the terms of any separate license agreement you may have executed
+2026-12-07T18:39:39.5165036Z       with Licensor regarding such Contributions.
+2026-12-07T18:39:39.5165334Z 
+2026-12-07T18:39:39.5165590Z    6. Trademarks. This License does not grant permission to use the trade
+2026-12-07T18:39:39.5166165Z       names, trademarks, service marks, or product names of the Licensor,
+2026-12-07T18:39:39.5166717Z       except as required for reasonable and customary use in describing the
+2026-12-07T18:39:39.5167210Z       origin of the Work and reproducing the content of the NOTICE file.
+2026-12-07T18:39:39.5167480Z 
+2026-12-07T18:39:39.5167677Z    7. Disclaimer of Warranty. Unless required by applicable law or
+2026-12-07T18:39:39.5168101Z       agreed to in writing, Licensor provides the Work (and each
+2026-12-07T18:39:39.5168505Z       Contributor provides its Contributions) on an "AS IS" BASIS,
+2026-12-07T18:39:39.5168910Z       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+2026-12-07T18:39:39.5169397Z       implied, including, without limitation, any warranties or conditions
+2026-12-07T18:39:39.5169916Z       of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+2026-12-07T18:39:39.5170386Z       PARTICULAR PURPOSE. You are solely responsible for determining the
+2026-12-07T18:39:39.5170844Z       appropriateness of using or redistributing the Work and assume any
+2026-12-07T18:39:39.5171330Z       risks associated with Your exercise of permissions under this License.
+2026-12-07T18:39:39.5171606Z 
+2026-12-07T18:39:39.5171816Z    8. Limitation of Liability. In no event and under no legal theory,
+2026-12-07T18:39:39.5172378Z       whether in tort (including negligence), contract, or otherwise,
+2026-12-07T18:39:39.5172805Z       unless required by applicable law (such as deliberate and grossly
+2026-12-07T18:39:39.5173247Z       negligent acts) or agreed to in writing, shall any Contributor be
+2026-12-07T18:39:39.5173701Z       liable to You for damages, including any direct, indirect, special,
+2026-12-07T18:39:39.5174156Z       incidental, or consequential damages of any character arising as a
+2026-12-07T18:39:39.5174690Z       result of this License or out of the use or inability to use the
+2026-12-07T18:39:39.5175326Z       Work (including but not limited to damages for loss of goodwill,
+2026-12-07T18:39:39.5175919Z       work stoppage, computer failure or malfunction, or any and all
+2026-12-07T18:39:39.5176482Z       other commercial damages or losses), even if such Contributor
+2026-12-07T18:39:39.5177001Z       has been advised of the possibility of such damages.
+2026-12-07T18:39:39.5177242Z 
+2026-12-07T18:39:39.5177401Z    9. Accepting Warranty or Additional Liability. While redistributing
+2026-12-07T18:39:39.5177847Z       the Work or Derivative Works thereof, You may choose to offer,
+2026-12-07T18:39:39.5178285Z       and charge a fee for, acceptance of support, warranty, indemnity,
+2026-12-07T18:39:39.5178748Z       or other liability obligations and/or rights consistent with this
+2026-12-07T18:39:39.5179171Z       License. However, in accepting such obligations, You may act only
+2026-12-07T18:39:39.5179575Z       on Your own behalf and on Your sole responsibility, not on behalf
+2026-12-07T18:39:39.5180018Z       of any other Contributor, and only if You agree to indemnify,
+2026-12-07T18:39:39.5180417Z       defend, and hold each Contributor harmless for any liability
+2026-12-07T18:39:39.5180852Z       incurred by, or claims asserted against, such Contributor by reason
+2026-12-07T18:39:39.5181367Z       of your accepting any such warranty or additional liability.
+2026-12-07T18:39:39.5181623Z 
+2026-12-07T18:39:39.5181755Z    END OF TERMS AND CONDITIONS
+2026-12-07T18:39:39.5181928Z 
+2026-12-07T18:39:39.5182275Z    APPENDIX: How to apply the Apache License to your work.
+2026-12-07T18:39:39.5182604Z 
+2026-12-07T18:39:39.5182819Z       To apply the Apache License to your work, attach the following
+2026-12-07T18:39:39.5183261Z       boilerplate notice, with the fields enclosed by brackets "[]"
+2026-12-07T18:39:39.5183687Z       replaced with your own identifying information. (Don't include
+2026-12-07T18:39:39.5184143Z       the brackets!)  The text should be enclosed in the appropriate
+2026-12-07T18:39:39.5184560Z       comment syntax for the file format. We also recommend that a
+2026-12-07T18:39:39.5184999Z       file or class name and description of purpose be included on the
+2026-12-07T18:39:39.5185417Z       same "printed page" as the copyright notice for easier
+2026-12-07T18:39:39.5185804Z       identification within third-party archives.
+2026-12-07T18:39:39.5186002Z 
+2026-12-07T18:39:39.5186159Z    Copyright [yyyy] [name of copyright owner]
+2026-12-07T18:39:39.5186376Z 
+2026-12-07T18:39:39.5186553Z    Licensed under the Apache License, Version 2.0 (the "License");
+2026-12-07T18:39:39.5186957Z    you may not use this file except in compliance with the License.
+2026-12-07T18:39:39.5187326Z    You may obtain a copy of the License at
+2026-12-07T18:39:39.5187560Z 
+2026-12-07T18:39:39.5187746Z        http://www.apache.org/licenses/LICENSE-2.0
+2026-12-07T18:39:39.5187941Z 
+2026-12-07T18:39:39.5188209Z    Unless required by applicable law or agreed to in writing, software
+2026-12-07T18:39:39.5188650Z    distributed under the License is distributed on an "AS IS" BASIS,
+2026-12-07T18:39:39.5189111Z    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+2026-12-07T18:39:39.5189545Z    See the License for the specific language governing permissions and
+2026-12-07T18:39:39.5189955Z    limitations under the License.
+2026-12-07T18:39:39.5190358Z 4e3b4c220dc96641cb5a723f41e68ce41d5261ae9434bb33fbd7f2c59976ded4  uboot.boot
+2026-12-07T18:39:39.5190892Z 276579954f076886a6a7694f65dc71c034a63a2c204b76749065c0ac7b010d1b  cfg_tool.bin
+2026-12-07T18:39:39.5191426Z 41167491bffed4651750719c973d2758adeb9021a5670d02d6a53c85ed80ea7d  cfg/eq_cfg_hw.bin
+2026-12-07T18:39:39.5191924Z 4e3b4c220dc96641cb5a723f41e68ce41d5261ae9434bb33fbd7f2c59976ded4  uboot.boot
+2026-12-07T18:39:39.5192616Z 276579954f076886a6a7694f65dc71c034a63a2c204b76749065c0ac7b010d1b  cfg_tool.bin
+2026-12-07T18:39:39.5193133Z 41167491bffed4651750719c973d2758adeb9021a5670d02d6a53c85ed80ea7d  cfg/eq_cfg_hw.bin
+2026-12-07T18:39:39.5235643Z ##[group]Run mkdir -p .audit/toolchain
+2026-12-07T18:39:39.5236054Z mkdir -p .audit/toolchain
+2026-12-07T18:39:39.5236698Z curl --fail --location --retry 1 --connect-timeout 20 --max-time 180 https://pkgman.jieliapp.com/s/linux-toolchain -o .audit/toolchain.tar.xz
+2026-12-07T18:39:39.5237544Z echo 'a1545cddbc451a06bac43eb5cd96d831470c42a97c5c0b1f98879a20fc7647bd  .audit/toolchain.tar.xz' | sha256sum --check -
+2026-12-07T18:39:39.5238224Z tar --extract --xz --file .audit/toolchain.tar.xz --no-same-owner --directory .audit/toolchain
+2026-12-07T18:39:39.5238869Z compiler="$(find -L "$GITHUB_WORKSPACE/.audit/toolchain" -path '*/pi32v2/bin/clang' -type f -print -quit)"
+2026-12-07T18:39:39.5239346Z test -n "$compiler"
+2026-12-07T18:39:39.5239789Z echo "JIELI_TOOLCHAIN=${compiler%/pi32v2/bin/clang}" >> "$GITHUB_ENV"
+2026-12-07T18:39:39.5240207Z python3 -m venv .audit/venv
+2026-12-07T18:39:39.5240749Z .audit/venv/bin/python -m pip install Pillow==12.0.0 > .audit/evidence/dependencies.txt 2>&1
+2026-12-07T18:39:39.5268279Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T18:39:39.5268735Z env:
+2026-12-07T18:39:39.5269036Z   GIT_TERMINAL_PROMPT: 0
+2026-12-07T18:39:39.5269347Z   JIELI_DOCKER: 0
+2026-12-07T18:39:39.5269829Z   AC79_SDK: /home/runner/work/SinteSerrano/SinteSerrano/.audit/sdk
+2026-12-07T18:39:39.5270207Z ##[endgroup]
+2026-12-07T18:39:39.5377465Z   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+2026-12-07T18:39:39.5378453Z                                  Dload  Upload   Total   Spent    Left  Speed
+2026-12-07T18:39:39.5378817Z 
+2026-12-07T18:39:40.2875572Z   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+2026-12-07T18:39:40.5289307Z   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+2026-12-07T18:39:40.5290006Z   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+2026-12-07T18:39:41.2570710Z 
+2026-12-07T18:39:42.2160668Z   0     0    0     0    0     0      0      0 --:--:--  0:00:01 --:--:--     0
+2026-12-07T18:39:43.2158558Z   1 24.8M    1  483k    0     0   180k      0  0:02:20  0:00:02  0:02:18  504k
+2026-12-07T18:39:43.4893903Z  42 24.8M   42 10.4M    0     0  2907k      0  0:00:08  0:00:03  0:00:05 5459k
+2026-12-07T18:39:43.4894690Z 100 24.8M  100 24.8M    0     0  6432k      0  0:00:03  0:00:03 --:--:-- 11.1M
+2026-12-07T18:39:43.5119398Z .audit/toolchain.tar.xz: OK
+2026-12-07T18:39:48.4020113Z ##[group]Run export PATH="$GITHUB_WORKSPACE/.audit/venv/bin:$PATH"
+2026-12-07T18:39:48.4020568Z export PATH="$GITHUB_WORKSPACE/.audit/venv/bin:$PATH"
+2026-12-07T18:39:48.4020904Z cd .audit/nachtfahrt
+2026-12-07T18:39:48.4021327Z python3 tools/build.py 2>&1 | tee ../evidence/build-package.txt
+2026-12-07T18:39:48.4021849Z sha256sum build/amb.bin build/loader/ota.bin build/amb.fwsc | tee ../evidence/package-hashes.txt
+2026-12-07T18:39:48.4022617Z git diff --exit-code
+2026-12-07T18:39:48.4047199Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T18:39:48.4047571Z env:
+2026-12-07T18:39:48.4047818Z   GIT_TERMINAL_PROMPT: 0
+2026-12-07T18:39:48.4048109Z   JIELI_DOCKER: 0
+2026-12-07T18:39:48.4048456Z   AC79_SDK: /home/runner/work/SinteSerrano/SinteSerrano/.audit/sdk
+2026-12-07T18:39:48.4049009Z   JIELI_TOOLCHAIN: /home/runner/work/SinteSerrano/SinteSerrano/.audit/toolchain/jieli-linux-toolchains-20260730.1
+2026-12-07T18:39:48.4049609Z ##[endgroup]
+2026-12-07T18:39:51.9425750Z font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 7005 B
+2026-12-07T18:39:51.9427179Z font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 8576 B
+2026-12-07T18:39:51.9428159Z font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 8752 B
+2026-12-07T18:39:51.9429041Z font M: BarlowSemiCondensed-SemiBold.ttf 23px h 24, digit adv 12, 11832 B
+2026-12-07T18:39:51.9429769Z font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 28800 B
+2026-12-07T18:39:51.9430395Z font C: BarlowSemiCondensed-Bold.ttf 20px h 21, digit adv 10, 13860 B
+2026-12-07T18:39:51.9430935Z font set barlow: 80468 B (approx)
+2026-12-07T18:39:51.9431650Z words: 41 own + 51 common -> /home/runner/work/SinteSerrano/SinteSerrano/.audit/nachtfahrt/web/words/6b89770e6b.json (2091 B)
+2026-12-07T18:39:51.9432771Z loader: image 8052 B at 0x1c0a800, bss end 0x1c0f548
+2026-12-07T18:39:51.9433288Z loader: ota.bin 6695 B
+2026-12-07T18:39:51.9433681Z   ok    .ram_text: 1000 insns, no calls
+2026-12-07T18:39:51.9434173Z   ok    no soft-double routines (single-precision FPU only)
+2026-12-07T18:39:51.9434781Z   ok    image 429508 B; RAM .data+.bss 80052 B of 98304; pool 289264 B of 344064
+2026-12-07T18:39:51.9435361Z   ok    register access: hal/ only (src/, loader/ clean)
+2026-12-07T18:39:51.9436058Z app      /home/runner/work/SinteSerrano/SinteSerrano/.audit/nachtfahrt/build/amb.bin  429508 B
+2026-12-07T18:39:51.9436850Z loader   /home/runner/work/SinteSerrano/SinteSerrano/.audit/nachtfahrt/build/loader/ota.bin  6695 B
+2026-12-07T18:39:51.9437834Z package  /home/runner/work/SinteSerrano/SinteSerrano/.audit/nachtfahrt/build/amb.fwsc  609851 B, identity FM-1_197000000
+2026-12-07T18:39:51.9519285Z 22ecdc8398adb324d2d3551cf4b39ea4d535e827c619a468f9a9bc185d073a81  build/amb.bin
+2026-12-07T18:39:51.9520433Z fc0f11b78db561354c46ebee5aa756fb77a43879cabc5131d151d019aa1b8e7e  build/loader/ota.bin
+2026-12-07T18:39:51.9525269Z 44352236e0da1a3467f7fcf645194332bd3d96aae2ce4fbad04ff66dbd566b32  build/amb.fwsc
+2026-12-07T18:39:51.9772423Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-07T18:39:51.9772865Z with:
+2026-12-07T18:39:51.9773122Z   name: nacht-sdk-audit
+2026-12-07T18:39:51.9773400Z   path: .audit/evidence/
+2026-12-07T18:39:51.9773692Z   include-hidden-files: true
+2026-12-07T18:39:51.9773967Z   retention-days: 14
+2026-12-07T18:39:51.9774235Z   if-no-files-found: warn
+2026-12-07T18:39:51.9774528Z   compression-level: 6
+2026-12-07T18:39:51.9774782Z   overwrite: false
+2026-12-07T18:39:51.9775063Z env:
+2026-12-07T18:39:51.9775297Z   GIT_TERMINAL_PROMPT: 0
+2026-12-07T18:39:51.9775566Z   JIELI_DOCKER: 0
+2026-12-07T18:39:51.9775910Z   AC79_SDK: /home/runner/work/SinteSerrano/SinteSerrano/.audit/sdk
+2026-12-07T18:39:51.9776457Z   JIELI_TOOLCHAIN: /home/runner/work/SinteSerrano/SinteSerrano/.audit/toolchain/jieli-linux-toolchains-20260730.1
+2026-12-07T18:39:51.9776944Z ##[endgroup]
+2026-12-07T18:39:52.1198682Z (node:2384) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-07T18:39:52.1199380Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-07T18:39:52.1265872Z With the provided path, there will be 10 files uploaded
+2026-12-07T18:39:52.1272840Z Artifact name is valid!
+2026-12-07T18:39:52.1273636Z Root directory input is valid!
+2026-12-07T18:39:52.4172973Z Beginning upload of artifact content to blob storage
+2026-12-07T18:39:52.4442915Z (node:2384) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-07T18:39:52.5859751Z Uploaded bytes 7477
+2026-12-07T18:39:52.6250022Z Finished uploading artifact content to blob storage!
+2026-12-07T18:39:52.6251260Z SHA256 digest of uploaded artifact zip is 397f07317761f931294e9e716cdb8eaf7b824532bb85452446920e88fabd0d4f
+2026-12-07T18:39:52.6252206Z Finalizing artifact upload
+2026-12-07T18:39:52.9943220Z Artifact nacht-sdk-audit.zip successfully finalized. Artifact ID 16093600341
+2026-12-07T18:39:52.9944454Z Artifact nacht-sdk-audit has been successfully uploaded! Final size is 7477 bytes. Artifact ID is 16093600341
+2026-12-07T18:39:52.9948016Z Artifact download URL: https://github.com/MaharBa264/SinteSerrano/actions/runs/47893074646/artifacts/16093600341
+2026-12-07T18:39:53.0138679Z Post job cleanup.
+2026-12-07T18:39:53.0860059Z [command]/usr/bin/git version
+2026-12-07T18:39:53.0899816Z git version 2.56.1
+2026-12-07T18:39:53.0935760Z Temporarily overriding HOME='/home/runner/work/_temp/87493f87-5224-4b4b-8e12-8ca34601dc6f' before making global git config changes
+2026-12-07T18:39:53.0936933Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T18:39:53.0940963Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SinteSerrano/SinteSerrano/.audit/nachtfahrt
+2026-12-07T18:39:53.0974785Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T18:39:53.1003877Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T18:39:53.1193643Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T18:39:53.1219328Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T18:39:53.1574310Z Cleaning up orphan processes
+2026-12-07T18:39:53.1880110Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

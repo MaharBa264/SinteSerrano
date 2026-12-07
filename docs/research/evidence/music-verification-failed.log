@@ -1,0 +1,11 @@
+UTC 2026-12-07T18:07:27.5884986Z
+Entorno PowerShell 7.6.9; Microsoft Windows NT 10.0.26300.0
+Comando: & .\docs\research\evidence\music-verify.ps1
+Base SinteSerrano ea492ac0f163447bcb17f793b82807378b35afde
+Alcance: consistencia documental y observaciones estaticas; NO compila ni ejecuta upstream.
+OK base documental fijada
+OK NACHTFAHRT arbol completo declarado por API
+OK NACHTFAHRT blobs: 246
+OK NACHTFAHRT SHAs validos
+OK NACHTFAHRT extractos fijados al commit
+OK NACHTFAHRT SHA extracto firmware/src/dsp/amb.c

@@ -1,0 +1,62 @@
+UTC 2026-12-07T18:08:01.4461757Z
+Entorno PowerShell 7.6.9; Microsoft Windows NT 10.0.26300.0
+Comando: & .\docs\research\evidence\music-verify.ps1
+Base SinteSerrano ea492ac0f163447bcb17f793b82807378b35afde
+Alcance: consistencia documental y observaciones estaticas; NO compila ni ejecuta upstream.
+OK base documental fijada
+OK NACHTFAHRT arbol completo declarado por API
+OK NACHTFAHRT blobs: 246
+OK NACHTFAHRT SHAs validos
+OK NACHTFAHRT extractos fijados al commit
+OK NACHTFAHRT SHA extracto firmware/src/dsp/amb.c
+OK NACHTFAHRT rango firmware/src/dsp/amb.c:1896-1916
+OK NACHTFAHRT rango firmware/src/dsp/amb.c:1945-1955
+OK NACHTFAHRT rango firmware/src/dsp/amb.c:3044-3057
+OK NACHTFAHRT rango firmware/src/dsp/amb.c:3176-3188
+OK NACHTFAHRT rango firmware/src/dsp/amb.c:3279-3296
+OK NACHTFAHRT rango firmware/src/dsp/amb.c:3803-3805
+OK NACHTFAHRT rango firmware/src/dsp/amb.c:6341-6348
+OK NACHTFAHRT SHA extracto firmware/src/dsp/amb.h
+OK NACHTFAHRT rango firmware/src/dsp/amb.h:30-40
+OK NACHTFAHRT rango firmware/src/dsp/amb.h:270-274
+OK NACHTFAHRT SHA extracto firmware/src/app/ui.c
+OK NACHTFAHRT rango firmware/src/app/ui.c:973-998
+OK NACHTFAHRT rango firmware/src/app/ui.c:1454-1464
+OK NACHTFAHRT rango firmware/src/app/ui.c:1482-1490
+OK NACHTFAHRT SHA extracto tools/build.py
+OK NACHTFAHRT rango tools/build.py:280-296
+OK NACHTFAHRT SHA extracto firmware/src/app/main_fm1.c
+OK NACHTFAHRT rango firmware/src/app/main_fm1.c:13-15
+OK NACHTFAHRT SHA extracto LICENSING.md
+OK NACHTFAHRT rango LICENSING.md:1-7
+OK NACHTFAHRT extractos fijados al commit
+OK NACHTFAHRT SHA extracto firmware/src/dsp/amb.c
+OK NACHTFAHRT rango firmware/src/dsp/amb.c:6341-6348
+OK NACHTFAHRT rango firmware/src/dsp/amb.c:6171-6186
+OK NACHTFAHRT rango firmware/src/dsp/amb.c:6211-6223
+OK AISLING arbol completo declarado por API
+OK AISLING blobs: 477
+OK AISLING SHAs validos
+OK AISLING extractos fijados al commit
+OK AISLING SHA extracto firmware/src/dsp/amb.c
+OK AISLING rango firmware/src/dsp/amb.c:1948-1969
+OK AISLING rango firmware/src/dsp/amb.c:2302-2310
+OK AISLING rango firmware/src/dsp/amb.c:2514-2529
+OK AISLING rango firmware/src/dsp/amb.c:3468-3488
+OK AISLING rango firmware/src/dsp/amb.c:3777-3795
+OK AISLING rango firmware/src/dsp/amb.c:4305-4307
+OK AISLING rango firmware/src/dsp/amb.c:7504-7512
+OK AISLING SHA extracto firmware/src/dsp/amb.h
+OK AISLING rango firmware/src/dsp/amb.h:30-41
+OK AISLING rango firmware/src/dsp/amb.h:203-212
+OK AISLING rango firmware/src/dsp/amb.h:302-310
+OK AISLING SHA extracto firmware/src/app/ui.c
+OK AISLING rango firmware/src/app/ui.c:1217-1242
+OK AISLING SHA extracto firmware/src/app/pack.h
+OK AISLING rango firmware/src/app/pack.h:1-16
+OK AISLING rango firmware/src/app/pack.h:33-37
+OK AISLING SHA extracto tools/build.py
+OK AISLING rango tools/build.py:289-305
+OK AISLING SHA extracto firmware/src/app/main_fm1.c
+OK AISLING rango firmware/src/app/main_fm1.c:17-19
+OK AISLING SHA extracto web/emu/reader.pin

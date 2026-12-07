@@ -11,5 +11,9 @@
 Fases 2 y 3 pueden correr en paralelo tras congelar contratos. Si una falla, mantener baseline y seguir tareas independientes.
 ## Backlog inicial
 A01 coordinador: comprobar herramientas Windows/WSL, permisos y Git; A02 música: auditar NACHTFAHRT/AISLING, ritmo/armonía/memoria; A03 audio: auditar ECHOFIELD/Felucca y samples; A04 coordinador: hardware, mapa flash, licencias; A05 comparar y elegir base; A06 build baseline y tests; A07 contratos y rutas por agente; A08 prototipo reloj; A09 sample afinado offline; A10 integrar y medir; A11 editor/USB; A12 granular; A13 presets; A14 manual y RC.
+
+## Avance verificado — 2026-12-07
+F0 concluida: A01–A05 y verificación software A06 con evidencias en [research/validation.md](research/validation.md). Baseline NACHTFAHRT v1.0.2 fijado por [ADR-0001](decisions/0001-base-y-limites-de-reutilizacion.md). Host/32 escenarios, firmware/paquete de referencia, modelos de actualización y WASM pasan en CI; sin flasheo ni aceptación física.
+F1 iniciado: [BASELINE.md](BASELINE.md) conserva mapa de rutas y límites. A07, comando único y lock reproducible siguen pendientes; no iniciar F2/F3 antes de cerrar F1. [STATUS](STATUS.md) mantiene commits, riesgos y siguiente acción exacta.
 ## Pruebas y aceptación
 CI host + firmware + WASM donde proceda. Tests con semillas, límites, fuzz de parser, sanitizers host si disponibles. Guardar comandos y logs, medir mapa y tiempo de audio vs baseline; definir gate CPU con margen medido y cero underruns en prueba prolongada. Render escenas 2-5 min para revisión y prueba de estabilidad >=60 min. Hardware humano: modelo/flash confirmado, actualización por procedimiento upstream, arranque, sonido, controles, USB, persistencia, temperatura/estabilidad, recuperación documentada; nunca probar cortando energía durante actualización firmware. No liberar sin R01-R16 y revisión humana. Registrar desviaciones explícitas, no rebajar criterio unilateralmente.

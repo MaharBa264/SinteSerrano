@@ -1,0 +1,348 @@
+2026-12-07T18:37:07.1896069Z Current runner version: '2.338.2'
+2026-12-07T18:37:07.1914491Z ##[group]Runner Image Provisioner
+2026-12-07T18:37:07.1915148Z Hosted Compute Agent
+2026-12-07T18:37:07.1915590Z Version: 20261111.635
+2026-12-07T18:37:07.1916039Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-07T18:37:07.1916680Z Build Date: 2026-11-11T01:49:01Z
+2026-12-07T18:37:07.1917202Z Worker ID: {a8abe35d-c25e-424c-be1c-3aab28552967}
+2026-12-07T18:37:07.1917722Z Region: us-west-2
+2026-12-07T18:37:07.1918136Z Cloud: AWS
+2026-12-07T18:37:07.1918514Z ##[endgroup]
+2026-12-07T18:37:07.1919415Z ##[group]Operating System
+2026-12-07T18:37:07.1920076Z Ubuntu
+2026-12-07T18:37:07.1920438Z 24.04.5
+2026-12-07T18:37:07.1920848Z LTS
+2026-12-07T18:37:07.1921215Z ##[endgroup]
+2026-12-07T18:37:07.1921600Z ##[group]Runner Image
+2026-12-07T18:37:07.1922056Z Image: ubuntu-24.04
+2026-12-07T18:37:07.1922422Z Version: 20261129.29.1
+2026-12-07T18:37:07.1923576Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-07T18:37:07.1924688Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-07T18:37:07.1925371Z ##[endgroup]
+2026-12-07T18:37:07.1926158Z ##[group]GITHUB_TOKEN Permissions
+2026-12-07T18:37:07.1928066Z Contents: read
+2026-12-07T18:37:07.1928458Z Metadata: read
+2026-12-07T18:37:07.1928922Z ##[endgroup]
+2026-12-07T18:37:07.1930747Z Secret source: Actions
+2026-12-07T18:37:07.1931475Z Cache mode: write
+2026-12-07T18:37:07.1931956Z Prepare workflow directory
+2026-12-07T18:37:07.2163202Z Prepare all required actions
+2026-12-07T18:37:07.2199254Z Getting action download info
+2026-12-07T18:37:07.5907019Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-07T18:37:08.9685145Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-07T18:37:09.2295400Z Complete job name: NACHTFAHRT v1.0.2 sin cambios
+2026-12-07T18:37:09.2934088Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-07T18:37:09.2934935Z with:
+2026-12-07T18:37:09.2935357Z   persist-credentials: false
+2026-12-07T18:37:09.2935876Z   repository: MaharBa264/SinteSerrano
+2026-12-07T18:37:09.2939343Z   token: ***
+2026-12-07T18:37:09.2939971Z   ssh-strict: true
+2026-12-07T18:37:09.2940411Z   ssh-user: git
+2026-12-07T18:37:09.2940856Z   clean: true
+2026-12-07T18:37:09.2941287Z   sparse-checkout-cone-mode: true
+2026-12-07T18:37:09.2941767Z   fetch-depth: 1
+2026-12-07T18:37:09.2942171Z   fetch-tags: false
+2026-12-07T18:37:09.2942610Z   show-progress: true
+2026-12-07T18:37:09.2943036Z   lfs: false
+2026-12-07T18:37:09.2943469Z   submodules: false
+2026-12-07T18:37:09.2943882Z   set-safe-directory: true
+2026-12-07T18:37:09.2944483Z ##[endgroup]
+2026-12-07T18:37:11.8481620Z Syncing repository: MaharBa264/SinteSerrano
+2026-12-07T18:37:11.8482957Z ##[group]Getting Git version info
+2026-12-07T18:37:11.8483565Z Working directory is '/home/runner/work/SinteSerrano/SinteSerrano'
+2026-12-07T18:37:11.8484211Z [command]/usr/bin/git version
+2026-12-07T18:37:12.2080838Z git version 2.56.1
+2026-12-07T18:37:12.2101013Z ##[endgroup]
+2026-12-07T18:37:12.2113121Z Temporarily overriding HOME='/home/runner/work/_temp/caecee1e-7277-4361-97d2-ddde8955cc91' before making global git config changes
+2026-12-07T18:37:12.2114111Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T18:37:12.2116900Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SinteSerrano/SinteSerrano
+2026-12-07T18:37:12.2170129Z Deleting the contents of '/home/runner/work/SinteSerrano/SinteSerrano'
+2026-12-07T18:37:12.2172842Z ##[group]Initializing the repository
+2026-12-07T18:37:12.2176208Z [command]/usr/bin/git init /home/runner/work/SinteSerrano/SinteSerrano
+2026-12-07T18:37:12.3446370Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-07T18:37:12.3447661Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-07T18:37:12.3448277Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-07T18:37:12.3448662Z hint: call:
+2026-12-07T18:37:12.3448899Z hint:
+2026-12-07T18:37:12.3449214Z hint: 	git config --global init.defaultBranch <name>
+2026-12-07T18:37:12.3449496Z hint:
+2026-12-07T18:37:12.3449945Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-07T18:37:12.3450489Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-07T18:37:12.3450931Z hint:
+2026-12-07T18:37:12.3451178Z hint: 	git branch -m <name>
+2026-12-07T18:37:12.3451416Z hint:
+2026-12-07T18:37:12.3451699Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-07T18:37:12.3456052Z Initialized empty Git repository in /home/runner/work/SinteSerrano/SinteSerrano/.git/
+2026-12-07T18:37:12.3466155Z [command]/usr/bin/git remote add origin https://github.com/MaharBa264/SinteSerrano
+2026-12-07T18:37:12.3522870Z ##[endgroup]
+2026-12-07T18:37:12.3523414Z ##[group]Disabling automatic garbage collection
+2026-12-07T18:37:12.3525384Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-07T18:37:12.3549104Z ##[endgroup]
+2026-12-07T18:37:12.3549523Z ##[group]Setting up auth
+2026-12-07T18:37:12.3554402Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T18:37:12.3582700Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T18:37:12.7062547Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T18:37:12.7088043Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T18:37:12.7240260Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-07T18:37:12.7265872Z ##[endgroup]
+2026-12-07T18:37:12.7266458Z ##[group]Fetching the repository
+2026-12-07T18:37:12.7280649Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +22e1b8ae980370c5f3f4e747ae2e7b305b74bba2:refs/remotes/origin/codex/f0-platform
+2026-12-07T18:37:13.1991536Z From https://github.com/MaharBa264/SinteSerrano
+2026-12-07T18:37:13.1992270Z  * [new ref]         22e1b8ae980370c5f3f4e747ae2e7b305b74bba2 -> origin/codex/f0-platform
+2026-12-07T18:37:13.2001767Z ##[endgroup]
+2026-12-07T18:37:13.2002266Z ##[group]Determining the checkout info
+2026-12-07T18:37:13.2002878Z ##[endgroup]
+2026-12-07T18:37:13.2010351Z [command]/usr/bin/git sparse-checkout disable
+2026-12-07T18:37:13.2086659Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-07T18:37:13.2108715Z ##[group]Checking out the ref
+2026-12-07T18:37:13.2112961Z [command]/usr/bin/git checkout --progress --force -B codex/f0-platform refs/remotes/origin/codex/f0-platform
+2026-12-07T18:37:13.2179927Z Switched to a new branch 'codex/f0-platform'
+2026-12-07T18:37:13.2188393Z branch 'codex/f0-platform' set up to track 'origin/codex/f0-platform'.
+2026-12-07T18:37:13.2192448Z ##[endgroup]
+2026-12-07T18:37:13.2235879Z [command]/usr/bin/git log -1 --format=%H
+2026-12-07T18:37:13.2257763Z 22e1b8ae980370c5f3f4e747ae2e7b305b74bba2
+2026-12-07T18:37:13.2263965Z ##[group]Removing auth
+2026-12-07T18:37:13.2266617Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T18:37:13.2287596Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T18:37:13.2439286Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T18:37:13.2460106Z http.https://github.com/.extraheader
+2026-12-07T18:37:13.2464907Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-07T18:37:13.2486943Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T18:37:13.2627545Z ##[endgroup]
+2026-12-07T18:37:13.2842145Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-07T18:37:13.2842495Z with:
+2026-12-07T18:37:13.2842786Z   repository: FartyPants/fm1-nachtfahrt
+2026-12-07T18:37:13.2843083Z   ref: 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+2026-12-07T18:37:13.2843609Z   path: .audit/nachtfahrt
+2026-12-07T18:37:13.2843862Z   persist-credentials: false
+2026-12-07T18:37:13.2845965Z   token: ***
+2026-12-07T18:37:13.2846216Z   ssh-strict: true
+2026-12-07T18:37:13.2846426Z   ssh-user: git
+2026-12-07T18:37:13.2846801Z   clean: true
+2026-12-07T18:37:13.2847029Z   sparse-checkout-cone-mode: true
+2026-12-07T18:37:13.2847361Z   fetch-depth: 1
+2026-12-07T18:37:13.2847623Z   fetch-tags: false
+2026-12-07T18:37:13.2847849Z   show-progress: true
+2026-12-07T18:37:13.2848085Z   lfs: false
+2026-12-07T18:37:13.2848295Z   submodules: false
+2026-12-07T18:37:13.2848518Z   set-safe-directory: true
+2026-12-07T18:37:13.2848770Z ##[endgroup]
+2026-12-07T18:37:13.3448808Z Syncing repository: FartyPants/fm1-nachtfahrt
+2026-12-07T18:37:13.3473318Z ##[group]Getting Git version info
+2026-12-07T18:37:13.3474141Z Working directory is '/home/runner/work/SinteSerrano/SinteSerrano/.audit/nachtfahrt'
+2026-12-07T18:37:13.3503160Z [command]/usr/bin/git version
+2026-12-07T18:37:13.3529268Z git version 2.56.1
+2026-12-07T18:37:13.3541738Z ##[endgroup]
+2026-12-07T18:37:13.3549856Z Temporarily overriding HOME='/home/runner/work/_temp/fbb422c5-b98c-4e8b-9ee7-598b9946a69f' before making global git config changes
+2026-12-07T18:37:13.3550829Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T18:37:13.3553182Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SinteSerrano/SinteSerrano/.audit/nachtfahrt
+2026-12-07T18:37:13.3577408Z ##[group]Initializing the repository
+2026-12-07T18:37:13.3581378Z [command]/usr/bin/git init /home/runner/work/SinteSerrano/SinteSerrano/.audit/nachtfahrt
+2026-12-07T18:37:13.3603897Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-07T18:37:13.3604784Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-07T18:37:13.3605888Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-07T18:37:13.3606472Z hint: call:
+2026-12-07T18:37:13.3606917Z hint:
+2026-12-07T18:37:13.3607316Z hint: 	git config --global init.defaultBranch <name>
+2026-12-07T18:37:13.3607787Z hint:
+2026-12-07T18:37:13.3608190Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-07T18:37:13.3608838Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-07T18:37:13.3609320Z hint:
+2026-12-07T18:37:13.3609589Z hint: 	git branch -m <name>
+2026-12-07T18:37:13.3610157Z hint:
+2026-12-07T18:37:13.3610588Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-07T18:37:13.3611333Z Initialized empty Git repository in /home/runner/work/SinteSerrano/SinteSerrano/.audit/nachtfahrt/.git/
+2026-12-07T18:37:13.3613677Z [command]/usr/bin/git remote add origin https://github.com/FartyPants/fm1-nachtfahrt
+2026-12-07T18:37:13.3636334Z ##[endgroup]
+2026-12-07T18:37:13.3636732Z ##[group]Disabling automatic garbage collection
+2026-12-07T18:37:13.3641094Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-07T18:37:13.3661938Z ##[endgroup]
+2026-12-07T18:37:13.3662326Z ##[group]Setting up auth
+2026-12-07T18:37:13.3667387Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T18:37:13.3690108Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T18:37:13.3870125Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T18:37:13.3894213Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T18:37:13.4054670Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-07T18:37:13.4078268Z ##[endgroup]
+2026-12-07T18:37:13.4079195Z ##[group]Fetching the repository
+2026-12-07T18:37:13.4084470Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+2026-12-07T18:37:13.9275764Z From https://github.com/FartyPants/fm1-nachtfahrt
+2026-12-07T18:37:13.9276405Z  * branch            5c3d69c4a04421cf4d06390e31eed0bf1271cf92 -> FETCH_HEAD
+2026-12-07T18:37:13.9279159Z ##[endgroup]
+2026-12-07T18:37:13.9279575Z ##[group]Determining the checkout info
+2026-12-07T18:37:13.9281064Z ##[endgroup]
+2026-12-07T18:37:13.9285415Z [command]/usr/bin/git sparse-checkout disable
+2026-12-07T18:37:13.9316883Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-07T18:37:13.9338163Z ##[group]Checking out the ref
+2026-12-07T18:37:13.9342255Z [command]/usr/bin/git checkout --progress --force 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+2026-12-07T18:37:13.9578915Z Note: switching to '5c3d69c4a04421cf4d06390e31eed0bf1271cf92'.
+2026-12-07T18:37:13.9579261Z 
+2026-12-07T18:37:13.9579515Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-07T18:37:13.9580316Z changes and commit them, and you can discard any commits you make in this
+2026-12-07T18:37:13.9580905Z state without impacting any branches by switching back to a branch.
+2026-12-07T18:37:13.9581234Z 
+2026-12-07T18:37:13.9581457Z If you want to create a new branch to retain commits you create, you may
+2026-12-07T18:37:13.9581998Z do so (now or later) by using -c with the switch command. Example:
+2026-12-07T18:37:13.9582205Z 
+2026-12-07T18:37:13.9582336Z   git switch -c <new-branch-name>
+2026-12-07T18:37:13.9582483Z 
+2026-12-07T18:37:13.9582609Z Or undo this operation with:
+2026-12-07T18:37:13.9582770Z 
+2026-12-07T18:37:13.9582906Z   git switch -
+2026-12-07T18:37:13.9583065Z 
+2026-12-07T18:37:13.9583305Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-07T18:37:13.9583650Z 
+2026-12-07T18:37:13.9583866Z HEAD is now at 5c3d69c Lead in: Off at its top, the Lead plays only the keys and MIDI in
+2026-12-07T18:37:13.9584720Z ##[endgroup]
+2026-12-07T18:37:13.9611293Z [command]/usr/bin/git log -1 --format=%H
+2026-12-07T18:37:13.9631924Z 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+2026-12-07T18:37:13.9637584Z ##[group]Removing auth
+2026-12-07T18:37:13.9641460Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T18:37:13.9668319Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T18:37:13.9814362Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T18:37:13.9832637Z http.https://github.com/.extraheader
+2026-12-07T18:37:13.9837122Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-07T18:37:13.9858414Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T18:37:13.9999098Z ##[endgroup]
+2026-12-07T18:37:14.0092086Z ##[group]Run mkdir -p .audit/evidence
+2026-12-07T18:37:14.0092619Z mkdir -p .audit/evidence
+2026-12-07T18:37:14.0092951Z {
+2026-12-07T18:37:14.0093155Z   date -u
+2026-12-07T18:37:14.0093376Z   uname -a
+2026-12-07T18:37:14.0093624Z   printf 'SinteSerrano: '
+2026-12-07T18:37:14.0093899Z   git rev-parse HEAD
+2026-12-07T18:37:14.0094182Z   printf 'Upstream: '
+2026-12-07T18:37:14.0094478Z   git -C .audit/nachtfahrt rev-parse HEAD
+2026-12-07T18:37:14.0094888Z   printf 'ImageOS=%s ImageVersion=%s\n' "$ImageOS" "$ImageVersion"
+2026-12-07T18:37:14.0095245Z   cc --version
+2026-12-07T18:37:14.0095487Z   python3 --version
+2026-12-07T18:37:14.0095755Z   node --version
+2026-12-07T18:37:14.0096017Z } > .audit/evidence/environment.txt
+2026-12-07T18:37:14.0096547Z test "$(git -C .audit/nachtfahrt rev-parse HEAD)" = 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+2026-12-07T18:37:14.6792067Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T18:37:14.6792433Z ##[endgroup]
+2026-12-07T18:37:16.3040278Z ##[group]Run python3 -m venv .audit/venv
+2026-12-07T18:37:16.3040665Z python3 -m venv .audit/venv
+2026-12-07T18:37:16.3041093Z .audit/venv/bin/python -m pip install Pillow==12.0.0 > .audit/evidence/dependencies.txt 2>&1
+2026-12-07T18:37:16.3041609Z .audit/venv/bin/python -m pip freeze >> .audit/evidence/dependencies.txt
+2026-12-07T18:37:16.3071118Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T18:37:16.3071474Z ##[endgroup]
+2026-12-07T18:37:20.6867072Z ##[group]Run export PATH="$GITHUB_WORKSPACE/.audit/venv/bin:$PATH"
+2026-12-07T18:37:20.6867540Z export PATH="$GITHUB_WORKSPACE/.audit/venv/bin:$PATH"
+2026-12-07T18:37:20.6867867Z cd .audit/nachtfahrt
+2026-12-07T18:37:20.6868257Z # Anticipar headers antes del macro __attribute__ del arnés upstream.
+2026-12-07T18:37:20.6868700Z # Conserva _FORTIFY_SOURCE=3; no cambia fuentes ni render.
+2026-12-07T18:37:20.6869102Z export CC="cc -include unistd.h -include sys/wait.h"
+2026-12-07T18:37:20.6869469Z bash tests/run_tests.sh 2>&1 | tee ../evidence/tests.txt
+2026-12-07T18:37:20.6870119Z if nm --defined-only build/host/amb_host | awk '$NF == "read" {found=1} END {exit !found}'; then
+2026-12-07T18:37:20.6870582Z   echo "FAIL: el ejecutable sigue definiendo read"
+2026-12-07T18:37:20.6870870Z   exit 1
+2026-12-07T18:37:20.6871103Z fi
+2026-12-07T18:37:20.6899869Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T18:37:20.6900202Z ##[endgroup]
+2026-12-07T18:37:22.7212695Z   ok   fastmath
+2026-12-07T18:37:22.8008463Z   ok   encoder
+2026-12-07T18:37:23.1088165Z   ok   uac
+2026-12-07T18:37:23.1678910Z   ok   trs
+2026-12-07T18:43:39.8275695Z   ok   amb
+2026-12-07T18:43:46.4792684Z   ok   golden
+2026-12-07T18:43:46.7451917Z   ok   seq
+2026-12-07T18:43:46.8298808Z   ok   storage
+2026-12-07T18:43:47.1833802Z   ok   flash-wait
+2026-12-07T18:43:47.4021414Z   ok   ota-identity
+2026-12-07T18:43:47.4022844Z   skip update-path tests (no build/amb.fwsc: run ./build.sh)
+2026-12-07T18:43:47.4460306Z   ok   rescue
+2026-12-07T18:43:52.4268272Z   ok   host-build
+2026-12-07T18:43:52.5958701Z   ok   scenario-blackkeys
+2026-12-07T18:43:52.7205005Z   ok   scenario-choir
+2026-12-07T18:43:52.8861677Z   ok   scenario-chords
+2026-12-07T18:43:52.9616062Z   ok   scenario-crash
+2026-12-07T18:43:55.7934247Z   ok   scenario-ddshift
+2026-12-07T18:43:56.6107822Z   ok   scenario-effects
+2026-12-07T18:43:56.8904855Z   ok   scenario-first
+2026-12-07T18:43:56.9811431Z   ok   scenario-fmvoices
+2026-12-07T18:43:56.9877030Z   ok   scenario-foreign
+2026-12-07T18:43:57.0154470Z   ok   scenario-forget
+2026-12-07T18:43:57.0441497Z   ok   scenario-homesel
+2026-12-07T18:43:57.0492761Z   ok   scenario-layout
+2026-12-07T18:43:57.0635242Z   ok   scenario-leadkeys
+2026-12-07T18:43:57.1488108Z   ok   scenario-leadrelease
+2026-12-07T18:43:57.2494857Z   ok   scenario-leadtheme
+2026-12-07T18:43:57.3760576Z   ok   scenario-mainscreen
+2026-12-07T18:43:57.7032017Z   ok   scenario-masters
+2026-12-07T18:43:57.7201975Z   ok   scenario-midilead
+2026-12-07T18:43:58.7157388Z   ok   scenario-motion
+2026-12-07T18:43:58.7855137Z   ok   scenario-movedot
+2026-12-07T18:43:58.9327961Z   ok   scenario-nudge
+2026-12-07T18:43:59.0396835Z   ok   scenario-octsel
+2026-12-07T18:44:44.1194193Z   ok   scenario-orphans
+2026-12-07T18:44:44.2182553Z   ok   scenario-pages
+2026-12-07T18:44:44.2402387Z   ok   scenario-pattern
+2026-12-07T18:44:44.6672959Z   ok   scenario-perform
+2026-12-07T18:44:44.7356198Z   ok   scenario-pieces
+2026-12-07T18:44:44.8536146Z   ok   scenario-pluck
+2026-12-07T18:44:44.8689962Z   ok   scenario-reader
+2026-12-07T18:44:45.4833637Z   ok   scenario-ring
+2026-12-07T18:44:47.1161386Z   ok   scenario-s2oct
+2026-12-07T18:44:47.1280844Z   ok   scenario-scale
+2026-12-07T18:44:47.1281189Z all tests passed
+2026-12-07T18:45:00.4923974Z ##[group]Run {
+2026-12-07T18:45:00.4924286Z {
+2026-12-07T18:45:00.4924708Z   printf '%s\n' 'En esta corrida: sin build pi32v2, sin amb.fwsc, sin stock V15/V16, sin emcc y sin dispositivo.'
+2026-12-07T18:45:00.4925258Z   printf '%s\n' 'Los skips del upstream no satisfacen los gates de firmware/WASM/hardware.'
+2026-12-07T18:45:00.4925666Z   git -C .audit/nachtfahrt diff --exit-code
+2026-12-07T18:45:00.4925999Z   git -C .audit/nachtfahrt status --short
+2026-12-07T18:45:00.4926317Z } > .audit/evidence/scope.txt
+2026-12-07T18:45:00.4957554Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T18:45:00.4957956Z ##[endgroup]
+2026-12-07T18:45:00.5393364Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-07T18:45:00.5393758Z with:
+2026-12-07T18:45:00.5394002Z   name: nacht-host-audit
+2026-12-07T18:45:00.5394388Z   path: .audit/evidence/
+.audit/nachtfahrt/build/host/*.log
+.audit/nachtfahrt/build/scenarios/
+
+2026-12-07T18:45:00.5394840Z   include-hidden-files: true
+2026-12-07T18:45:00.5395105Z   retention-days: 14
+2026-12-07T18:45:00.5395351Z   if-no-files-found: warn
+2026-12-07T18:45:00.5395593Z   compression-level: 6
+2026-12-07T18:45:00.5395819Z   overwrite: false
+2026-12-07T18:45:00.5396065Z ##[endgroup]
+2026-12-07T18:45:00.6691396Z (node:2955) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-07T18:45:00.6692411Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-07T18:45:00.6971348Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-07T18:45:00.6973211Z The least common ancestor is /home/runner/work/SinteSerrano/SinteSerrano/.audit. This will be the root directory of the artifact
+2026-12-07T18:45:00.6974010Z With the provided path, there will be 105 files uploaded
+2026-12-07T18:45:00.6974768Z Artifact name is valid!
+2026-12-07T18:45:00.6980516Z Root directory input is valid!
+2026-12-07T18:45:01.2767584Z Beginning upload of artifact content to blob storage
+2026-12-07T18:45:01.5628236Z (node:2955) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-07T18:45:02.6202656Z Uploaded bytes 5974370
+2026-12-07T18:45:02.7147590Z Finished uploading artifact content to blob storage!
+2026-12-07T18:45:02.7149868Z SHA256 digest of uploaded artifact zip is 69f5d2c3522b7ff77308f680654c1b3093e761cbd716d7523dc333558bfa7c91
+2026-12-07T18:45:02.7150551Z Finalizing artifact upload
+2026-12-07T18:45:03.1277681Z Artifact nacht-host-audit.zip successfully finalized. Artifact ID 16092602859
+2026-12-07T18:45:03.1278496Z Artifact nacht-host-audit has been successfully uploaded! Final size is 5974370 bytes. Artifact ID is 16092602859
+2026-12-07T18:45:03.1283559Z Artifact download URL: https://github.com/MaharBa264/SinteSerrano/actions/runs/47892734273/artifacts/16092602859
+2026-12-07T18:45:03.1439971Z Post job cleanup.
+2026-12-07T18:45:03.2070808Z [command]/usr/bin/git version
+2026-12-07T18:45:03.2097425Z git version 2.56.1
+2026-12-07T18:45:03.2121792Z Temporarily overriding HOME='/home/runner/work/_temp/e0d52d56-0400-40f0-8734-706cf40ed51d' before making global git config changes
+2026-12-07T18:45:03.2122813Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T18:45:03.2125221Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SinteSerrano/SinteSerrano/.audit/nachtfahrt
+2026-12-07T18:45:03.2155379Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T18:45:03.2179400Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T18:45:03.2335410Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T18:45:03.2368638Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T18:45:03.2663776Z Post job cleanup.
+2026-12-07T18:45:03.3333015Z [command]/usr/bin/git version
+2026-12-07T18:45:03.3366847Z git version 2.56.1
+2026-12-07T18:45:03.3398474Z Temporarily overriding HOME='/home/runner/work/_temp/344689b8-4f32-48d0-b26f-609c9210fa16' before making global git config changes
+2026-12-07T18:45:03.3399547Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T18:45:03.3404939Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SinteSerrano/SinteSerrano
+2026-12-07T18:45:03.3446328Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T18:45:03.3479269Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T18:45:03.3732773Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T18:45:03.3754459Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T18:45:03.4061329Z Cleaning up orphan processes
+2026-12-07T18:45:03.4318712Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

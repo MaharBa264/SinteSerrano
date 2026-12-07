@@ -1,5 +1,7 @@
 # Arquitectura preliminar / fase 0
-No se ha elegido upstream. Comparar NACHTFAHRT v1.0.2, AISLING, ECHOFIELD y Felucca. No asumir que compartir plataforma implica compatibilidad. Registrar URL, commit, licencia, árbol, build, plataforma, sample rate, CPU, RAM, flash, particiones, variantes de chip, almacenamiento y emulador. Priorizar preservar la experiencia musical de NACHTFAHRT y aprovechar soporte ternario y samples si está probado.
+Candidato de baseline seleccionado para F1: NACHTFAHRT v1.0.2, commit `5c3d69c4a04421cf4d06390e31eed0bf1271cf92`; ver [ADR-0001](decisions/0001-base-y-limites-de-reutilizacion.md). Se compararon también AISLING, ECHOFIELD y Felucca. No se ha validado el baseline completo ni integrado motores. La auditoría comprobó que los aires ternarios de AISLING no sustituyen su transporte global 4/4. Codec/seek de ECHOFIELD y herramientas de Felucca son referencias por componente, con presupuesto y licencia propios.
+
+Evidencias: [índice de investigación](research/README.md), [hardware UC25HQ80 aportado por el propietario](research/hardware.md) y [presupuesto medido app-only](research/budget.md). No asumir que compartir plataforma implica compatibilidad. Priorizar preservar la experiencia musical, mantener las seis capas requeridas y comprobar reloj/samples por separado.
 ## Referencias
 - https://github.com/FartyPants/fm1-nachtfahrt/tree/v1.0.2 (README y manual revisados: cinco capas, memoria melódica, piano SEA, efectos, emulador)
 - https://github.com/stephencummins/fm1-aisling (confirmar URL y versión, ritmos ternarios y paquetes)
