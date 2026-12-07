@@ -42,6 +42,9 @@ jobs:
           curl --fail --location --retry 1 --connect-timeout 20 --max-time 180 \
             https://pkgman.jieliapp.com/s/linux-toolchain -o .audit/toolchain.tar.xz
           sha256sum .audit/toolchain.tar.xz > .audit/evidence/toolchain.sha256
+          cat .audit/evidence/toolchain.sha256
+          tar --list --verbose --xz --file .audit/toolchain.tar.xz > .audit/evidence/toolchain-files.txt
+          python3 -c "import tarfile; t=tarfile.open(\'.audit/toolchain.tar.xz\'); print(\'\\n\'.join(str((m.name,m.type,m.linkname)) for m in t.getmembers() if \'clang\' in m.name))"
           tar --extract --xz --file .audit/toolchain.tar.xz --no-same-owner --directory .audit/toolchain
           compiler="$(find "$GITHUB_WORKSPACE/.audit/toolchain" -path '*/pi32v2/bin/clang' -type f -print -quit)"
           test -n "$compiler"
