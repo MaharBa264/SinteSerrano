@@ -1,0 +1,4 @@
+# Estado inicial — 2026-12-07
+Fase 0 pendiente. Solo documentación; no se ha clonado upstream, compilado ni ejecutado pruebas. No hay agentes en ejecución. No se ha elegido base, ni confirmado flash del hardware, ni definido licencia final. Nombre definitivo: SinteSerrano. Repositorio independiente. Requisitos: folklore ambiental generativo y sampler melódico/drone/granular con teclado en escala.
+Siguiente acción: coordinador en Codex desktop abre proyecto, verifica entorno y delega A02/A03; ejecuta A01/A04 y consolida A05. No iniciar implementación antes de F1.
+Decisiones iniciales: español; Git como fuente de verdad; dos especialistas y coordinador; sin flasheo automático; preservar proyecto folklórico anterior. Pendientes: base, presupuesto, interfaces, licencias, selección definitiva de presets y validación física.

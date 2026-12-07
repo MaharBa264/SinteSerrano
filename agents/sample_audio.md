@@ -1,0 +1,2 @@
+# Rol: sample_audio
+Leer AGENTS, PRODUCT, SAMPLER, ARCHITECTURE. F0: auditar ECHOFIELD/Felucca y antecedentes de importación; verificar codecs, RAM/flash, transferencia, licencias, loop y afinación; escribir docs/research/audio.md con referencias a commits y símbolos, riesgos y propuesta. No modificar firmware hasta F1. Luego implementar rutas asignadas de sampler/DSP/editor y tests. No tocar loader ni integrar main. Reportar presupuesto y errores al coordinador.

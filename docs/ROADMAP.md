@@ -1,0 +1,15 @@
+# Plan ejecutable
+| Fase | Entregables | Gate |
+|---|---|---|
+| 0 | Auditorías upstream/hardware/licencias, comparación base, presupuesto y ADR | evidencia y decisión reproducible |
+| 1 | Baseline exacto vendorizado/fork, build y emulador, tests, mapa de archivos/contratos | baseline pasa sin cambios funcionales |
+| 2 | Reloj, escalas, perfiles, frases, UI base | tests deterministas, renders |
+| 3 | Sampler melódico, loops, importador, almacenamiento | tests audio, límites, recuperación |
+| 4 | Granular, percusión, escenas y editor | presupuesto y pruebas integradas |
+| 5 | RC, manual español, regresiones, emulador, instalador | CI verde y revisión de seguridad |
+| 6 | Pruebas físicas guiadas y escucha, correcciones, release | aprobación humana explícita |
+Fases 2 y 3 pueden correr en paralelo tras congelar contratos. Si una falla, mantener baseline y seguir tareas independientes.
+## Backlog inicial
+A01 coordinador: comprobar herramientas Windows/WSL, permisos y Git; A02 música: auditar NACHTFAHRT/AISLING, ritmo/armonía/memoria; A03 audio: auditar ECHOFIELD/Felucca y samples; A04 coordinador: hardware, mapa flash, licencias; A05 comparar y elegir base; A06 build baseline y tests; A07 contratos y rutas por agente; A08 prototipo reloj; A09 sample afinado offline; A10 integrar y medir; A11 editor/USB; A12 granular; A13 presets; A14 manual y RC.
+## Pruebas y aceptación
+CI host + firmware + WASM donde proceda. Tests con semillas, límites, fuzz de parser, sanitizers host si disponibles. Guardar comandos y logs, medir mapa y tiempo de audio vs baseline; definir gate CPU con margen medido y cero underruns en prueba prolongada. Render escenas 2-5 min para revisión y prueba de estabilidad >=60 min. Hardware humano: modelo/flash confirmado, actualización por procedimiento upstream, arranque, sonido, controles, USB, persistencia, temperatura/estabilidad, recuperación documentada; nunca probar cortando energía durante actualización firmware. No liberar sin R01-R16 y revisión humana. Registrar desviaciones explícitas, no rebajar criterio unilateralmente.

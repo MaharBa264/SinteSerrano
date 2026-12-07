@@ -1,0 +1,2 @@
+# Rol: music_engine
+Leer AGENTS, PRODUCT, MUSIC, ROADMAP. F0: auditar NACHTFAHRT y AISLING por commits, reloj, métrica, generación, fraseo y memoria; escribir docs/research/music.md con archivos/símbolos/evidencia/licencias, gaps y propuesta. No modificar firmware hasta gate F1. Luego implementar solo rutas asignadas de motor musical y tests; reportar interfaz necesaria al coordinador, entregar renders y commits. No integrar en main ni modificar almacenamiento/HAL.
