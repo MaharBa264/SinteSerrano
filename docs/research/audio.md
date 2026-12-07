@@ -66,7 +66,7 @@ GRAIN reutiliza SAMPLE/slots XIP sin copiar la fuente: `GR_SEG=256`, índice de 
 
 ## Plataforma, flash y RAM: presupuestos, no mediciones locales
 
-Ambos son FM-1/JieLi AC791N pi32v2 (upstream describe 360 MHz), con BSP específico, display 240x240 y USB MIDI/audio. No se ha identificado el chip físico del usuario. Felucca README documenta soporte UC25HQ80 a partir de 1.8.2; ECHOFIELD lo anuncia desde 0.2.10. Eso no valida la unidad ni autoriza escritura.
+Ambos son FM-1/JieLi AC791N pi32v2 (upstream describe 360 MHz), con BSP específico, display 240x240 y USB MIDI/audio. El propietario confirmó datos de sus pruebas del 2026-11-30: flash UCUN UC25HQ80, JEDEC 0xB36014, 1 MiB, Chip Key 0x980F, firmware original V015 y M-Bootloader 2.4-395e6cc, además de compilaciones e instalaciones satisfactorias de Felucca y NACHTFAHRT v1.0.2. [hardware.md](hardware.md) registra esa evidencia histórica aportada, sin logs ni SHA de binarios adjuntos; no es una identificación repetida ni una prueba nueva en esta sesión. La revisión PCB pendiente no bloquea. Felucca README documenta soporte UC25HQ80 a partir de 1.8.2; ECHOFIELD lo anuncia desde 0.2.10. Quedan el mapa final, el presupuesto medido y la validación del futuro binario SinteSerrano; estos antecedentes no autorizan escritura.
 
 | Aspecto | ECHOFIELD (su versión) | Felucca 1.8.4 |
 |---|---|---|
@@ -114,7 +114,7 @@ Estimación estática ECHOFIELD, suponiendo int16=2 y float=4: tape 8192 B, dela
 | R12 persistencia | CRC/store; reemplazo puede perder anterior | CRC/A-B ajustes; BEGIN pierde sample anterior | Copy-on-write, recuperación, corrupción/corte de commit |
 | R13 editor español | Importar/grabar/trim/transferir; falta raíz | Importar/grabar/trim/raíz/transferir | Español, afinación fina/loop, protocolo versionado y cancelación |
 | R14 emulador/manual | WASM del motor y manual inglés | WASM; no emula USB ni user slots según BUILDING | Paridad documentada, manual español |
-| R15 hardware exacto | Soporte declarado de dos flash | UC25HQ80 reconocido >=1.8.2 | Identificación, mapa/build físico aprobado, prueba humana |
+| R15 hardware exacto | Soporte declarado de dos flash | UC25HQ80 reconocido >=1.8.2 | Objetivo UC25HQ80 y builds previos confirmados por propietario ([evidencia histórica](hardware.md)); faltan mapa/presupuesto final y validación del binario SinteSerrano. PCB pendiente no bloquea |
 | R16 reproducción/licencias | Pins/build/tests publicados, MIT+MPL | Pins/build/tests, GPL+componentes | Build propio, hashes, cierre de fuentes/licencias/assets |
 
 ## Comprobaciones ejecutadas, límites y siguiente acción
