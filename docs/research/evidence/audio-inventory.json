@@ -1,0 +1,453 @@
+{
+  "date": "2026-12-07",
+  "base": "ea492ac0f163447bcb17f793b82807378b35afde",
+  "tool": "GitHub connector fetch / fetch_file / search_repositories",
+  "scope": "Metadatos y archivos UTF-8; no comparación de binarios WAV/firmware ni ejecución de C",
+  "repositories": [
+    {
+      "repository": "Philip-Bos/echofield-fm1",
+      "commit": "005c76dad3ad19ce49c11f5e5d708f17d2d9565e",
+      "files": [
+        {
+          "path": "README.md",
+          "blob_sha": "40252158746bc2723d9d046f65c364bf385b6358",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/README.md",
+          "characters": 14629
+        },
+        {
+          "path": "LICENSE",
+          "blob_sha": "00cbce5cf322abf398312a2fd1fc8c4524c03311",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/LICENSE",
+          "characters": 1067
+        },
+        {
+          "path": "LICENSING.md",
+          "blob_sha": "12f4de509824cd0c21d48f45a9fe31b2752a8fff",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/LICENSING.md",
+          "characters": 1617
+        },
+        {
+          "path": ".gitmodules",
+          "blob_sha": "6649d0fc3771f53523d82bc6bbdd85e14aa0a4f0",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/.gitmodules",
+          "characters": 81
+        },
+        {
+          "path": "DESIGN.md",
+          "blob_sha": "db210fb23cfadba927a79fd51dcbb29b1bcfaca5",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/DESIGN.md",
+          "characters": 5929
+        },
+        {
+          "path": "app/fm1.toml",
+          "blob_sha": "395fc804f350621504d187b38afe72b51a1d0cbf",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/app/fm1.toml",
+          "characters": 2128
+        },
+        {
+          "path": "app/dsp/ef_dsp.h",
+          "blob_sha": "d49766a1dbedf5685a27fd728cca57b94a2485ed",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/app/dsp/ef_dsp.h",
+          "characters": 7624
+        },
+        {
+          "path": "app/dsp/adpcm.h",
+          "blob_sha": "6adadf3c7c37bb5ab5ef3799b0bc14bb1974cafc",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/app/dsp/adpcm.h",
+          "characters": 3494
+        },
+        {
+          "path": "app/dsp/engine.c",
+          "blob_sha": "736c7acbcb0f14762e3e74f78b7bf0b9c565f8f4",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/app/dsp/engine.c",
+          "characters": 64954
+        },
+        {
+          "path": "app/bank.c",
+          "blob_sha": "2c5ab6bf4a8ff1e13d56aabd077a8630a5497046",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/app/bank.c",
+          "characters": 15232
+        },
+        {
+          "path": "app/proto.c",
+          "blob_sha": "2be2e8e25f0015aab5d83fe69d938e81359361db",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/app/proto.c",
+          "characters": 15632
+        },
+        {
+          "path": "app/app.c",
+          "blob_sha": "bf2a3eb7188956bb263ef42ded58fd828158c831",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/app/app.c",
+          "characters": 95074
+        },
+        {
+          "path": "companion/lib/efcodec.js",
+          "blob_sha": "d5a62da373f475054a56b26f0804436f74e89261",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/companion/lib/efcodec.js",
+          "characters": 11982
+        },
+        {
+          "path": "companion/lib/efproto.js",
+          "blob_sha": "5d1a7a6b9275dc939cfd48866e63dcf43f511716",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/companion/lib/efproto.js",
+          "characters": 13368
+        },
+        {
+          "path": "companion/samples.js",
+          "blob_sha": "e04b663fa4b3141a99c35dfe76821578fa4cb836",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/companion/samples.js",
+          "characters": 22750
+        },
+        {
+          "path": "docs/HARDWARE_TESTS.md",
+          "blob_sha": "5d287079a4cfbcbace2914b89f3ea7ed4c567414",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/docs/HARDWARE_TESTS.md",
+          "characters": 6544
+        },
+        {
+          "path": "tools/run_tests.sh",
+          "blob_sha": "79ef50557e32574180f33c414e82261004554886",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/tools/run_tests.sh",
+          "characters": 4085
+        },
+        {
+          "path": "tools/build.py",
+          "blob_sha": "9de99e46a3868e63e28c24f90de3d98589b6e350",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/tools/build.py",
+          "characters": 1542
+        },
+        {
+          "path": "tools/make_factory.mjs",
+          "blob_sha": "3e342fd91bf39abf4165be04bfc008da79fb49a6",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/tools/make_factory.mjs",
+          "characters": 4149
+        },
+        {
+          "path": "app/tests/codec_test.mjs",
+          "blob_sha": "a8d776b95d1a6da9dd39452fd259795c4569e8a4",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/app/tests/codec_test.mjs",
+          "characters": 3100
+        },
+        {
+          "path": "app/tests/efdec.c",
+          "blob_sha": "64fb2d8c2e3d13eb90ee0d1bf99b05807f7996be",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/app/tests/efdec.c",
+          "characters": 814
+        },
+        {
+          "path": "companion/package.json",
+          "blob_sha": "44ab62b159b2879ff6a5d2a98a95202aa3236fea",
+          "url": "https://github.com/Philip-Bos/echofield-fm1/blob/005c76dad3ad19ce49c11f5e5d708f17d2d9565e/companion/package.json",
+          "characters": 99
+        }
+      ]
+    },
+    {
+      "repository": "hugelton/Felucca",
+      "commit": "a099e112dafc1654127ad5c9e560257dd0d31159",
+      "files": [
+        {
+          "path": "README.md",
+          "blob_sha": "5b15042d9600d15bd54b4c371a565233e5a25d56",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/README.md",
+          "characters": 3168
+        },
+        {
+          "path": "LICENSE",
+          "blob_sha": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/LICENSE",
+          "characters": 35149
+        },
+        {
+          "path": "LICENSING.md",
+          "blob_sha": "6750be50c3d4519dafc2186c5908310c0fccd134",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/LICENSING.md",
+          "characters": 10231
+        },
+        {
+          "path": ".gitmodules",
+          "blob_sha": "074885b81d7d088c6429845446f58df62114c1f5",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/.gitmodules",
+          "characters": 388
+        },
+        {
+          "path": "BUILDING.md",
+          "blob_sha": "77ac3e7e0ea49fa9faa060f631eacfb1459f9c7d",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/BUILDING.md",
+          "characters": 8458
+        },
+        {
+          "path": "web/EDITOR_PROTOCOL.md",
+          "blob_sha": "476144ac10b8ab0a71b313806f710a9ff0fca987",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/web/EDITOR_PROTOCOL.md",
+          "characters": 110890
+        },
+        {
+          "path": "firmware/app.ld",
+          "blob_sha": "c531bb8db108a57fe9c57a38a79ab25bf6901f2b",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/firmware/app.ld",
+          "characters": 2231
+        },
+        {
+          "path": "firmware/src/core.h",
+          "blob_sha": "2c1b980f69f2becd279fd6544f12a35d00453518",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/firmware/src/core.h",
+          "characters": 24959
+        },
+        {
+          "path": "firmware/src/audio.c",
+          "blob_sha": "8ed3ecffb98fc446e274ab93ad584ee234fefb18",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/firmware/src/audio.c",
+          "characters": 6906
+        },
+        {
+          "path": "firmware/src/eng_sample.c",
+          "blob_sha": "554f387330baaf23b395f61e1825bcf371ac42cf",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/firmware/src/eng_sample.c",
+          "characters": 11711
+        },
+        {
+          "path": "firmware/src/eng_grain.c",
+          "blob_sha": "9aa155c604e74c92b7824024194db37845727157",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/firmware/src/eng_grain.c",
+          "characters": 21683
+        },
+        {
+          "path": "firmware/src/eng_adpcm.c",
+          "blob_sha": "43330550acdbaea56c484c1358dc5a89f82b7978",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/firmware/src/eng_adpcm.c",
+          "characters": 14226
+        },
+        {
+          "path": "firmware/src/slicer.c",
+          "blob_sha": "b3ad1f928a9161fa55e0e346da71d34b78ab57c9",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/firmware/src/slicer.c",
+          "characters": 9248
+        },
+        {
+          "path": "firmware/src/slice_store.c",
+          "blob_sha": "39c274267f79dacfd61581e6b0e5a1ee35416405",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/firmware/src/slice_store.c",
+          "characters": 5343
+        },
+        {
+          "path": "firmware/src/storage_hw.c",
+          "blob_sha": "32ff7e3413679358866af19b7f029260a9d6b7ee",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/firmware/src/storage_hw.c",
+          "characters": 2285
+        },
+        {
+          "path": "tools/sampleio.py",
+          "blob_sha": "f0fd80094b19c8febe357cca29b4933fcedb6522",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/tools/sampleio.py",
+          "characters": 11306
+        },
+        {
+          "path": "tools/fm1_sample_upload.py",
+          "blob_sha": "ff0b264d561469ae42dd4f8a5a8f2f3d6fa3bb67",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/tools/fm1_sample_upload.py",
+          "characters": 5991
+        },
+        {
+          "path": "tools/build.py",
+          "blob_sha": "a653f167563f5b032487aabd59ae0e3d629a11d7",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/tools/build.py",
+          "characters": 23193
+        },
+        {
+          "path": "web/emu/build.sh",
+          "blob_sha": "147f67de9ce8dcaa8ddbe87272c146f80e32457e",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/web/emu/build.sh",
+          "characters": 1919
+        },
+        {
+          "path": "assets/samples-cc0/ATTRIBUTION.txt",
+          "blob_sha": "7659f46d479be8b7567b56d3ebf95ba5dda53096",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/assets/samples-cc0/ATTRIBUTION.txt",
+          "characters": 1933
+        },
+        {
+          "path": "assets/samples-cc0/CREDITS.txt",
+          "blob_sha": "ec917a927bcd4077a2c88e279444bbedc8bf2c16",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/assets/samples-cc0/CREDITS.txt",
+          "characters": 1697
+        },
+        {
+          "path": "firmware/src/editor.c",
+          "blob_sha": "5584a0cd181f7cc49c4f0f40187bfc9c3b19d292",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/firmware/src/editor.c",
+          "characters": 40819
+        },
+        {
+          "path": "firmware/src/storage.c",
+          "blob_sha": "aea1162eb53defacc99ae631a9791be7877aae96",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/firmware/src/storage.c",
+          "characters": 7627
+        },
+        {
+          "path": "firmware/src/felucca.c",
+          "blob_sha": "039d54baf9d55d1ea205fce30429cb58e3ac6ff7",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/firmware/src/felucca.c",
+          "characters": 6542
+        },
+        {
+          "path": "firmware/src/eng_slice.c",
+          "blob_sha": "56edeb2de80eb1e59e2135a64e4034e456b79b28",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/firmware/src/eng_slice.c",
+          "characters": 27106
+        },
+        {
+          "path": "tools/gen_samples.py",
+          "blob_sha": "40d006c96d7897389272edcfe3e297fc9a0b3474",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/tools/gen_samples.py",
+          "characters": 24152
+        },
+        {
+          "path": "web/editor.html",
+          "blob_sha": "d9db17814073e9fbfb7863f9daf02fc46a4fa1f9",
+          "url": "https://github.com/hugelton/Felucca/blob/a099e112dafc1654127ad5c9e560257dd0d31159/web/editor.html",
+          "characters": 287438
+        }
+      ]
+    },
+    {
+      "repository": "charlesvestal/fm1-base",
+      "commit": "35a034849a5551be08e5c7de45295295fb6abb74",
+      "files": [
+        {
+          "path": "device/app.ld",
+          "blob_sha": "fc989fd5f54d9536d943dbc9e7ef8ee90558ae32",
+          "url": "https://github.com/charlesvestal/fm1-base/blob/35a034849a5551be08e5c7de45295295fb6abb74/device/app.ld",
+          "characters": 4365
+        },
+        {
+          "path": "include/plat.h",
+          "blob_sha": "47503f9b83e320f18275b36b80bd9670510ca442",
+          "url": "https://github.com/charlesvestal/fm1-base/blob/35a034849a5551be08e5c7de45295295fb6abb74/include/plat.h",
+          "characters": 54318
+        }
+      ]
+    },
+    {
+      "repository": "hugelton/felucca-bsp",
+      "commit": "9670b5d34082700d0a7413eb6264abe1756c0ece",
+      "files": [
+        {
+          "path": "chip/fm1_flash.h",
+          "blob_sha": "c185578a153be5c2c8a9c4e2339d3451cd701863",
+          "url": "https://github.com/hugelton/felucca-bsp/blob/9670b5d34082700d0a7413eb6264abe1756c0ece/chip/fm1_flash.h",
+          "characters": 11066
+        },
+        {
+          "path": "NOTICE",
+          "blob_sha": "a0b0694e45013af91d56ff9567c3759075047951",
+          "url": "https://github.com/hugelton/felucca-bsp/blob/9670b5d34082700d0a7413eb6264abe1756c0ece/NOTICE",
+          "characters": 4771
+        }
+      ]
+    },
+    {
+      "repository": "dagnazty/phreak-fm1",
+      "commit": "a5b32b3c1ed9b4618fc6dfc0089ddec3646a615d",
+      "files": [
+        {
+          "path": "README.md",
+          "blob_sha": "f132493e4a7cc78368c2dff4e2b30159ff1a6201",
+          "url": "https://github.com/dagnazty/phreak-fm1/blob/a5b32b3c1ed9b4618fc6dfc0089ddec3646a615d/README.md",
+          "characters": 31772
+        },
+        {
+          "path": "LICENSING.md",
+          "blob_sha": "eb4d0e97eb93c03dc313f1b3895360fe3aacb70f",
+          "url": "https://github.com/dagnazty/phreak-fm1/blob/a5b32b3c1ed9b4618fc6dfc0089ddec3646a615d/LICENSING.md",
+          "characters": 4597
+        },
+        {
+          "path": "firmware/src/smpedit_save.c",
+          "blob_sha": "3b34c6e90155500c37760f99af14c0f9cf220dc9",
+          "url": "https://github.com/dagnazty/phreak-fm1/blob/a5b32b3c1ed9b4618fc6dfc0089ddec3646a615d/firmware/src/smpedit_save.c",
+          "characters": 10845
+        },
+        {
+          "path": "firmware/src/usbstick.c",
+          "blob_sha": "1d596d9eeb17993063c70ee42ae6cfd6b12fd32d",
+          "url": "https://github.com/dagnazty/phreak-fm1/blob/a5b32b3c1ed9b4618fc6dfc0089ddec3646a615d/firmware/src/usbstick.c",
+          "characters": 36944
+        }
+      ]
+    },
+    {
+      "repository": "isod89/sloop-fm1",
+      "commit": "bac9c05ea7627449405aa10e48da21d75b6c8c56",
+      "files": [
+        {
+          "path": "README.md",
+          "blob_sha": "b43504f4aade3b13b4c577fc2330fb357d79d4f0",
+          "url": "https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/README.md",
+          "characters": 61549
+        },
+        {
+          "path": "LICENSING.md",
+          "blob_sha": "eb4d0e97eb93c03dc313f1b3895360fe3aacb70f",
+          "url": "https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/LICENSING.md",
+          "characters": 4597
+        },
+        {
+          "path": "RAM.md",
+          "blob_sha": "f075723e39b691fd6a6d8fb68c7760858df646bd",
+          "url": "https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/RAM.md",
+          "characters": 5480
+        }
+      ]
+    },
+    {
+      "repository": "beashoko/april-os",
+      "commit": "6b65734fad087a114773fae5f7e6c11410b00f6c",
+      "files": [
+        {
+          "path": "README.md",
+          "blob_sha": "2c6d76c2188f6c79dca0728488bf4fd7d12f2d4d",
+          "url": "https://github.com/beashoko/april-os/blob/6b65734fad087a114773fae5f7e6c11410b00f6c/README.md",
+          "characters": 5042
+        },
+        {
+          "path": "LICENSE",
+          "blob_sha": "a9b08f25ae11e73da4f4a955ad97cf1da693795b",
+          "url": "https://github.com/beashoko/april-os/blob/6b65734fad087a114773fae5f7e6c11410b00f6c/LICENSE",
+          "characters": 1058
+        },
+        {
+          "path": "index.html",
+          "blob_sha": "55bd5d933793138ba197b05a41e3bb0064748de2",
+          "url": "https://github.com/beashoko/april-os/blob/6b65734fad087a114773fae5f7e6c11410b00f6c/index.html",
+          "characters": 958638
+        }
+      ]
+    },
+    {
+      "repository": "sgossner/VCSL",
+      "commit": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+      "files": [
+        {
+          "path": "LICENSE",
+          "blob_sha": "0e259d42c996742e9e3cba14c677129b2c1b6311",
+          "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/LICENSE",
+          "characters": 7048
+        }
+      ]
+    },
+    {
+      "repository": "sgossner/VSCO-2-CE",
+      "commit": "440300901dfe9275fd84e0b7763af1f8443ae62e",
+      "files": [
+        {
+          "path": "LICENSE",
+          "blob_sha": "670154e3538863b2d9891fd5483160fbdfc89164",
+          "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/LICENSE",
+          "characters": 6555
+        }
+      ]
+    }
+  ]
+}
+
