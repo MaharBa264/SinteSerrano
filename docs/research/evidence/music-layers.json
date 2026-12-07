@@ -1,0 +1,61 @@
+{
+  "description": "Static audio-layer audit requested by coordinator, 2026-12-07; no runtime test.",
+  "upstreams": [
+    {
+      "name": "NACHTFAHRT",
+      "commit": "5c3d69c4a04421cf4d06390e31eed0bf1271cf92",
+      "files": [
+        {
+          "path": "firmware/src/dsp/amb.c",
+          "blob": "05febdfdec8f862397c1328291d9b6a1a558e0d0",
+          "url": "https://github.com/FartyPants/fm1-nachtfahrt/blob/5c3d69c4a04421cf4d06390e31eed0bf1271cf92/firmware/src/dsp/amb.c",
+          "extracts": [
+            {
+              "first": 6341,
+              "last": 6348,
+              "text": "void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)\n{\n    const float gain = (float)gain_q12 * (1.0f / 4096.0f) * 2.0f;\n    if (en_load > 75u)                           /* (the last block ran heavy: shed for half a second; the classics\n                                                  * pass: from 75, was 80, and shedding more) */\n        shed_left = (int32_t)(0.5f * EN_SR);\n    else if (shed_left > 0)\n        shed_left -= (int32_t)n;"
+            },
+            {
+              "first": 6171,
+              "last": 6186,
+              "text": "/* (BERLIN) the meters: each layer's activity, 0..1, at its level (a mute: 0), up at once and down over ~half a second */\nstatic void layer_act(void)\n{\n    float a[5] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f};\n    int i;\n    if (!(mutes & EN_M_CHORD))\n        a[0] = fm_maxf(dr_lvl[0], dr_lvl[1]) * (float)par[P_CHORD] * 0.01f;\n    for (i = 0; i < NPLUCK; i++)\n        if (pluck[i].on)\n            a[pluck[i].layer ? 3 : 1] = fm_maxf(a[pluck[i].layer ? 3 : 1],\n                                                pluck[i].amp * (float)par[pluck[i].layer ? P_SEQ2 : P_SEQ] * 0.01f);\n    if (ld_audible())\n        a[2] = lead.env * (float)par[P_LEAD] * 0.01f;\n    a[4] = atm_g_out > 0.0f ? fm_sqrtf(atm_g_out) : 0.0f;\n    for (i = 0; i < 5; i++)\n        en_layer_act[i] = fm_maxf(fm_clampf(a[i], 0.0f, 1.0f), en_layer_act[i] * 0.97f);"
+            },
+            {
+              "first": 6211,
+              "last": 6223,
+              "text": "    for (j = 0; j < n; j++)\n        mixl[j] = mixr[j] = rsend[j] = esend[j] = 0.0f;\n    lfo_step();\n    render_plucks(n);\n    render_drone(n);\n    render_lead(n);\n    render_crash(n);\n    widen(n);                                    /* (the chord's and the pings' dry, wider) */\n    if (atm_char == ATM_TAPE)\n        render_crackle(n);\n    else\n        render_atmos(n);\n    layer_act();"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AISLING",
+      "commit": "93d5fe802a39735eff2aede6e5bab54177b97ff7",
+      "files": [
+        {
+          "path": "firmware/src/dsp/amb.c",
+          "blob": "8b81e617430ea2439c4ea39299a12c1b95c9c854",
+          "url": "https://github.com/stephencummins/fm1-aisling/blob/93d5fe802a39735eff2aede6e5bab54177b97ff7/firmware/src/dsp/amb.c",
+          "extracts": [
+            {
+              "first": 6498,
+              "last": 6525,
+              "text": "static void render_plucks(uint32_t n)           /* (and Pluck's strings: render_ks) */\n{\n    int i;\n    const float g0 = seq_vol * 1.2f, g1 = seq2_vol * 1.2f;\n    for (i = 0; i < NPLUCK; i++) {\n        pluck_t *v = &pluck[i];\n        float amp = v->amp, env = v->env, att = v->att, ph = v->ph, ph2 = v->ph2;\n        const float g = v->layer ? g1 : g0, dt = v->dt, dt2 = v->dt2, adec = v->adec, edec = v->edec,\n                    /* (x2 since the echo report: the Sequences' repeats were barely heard against their dry) */\n                    es = 1.2f * (sq_echo[v->layer] + fx_rep * (2.5f - sq_echo[v->layer]));   /* (Repeat: thrown in) */\n        uint32_t j;\n        float y = 0.0f;\n        if (!v->on)\n            continue;\n        if (v->voice >= SV_PLUCK) {              /* (a string or the drum: no oscillator, not these filters; Patch:\n                                                  * its own) */\n            if (v->voice == SV_PATCH)\n                render_pt_pluck(v, n, g, es, 0.35f * sq_rev[v->layer]);\n            else if (v->voice == SV_PLUCK)\n                render_ks(v, ks_line[i], n, g, es, 0.35f * sq_rev[v->layer]);\n            else if (v->voice == SV_BODH)        /* (a drum's repeats muddy the line: a little) */\n                render_bodhran(v, n, g, 0.3f * es, 0.35f * sq_rev[v->layer]);\n            else\n                render_ks2(v, ks_line[i], n, g, es, 0.35f * sq_rev[v->layer]);\n            continue;\n        }\n        for (j = 0; j < n; j++) {\n            float x, bp;"
+            },
+            {
+              "first": 7306,
+              "last": 7321,
+              "text": "/* (BERLIN) the meters: each layer's activity, 0..1, at its level (a mute: 0), up at once and down over ~half a second */\nstatic void layer_act(void)\n{\n    float a[5] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f};\n    int i;\n    if (!(mutes & EN_M_CHORD))\n        a[0] = fm_maxf(dr_lvl[0], dr_lvl[1]) * (float)par[P_CHORD] * 0.01f;\n    for (i = 0; i < NPLUCK; i++)\n        if (pluck[i].on)\n            a[pluck[i].layer ? 3 : 1] = fm_maxf(a[pluck[i].layer ? 3 : 1],\n                                                pluck[i].amp * (float)par[pluck[i].layer ? P_SEQ2 : P_SEQ] * 0.01f);\n    if (ld_audible())\n        a[2] = lead.env * (float)par[P_LEAD] * 0.01f;\n    a[4] = atm_g_out > 0.0f ? fm_sqrtf(atm_g_out) : 0.0f;\n    for (i = 0; i < 5; i++)\n        en_layer_act[i] = fm_maxf(fm_clampf(a[i], 0.0f, 1.0f), en_layer_act[i] * 0.97f);"
+            },
+            {
+              "first": 7349,
+              "last": 7361,
+              "text": "    for (j = 0; j < n; j++)\n        mixl[j] = mixr[j] = rsend[j] = esend[j] = 0.0f;\n    lfo_step();\n    render_plucks(n);\n    render_drone(n);\n    render_lead(n);\n    render_crash(n);\n    widen(n);                                    /* (the chord's and the pings' dry, wider) */\n    if (atm_char == ATM_TAPE)\n        render_crackle(n);\n    else\n        render_atmos(n);\n    layer_act();"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
