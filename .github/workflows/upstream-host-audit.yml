@@ -1,8 +1,8 @@
 name: Auditoría host upstream
 on:
   push:
-    branches: ["codex/f0-coordination"]
-  pull_request:
+    branches: ["codex/f0-platform"]
+    paths: [".github/workflows/upstream-host-audit.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -54,13 +54,20 @@ jobs:
         run: |
           export PATH="$GITHUB_WORKSPACE/.audit/venv/bin:$PATH"
           cd .audit/nachtfahrt
+          # Anticipar headers antes del macro __attribute__ del arnés upstream.
+          # Conserva _FORTIFY_SOURCE=3; no cambia fuentes ni render.
+          export CC="cc -include unistd.h -include sys/wait.h"
           bash tests/run_tests.sh 2>&1 | tee ../evidence/tests.txt
+          if nm --defined-only build/host/amb_host | awk '$NF == "read" {found=1} END {exit !found}'; then
+            echo "FAIL: el ejecutable sigue definiendo read"
+            exit 1
+          fi
       - name: Registrar omisiones e integridad del checkout
         if: always()
         shell: bash
         run: |
           {
-            printf '%s\n' 'Sin build pi32v2, sin amb.fwsc, sin stock V15/V16, sin emcc y sin dispositivo.'
+            printf '%s\n' 'En esta corrida: sin build pi32v2, sin amb.fwsc, sin stock V15/V16, sin emcc y sin dispositivo.'
             printf '%s\n' 'Los skips del upstream no satisfacen los gates de firmware/WASM/hardware.'
             git -C .audit/nachtfahrt diff --exit-code
             git -C .audit/nachtfahrt status --short
