@@ -34,7 +34,7 @@ PCB pendiente no bloquea. No se repitió identificación hoy; no hubo escritura 
 | A06 baseline/build/tests | software verificado; inmovilización F1 preparada | codex/f0-platform, hasta5bf3ab7f4c94be2cad3c16de167b4d5a40111ba8; BASELINE.md |
 | A07 contratos y extracción | pendiente; mantiene gate F1 abierto | mapa de rutas y próximos contratos en BASELINE.md |
 
-Coordinación: primer commit e20853bce67d6e84c91f00f830fddaef03d21890 y consolidación posterior en codex/f0-coordination / develop. [PR borrador #1](https://github.com/MaharBa264/SinteSerrano/pull/1). El SHA final se obtiene de esas refs; no se inventa un commit local ni un SHA autorreferente en este archivo.
+Coordinación: primer commit e20853bce67d6e84c91f00f830fddaef03d21890; consolidación 47b0645047d06b79e63b5883db32a67772acf07b en codex/f0-coordination / develop. Verificados 48 cambios sin borrados, gitlink exacto, 14 blobs de especialistas y 21 documentos sin enlaces locales rotos. [PR borrador #1](https://github.com/MaharBa264/SinteSerrano/pull/1). El cierre documental posterior conserva fuentes/workflows; SHA final en esas refs, sin commit local ni SHA autorreferente inventado.
 
 ## Decisiones y riesgos pendientes
 Preservar seis capas (incluida percusión), teclado estable y memoria. Ambos motores musicales auditados siguen en transporte global4/4. Los packs AISLING no son samples. ECHOFIELD/Felucca no conservan la muestra previa en su reemplazo: diseñar transacción propia. No trasladar mapas o buffers entre motores completos.
