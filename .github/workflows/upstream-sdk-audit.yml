@@ -1,0 +1,91 @@
+name: Auditoría SDK y paquete upstream
+on:
+  push:
+    branches: ["codex/f0-platform"]
+    paths: [".github/workflows/upstream-sdk-audit.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: upstream-sdk-audit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sdk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GIT_TERMINAL_PROMPT: "0"
+      JIELI_DOCKER: "0"
+    steps:
+      - name: Obtener upstream exacto
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: FartyPants/fm1-nachtfahrt
+          ref: 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+          path: .audit/nachtfahrt
+          persist-credentials: false
+      - name: Obtener e inventariar SDK oficial
+        shell: bash
+        run: |
+          mkdir -p .audit/evidence
+          sdk_url=https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git
+          sdk_ref=AC79NN_SDK_V1.2.1_2023-12-13
+          timeout 120s git ls-remote "$sdk_url" "refs/tags/$sdk_ref" "refs/heads/$sdk_ref" | tee .audit/evidence/sdk-refs.txt
+          test -s .audit/evidence/sdk-refs.txt
+          timeout 180s git clone --depth 1 --single-branch --branch "$sdk_ref" "$sdk_url" .audit/sdk > .audit/evidence/sdk-clone.txt 2>&1
+          {
+            date -u
+            git -C .audit/sdk rev-parse HEAD
+            git -C .audit/sdk status --short
+            find .audit/sdk -maxdepth 2 -type f \( -iname '*license*' -o -iname '*notice*' -o -iname 'copying*' \)
+          } | tee .audit/evidence/sdk-inventory.txt
+          license_found=0
+          for license_file in LICENSE LICENSE.txt LICENSE.md COPYING; do
+            if test -f ".audit/sdk/$license_file"; then
+              printf '%s\n' "Archivo: $license_file" >> .audit/evidence/sdk-license.txt
+              cat ".audit/sdk/$license_file" >> .audit/evidence/sdk-license.txt
+              license_found=1
+            fi
+          done
+          test "$license_found" = 1
+          cat .audit/evidence/sdk-license.txt
+          (
+            cd .audit/sdk/cpu/wl82/tools
+            sha256sum uboot.boot cfg_tool.bin cfg/eq_cfg_hw.bin
+            echo '4e3b4c220dc96641cb5a723f41e68ce41d5261ae9434bb33fbd7f2c59976ded4  uboot.boot'
+            echo '276579954f076886a6a7694f65dc71c034a63a2c204b76749065c0ac7b010d1b  cfg_tool.bin'
+            echo '41167491bffed4651750719c973d2758adeb9021a5670d02d6a53c85ed80ea7d  cfg/eq_cfg_hw.bin'
+          ) > .audit/evidence/sdk-files.txt
+          cat .audit/evidence/sdk-files.txt
+          head -n 3 .audit/evidence/sdk-files.txt > .audit/evidence/sdk-actual.sha256
+          tail -n 3 .audit/evidence/sdk-files.txt > .audit/evidence/sdk-expected.sha256
+          cmp .audit/evidence/sdk-actual.sha256 .audit/evidence/sdk-expected.sha256
+          echo "AC79_SDK=$GITHUB_WORKSPACE/.audit/sdk" >> "$GITHUB_ENV"
+      - name: Obtener toolchain verificado y dependencia local
+        shell: bash
+        run: |
+          mkdir -p .audit/toolchain
+          curl --fail --location --retry 1 --connect-timeout 20 --max-time 180 https://pkgman.jieliapp.com/s/linux-toolchain -o .audit/toolchain.tar.xz
+          echo 'a1545cddbc451a06bac43eb5cd96d831470c42a97c5c0b1f98879a20fc7647bd  .audit/toolchain.tar.xz' | sha256sum --check -
+          tar --extract --xz --file .audit/toolchain.tar.xz --no-same-owner --directory .audit/toolchain
+          compiler="$(find -L "$GITHUB_WORKSPACE/.audit/toolchain" -path '*/pi32v2/bin/clang' -type f -print -quit)"
+          test -n "$compiler"
+          echo "JIELI_TOOLCHAIN=${compiler%/pi32v2/bin/clang}" >> "$GITHUB_ENV"
+          python3 -m venv .audit/venv
+          .audit/venv/bin/python -m pip install Pillow==12.0.0 > .audit/evidence/dependencies.txt 2>&1
+      - name: Construir paquete solo dentro del job
+        shell: bash
+        run: |
+          export PATH="$GITHUB_WORKSPACE/.audit/venv/bin:$PATH"
+          cd .audit/nachtfahrt
+          python3 tools/build.py 2>&1 | tee ../evidence/build-package.txt
+          sha256sum build/amb.bin build/loader/ota.bin build/amb.fwsc | tee ../evidence/package-hashes.txt
+          git diff --exit-code
+      - name: Conservar solo evidencia, sin SDK ni binarios
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: nacht-sdk-audit
+          path: .audit/evidence/
+          include-hidden-files: true
+          retention-days: 14
