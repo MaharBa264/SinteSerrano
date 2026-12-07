@@ -1,0 +1,73 @@
+name: Diagnóstico host orphans
+on:
+  push:
+    branches: ["codex/f0-platform"]
+    paths: [".github/workflows/upstream-host-diagnostic.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: upstream-orphans-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  orphans:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Obtener upstream exacto
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: FartyPants/fm1-nachtfahrt
+          ref: 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+          path: .audit/nachtfahrt
+          persist-credentials: false
+      - name: Preparar host sin modificar fuentes
+        shell: bash
+        run: |
+          mkdir -p .audit/evidence
+          {
+            date -u
+            uname -a
+            cc --version
+            git -C .audit/nachtfahrt rev-parse HEAD
+            command -v strace || true
+          } > .audit/evidence/environment.txt
+          python3 -m venv .audit/venv
+          .audit/venv/bin/python -m pip install Pillow==12.0.0 > .audit/evidence/dependencies.txt 2>&1
+          export PATH="$GITHUB_WORKSPACE/.audit/venv/bin:$PATH"
+          cd .audit/nachtfahrt
+          sh host/build_host.sh 2>&1 | tee ../evidence/build-host.txt
+      - name: Observar CPU y procesos del escenario aislado
+        shell: bash
+        run: |
+          cd .audit/nachtfahrt
+          mkdir -p build/orphans
+          runner=(/usr/bin/time -v timeout --signal=TERM --kill-after=5s 120s)
+          if command -v strace >/dev/null; then
+            runner+=(strace -f -e trace=process -o ../evidence/process-trace.txt)
+          fi
+          "${runner[@]}" stdbuf -oL build/host/amb_host tests/scenarios/orphans.amb build/orphans > ../evidence/orphans.txt 2>&1 &
+          probe_pid=$!
+          while kill -0 "$probe_pid" 2>/dev/null; do
+            {
+              date -u
+              ps -eo pid,ppid,stat,etime,time,pcpu,comm | awk 'NR == 1 || /amb_host|timeout|strace/'
+            } >> ../evidence/process-samples.txt
+            sleep 10
+          done
+          set +e
+          wait "$probe_pid"
+          probe_rc=$?
+          set -e
+          cat ../evidence/orphans.txt
+          cat ../evidence/process-samples.txt
+          git diff --exit-code
+          exit "$probe_rc"
+      - name: Conservar diagnóstico
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: nacht-orphans-diagnostic
+          path: .audit/evidence/
+          include-hidden-files: true
+          retention-days: 14
