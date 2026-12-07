@@ -43,10 +43,11 @@ jobs:
             https://pkgman.jieliapp.com/s/linux-toolchain -o .audit/toolchain.tar.xz
           sha256sum .audit/toolchain.tar.xz > .audit/evidence/toolchain.sha256
           cat .audit/evidence/toolchain.sha256
+          printf '%s  %s\\n' a1545cddbc451a06bac43eb5cd96d831470c42a97c5c0b1f98879a20fc7647bd .audit/toolchain.tar.xz | sha256sum --check -
           tar --list --verbose --xz --file .audit/toolchain.tar.xz > .audit/evidence/toolchain-files.txt
-          python3 -c "import tarfile; t=tarfile.open('.audit/toolchain.tar.xz'); print([(m.name,m.type,m.linkname) for m in t.getmembers() if 'clang' in m.name])"
+          python3 -c "import tarfile; t=tarfile.open('.audit/toolchain.tar.xz'); print([(m.name,m.type,m.linkname) for m in t.getmembers() if m.name.endswith('/bin/clang')])"
           tar --extract --xz --file .audit/toolchain.tar.xz --no-same-owner --directory .audit/toolchain
-          compiler="$(find "$GITHUB_WORKSPACE/.audit/toolchain" -path '*/pi32v2/bin/clang' -type f -print -quit)"
+          compiler="$(find -L "$GITHUB_WORKSPACE/.audit/toolchain" -path '*/pi32v2/bin/clang' -type f -print -quit)"
           test -n "$compiler"
           "$compiler" --version > .audit/evidence/compiler.txt
           printf 'JIELI_TOOLCHAIN=%s\n' "${compiler%/pi32v2/bin/clang}" >> "$GITHUB_ENV"
