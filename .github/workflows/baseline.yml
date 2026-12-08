@@ -1,0 +1,35 @@
+name: Baseline F1
+on:
+  push:
+    branches: ["codex/f1-baseline", "develop"]
+    paths: ["tools/**", "tests/**", "requirements/**", "upstreams.lock.json", ".gitmodules", "third_party/nachtfahrt", ".github/workflows/baseline.yml"]
+  pull_request:
+    paths: ["tools/**", "tests/**", "requirements/**", "upstreams.lock.json", ".gitmodules", "third_party/nachtfahrt", ".github/workflows/baseline.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: baseline-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Obtener proyecto y submodulo exacto
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Pruebas del orquestador
+        run: python3 -m unittest discover -s tests -p test_baseline.py -v
+      - name: Comando unico de baseline
+        run: python3 tools/baseline.py all
+      - name: Evidencia sin firmware distribuido
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: baseline-f1
+          path: .baseline/evidence/
+          include-hidden-files: true
+          retention-days: 14

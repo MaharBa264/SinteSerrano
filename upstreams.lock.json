@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "baseline": {
     "name": "NACHTFAHRT",
     "repository": "https://github.com/FartyPants/fm1-nachtfahrt.git",
@@ -58,12 +58,29 @@
     },
     "pillow": {
       "version": "12.0.0",
-      "all_platform_hash_lock_complete": false
+      "filename": "pillow-12.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "b87843e225e74576437fd5b6a4c2205d422754f84a06942cfaf1dc32243e45a8",
+      "supported_platform": "linux/amd64 CPython 3.12"
     },
     "host_cc": "cc -include unistd.h -include sys/wait.h",
     "runner": "ubuntu-24.04",
     "observed_runner_image": "20261129.29.1",
-    "hermetic": false
+    "hermetic": false,
+    "container": {
+      "image": "emscripten/emsdk@sha256:fb7864e398acfda863dfcea78b8bc8adad359fa60c6a0bbeb845931de64aa68a",
+      "platform": "linux/amd64",
+      "python": "3.12.3",
+      "cc": "13.3.0",
+      "emcc": "6.0.13"
+    },
+    "expected_artifacts": {
+      "build/amb.bin": "22ecdc8398adb324d2d3551cf4b39ea4d535e827c619a468f9a9bc185d073a81",
+      "build/loader/ota.bin": "fc0f11b78db561354c46ebee5aa756fb77a43879cabc5131d151d019aa1b8e7e",
+      "build/amb.fwsc": "44352236e0da1a3467f7fcf645194332bd3d96aae2ce4fbad04ff66dbd566b32",
+      "build/emu/amb.wasm": "729019241d04b7ac1685ce631f26741e22ac929d9ec339b231bac3bc116b28dd",
+      "build/app/amb.wasm": "5177e2d6cdb9a175bc9aafadefd632283ea29536b2e2d36925a12db524367b84"
+    },
+    "reproducibility_scope": "Usuariospace e insumos fijados; kernel/daemon Docker no fijados. Red solo durante prepare; build sin red. Sin aceptación física."
   },
   "physical_target": {
     "model": "M-VAVE FM-1",
