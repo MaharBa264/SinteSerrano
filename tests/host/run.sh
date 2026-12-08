@@ -39,8 +39,15 @@ audio=(src/audio/pcm_source.c src/audio/sample_cursor.c)
     tests/audio/test_voice.c -lm -o "$output/test_voice"
 "$output/test_voice"
 live=(src/music/ss_music_scale.c src/music/ss_music_phrase.c src/music/ss_music_live.c)
+store=src/storage/ss_sample_store.c
 "$compiler" "${flags[@]}" -Isrc/music "${live[@]}" tests/music/test_live.c -o "$output/test_live"
 "$output/test_live"
+"$compiler" "${flags[@]}" -Isrc/storage "$store" tests/storage/test_sample_store.c -o "$output/test_sample_store"
+"$output/test_sample_store"
+"$compiler" "${flags[@]}" -Isrc/music -Isrc/bridge -Isrc/audio -Isrc/storage \
+    "${live[@]}" src/music/ss_music_clock.c src/bridge/ss_bridge.c src/bridge/ss_manual_session.c \
+    "${audio[@]}" src/audio/sample_voice.c "$store" tests/host/test_f23.c -lm -o "$output/test_f23"
+"$output/test_f23"
 "$compiler" "${flags[@]}" -Isrc/music -Isrc/audio -Isrc/bridge \
     "${music[@]}" "${audio[@]}" src/music/ss_music_phrase.c src/audio/sample_voice.c \
     src/bridge/ss_bridge.c tools/render_phrase.c -lm -o "$output/render_phrase"
