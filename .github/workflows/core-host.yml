@@ -2,9 +2,9 @@ name: Motor y sampler en host
 on:
   push:
     branches: ["codex/f2-core", "codex/f23-phrase-voice", "develop"]
-    paths: ["src/bridge/**", "tests/bridge/**", "src/music/**", "src/audio/**", "tests/music/**", "tests/audio/**", "tests/host/**", ".github/workflows/core-host.yml"]
+    paths: ["src/bridge/**", "tests/bridge/**", "src/music/**", "src/audio/**", "tests/music/**", "tests/audio/**", "tests/host/**", "tools/render_phrase.c", ".github/workflows/core-host.yml"]
   pull_request:
-    paths: ["src/bridge/**", "tests/bridge/**", "src/music/**", "src/audio/**", "tests/music/**", "tests/audio/**", "tests/host/**", ".github/workflows/core-host.yml"]
+    paths: ["src/bridge/**", "tests/bridge/**", "src/music/**", "src/audio/**", "tests/music/**", "tests/audio/**", "tests/host/**", "tools/render_phrase.c", ".github/workflows/core-host.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,4 +33,13 @@ jobs:
         env:
           CC: ${{ matrix.compiler }}
           HOST_TEST_OPTION: ${{ matrix.option }}
+          SS_PHRASE_WAV: phrase-preview.wav
         run: bash tests/host/run.sh ${HOST_TEST_OPTION:+"$HOST_TEST_OPTION"}
+      - name: Guardar render de frase y respuesta
+        if: matrix.compiler == 'gcc'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frase-y-respuesta
+          path: phrase-preview.wav
+          if-no-files-found: error
+          retention-days: 14

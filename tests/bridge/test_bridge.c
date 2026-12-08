@@ -117,12 +117,46 @@ static void limits(void)
     CHECK(ss_bridge_tempo(&bridge, 0, 60000, SS_MUSIC_QUARTER) == SS_BRIDGE_RANGE);
 }
 
+static void collect(uint32_t block, ss_bridge_event_t events[4])
+{
+    ss_bridge_t bridge;
+    const ss_music_tempo_t tempo = {44100, 123457, SS_MUSIC_QUARTER};
+    const ss_bridge_note_t a = {0, 12, SS_BRIDGE_AUTO, 0, 61, 50};
+    const ss_bridge_note_t b = {12, 13, SS_BRIDGE_MANUAL, 5, 61, 90};
+    uint64_t id;
+    size_t total = 0;
+    CHECK(ss_bridge_init(&bridge, tempo, 0, 0, 3) == SS_BRIDGE_OK);
+    CHECK(ss_bridge_submit(&bridge, a, &id) == SS_BRIDGE_OK);
+    CHECK(ss_bridge_submit(&bridge, b, &id) == SS_BRIDGE_OK);
+    CHECK(ss_bridge_tempo(&bridge, 9, 141321, SS_MUSIC_DOTTED_QUARTER) == SS_BRIDGE_OK);
+    while (bridge.next_frame < 8000) {
+        size_t n;
+        CHECK(ss_bridge_commit(&bridge, block, events + total, 4 - total, &n) == SS_BRIDGE_OK);
+        total += n;
+    }
+    CHECK(total == 4);
+}
+
+static void partition(void)
+{
+    ss_bridge_event_t a[4], b[4];
+    collect(1, a);
+    collect(256, b);
+    for (size_t i = 0; i < 4; ++i) {
+        CHECK(a[i].audio_frame == b[i].audio_frame && a[i].event_order == b[i].event_order);
+        CHECK(a[i].note_id == b[i].note_id && a[i].epoch == b[i].epoch && a[i].kind == b[i].kind);
+        CHECK(a[i].layer_id == b[i].layer_id && a[i].origin == b[i].origin);
+        CHECK(a[i].pitch_midi == b[i].pitch_midi && a[i].velocity == b[i].velocity);
+    }
+}
+
 int main(void)
 {
     exact_phase();
     retime_and_order();
     full_map();
     limits();
+    partition();
     puts("bridge: fase exacta, note-off retimado, orden, reintento y límites correctos");
     printf("bridge: estado host %zu B, evento %zu B\n", sizeof(ss_bridge_t), sizeof(ss_bridge_event_t));
     return 0;
