@@ -291,3 +291,11 @@ ss_bridge_result_t ss_bridge_commit(ss_bridge_t *bridge, uint32_t frames,
     *written = count;
     return SS_BRIDGE_OK;
 }
+
+/* Stubs de la prueba previa a la implementación manual. */
+ss_bridge_result_t ss_bridge_manual_on(ss_bridge_t *b, uint8_t n, uint8_t v, uint64_t *id)
+{ (void)b; (void)n; (void)v; (void)id; return SS_BRIDGE_INVALID; }
+ss_bridge_result_t ss_bridge_manual_off(ss_bridge_t *b, uint64_t id)
+{ (void)b; (void)id; return SS_BRIDGE_INVALID; }
+ss_bridge_result_t ss_bridge_manual_finish(ss_bridge_t *b)
+{ (void)b; return SS_BRIDGE_INVALID; }

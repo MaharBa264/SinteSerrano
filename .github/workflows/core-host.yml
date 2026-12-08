@@ -1,10 +1,10 @@
 name: Motor y sampler en host
 on:
   push:
-    branches: ["codex/f2-core", "codex/f23-phrase-voice", "develop"]
-    paths: ["src/bridge/**", "tests/bridge/**", "src/music/**", "src/audio/**", "tests/music/**", "tests/audio/**", "tests/host/**", "tools/render_phrase.c", ".github/workflows/core-host.yml"]
+    branches: ["codex/f2-core", "codex/f23-phrase-voice", "codex/f23-capture-store", "develop"]
+    paths: ["src/bridge/**", "tests/bridge/**", "src/music/**", "src/audio/**", "src/storage/**", "tests/music/**", "tests/audio/**", "tests/storage/**", "tests/host/**", "tools/render_phrase.c", ".github/workflows/core-host.yml"]
   pull_request:
-    paths: ["src/bridge/**", "tests/bridge/**", "src/music/**", "src/audio/**", "tests/music/**", "tests/audio/**", "tests/host/**", "tools/render_phrase.c", ".github/workflows/core-host.yml"]
+    paths: ["src/bridge/**", "tests/bridge/**", "src/music/**", "src/audio/**", "src/storage/**", "tests/music/**", "tests/audio/**", "tests/storage/**", "tests/host/**", "tools/render_phrase.c", ".github/workflows/core-host.yml"]
   workflow_dispatch:
 permissions:
   contents: read
