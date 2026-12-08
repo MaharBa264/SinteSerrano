@@ -9,6 +9,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "baseline.py"
@@ -88,6 +89,40 @@ class BaselineTests(unittest.TestCase):
         with self.assertRaises(self.b.BaselineError):
             self.b.assert_clean(" M firmware/src/dsp/amb.c\n")
         self.b.assert_clean("")
+
+    def test_missing_artifact_hash_cannot_drop_required_verification(self):
+        lock = self.lock()
+        lock["build"]["expected_artifacts"].pop("build/emu/amb.wasm")
+        with self.assertRaises(self.b.BaselineError):
+            self.b.validate_lock(lock)
+
+    def test_host_report_does_not_overwrite_container_report(self):
+        inside = self.root / "summary.json"
+        inside.write_text('{"result":"pass"}', encoding="utf-8")
+        path = self.b.save_report(self.root, {"result": "failed"}, inside=False)
+        self.assertNotEqual(path, inside)
+        self.assertEqual(json.loads(inside.read_text())["result"], "pass")
+        self.assertEqual(json.loads(path.read_text())["result"], "failed")
+
+    def test_wheel_traversal_rejected_before_writing(self):
+        archive = self.root / "dependency.whl"
+        with zipfile.ZipFile(archive, "w") as zf:
+            zf.writestr("PIL/good.py", "ok")
+            zf.writestr("../outside", "bad")
+        dest = self.root / "python"
+        with self.assertRaises(self.b.BaselineError):
+            self.b.extract_wheel(archive, dest)
+        self.assertFalse((dest / "PIL/good.py").exists())
+
+    def test_mutated_wheel_cache_is_rejected(self):
+        archive = self.root / "dependency.whl"
+        with zipfile.ZipFile(archive, "w") as zf:
+            zf.writestr("PIL/core.py", "original")
+        dest = self.root / "python"
+        self.b.extract_wheel(archive, dest)
+        (dest / "PIL/core.py").write_text("modified")
+        with self.assertRaises(self.b.BaselineError):
+            self.b.extract_wheel(archive, dest)
 
     def test_checksum_mismatch_preserves_existing_file(self):
         path = self.root / "download"

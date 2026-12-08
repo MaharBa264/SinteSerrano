@@ -74,6 +74,13 @@ def validate_lock(lock):
                 raise BaselineError("Origen requiere HTTPS sin credenciales")
         if b["emsdk"]["version"] != b["container"]["emcc"]:
             raise BaselineError("Emsdk y contenedor no coinciden")
+        artifacts = {"build/amb.bin", "build/loader/ota.bin", "build/amb.fwsc",
+                     "build/emu/amb.wasm", "build/app/amb.wasm"}
+        if set(b["expected_artifacts"]) != artifacts:
+            raise BaselineError("Faltan hashes de artefactos requeridos")
+        if set(b["sdk"]["files"]) != {"cpu/wl82/tools/uboot.boot", "cpu/wl82/tools/cfg_tool.bin",
+                                       "cpu/wl82/tools/cfg/eq_cfg_hw.bin"}:
+            raise BaselineError("Inventario SDK incompleto")
     except (KeyError, TypeError, ValueError) as exc:
         raise BaselineError("Lock incompleto o invalido: " + str(exc)) from exc
     return lock
@@ -134,7 +141,15 @@ def run_command(args, cwd, log, env=None):
                                 stdout=stream, stderr=subprocess.STDOUT)
         stream.write("\nexit_code=" + str(result.returncode) + "\n")
     if result.returncode:
+        print("\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-24:]),
+              file=sys.stderr)
         raise BaselineError("Comando fallo (exit " + str(result.returncode) + "); log: " + str(log))
+
+
+def save_report(evidence, report, inside):
+    path = Path(evidence) / ("summary.json" if inside else "invocation.json")
+    path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return path
 
 
 def archive_members(tf):
@@ -388,8 +403,8 @@ def main(argv=None):
         return 1
     finally:
         if evidence:
-            (evidence / "summary.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-            print(json.dumps({"result": report["result"], "summary": str(evidence / "summary.json")}))
+            path = save_report(evidence, report, args.inside)
+            print(json.dumps({"result": report["result"], "summary": str(path)}))
 
 
 if __name__ == "__main__":
