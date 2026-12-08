@@ -1,0 +1,46 @@
+name: Verificar pruebas antes de implementar
+on:
+  push:
+    branches: ["codex/f2-core-red"]
+permissions:
+  contents: read
+jobs:
+  red:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - module: music
+            sha: fe48886a250139fd3b04d1f254a137bc6578f2da
+          - module: audio
+            sha: 52476fc2d5ad2ff889b042bfa63b98683cbd9342
+    name: RED de ${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+      - name: Comprobar compilación y fallo esperado
+        env:
+          MODULE: ${{ matrix.module }}
+        run: |
+          set -x
+          git rev-parse HEAD
+          cc --version
+          case "$MODULE" in
+            music)
+              cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Isrc/music src/music/ss_music_clock.c src/music/ss_music_scale.c tests/music/test_music.c -o test_red
+              expected='ss_music_clock_init(&clock, &tempo, 100u, 700u) == SS_MUSIC_OK'
+              ;;
+            audio)
+              cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Isrc/audio src/audio/pcm_source.c src/audio/sample_cursor.c tests/audio/test_audio.c -lm -o test_red
+              expected='ss_pcm_source_init(&s, pcm, 3, 22050) == SS_AUDIO_OK'
+              ;;
+          esac
+          status=0
+          ./test_red > red.log 2>&1 || status=$?
+          cat red.log
+          test "$status" -eq 1
+          rg -F "$expected" red.log
