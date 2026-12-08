@@ -3,6 +3,8 @@
 ## Resultado
 **Fases 0 y 1 concluidas. Puente, motivo y voz con bucle verificados en host.**
 El código conserva fase al cambiar tempo, retima apagados pendientes, genera una respuesta semillada y reproduce una voz PCM16 con fundido de bucle y release. La CI generó el primer WAV de motivo y respuesta. El adaptador de firmware y la aceptación de F2 y F3 siguen pendientes. [Resultados, límites y WAV](research/phrase-voice-validation.md).
+
+La aplicación web de F4 tiene teclado Web MIDI, preparación WAV y exportación JSON/MIDI desde archivo local o ejemplo. R17–R19 registran la lectura de composiciones del FM‑1, el teclado remoto y la interpretación BLE MIDI. El prototipo aún depende de que el sistema exponga un puerto MIDI, y el firmware necesita endpoints para envío de samples y lectura de composiciones. [Aplicación y requisitos](COMPANION.md).
 [ADR-0001](decisions/0001-base-y-limites-de-reutilizacion.md), [auditorías](research/README.md), [baseline F1](BASELINE.md), [validación](research/validation.md).
 
 ## Equipo y entorno
@@ -39,6 +41,7 @@ PCB pendiente no bloquea. No se repitió identificación hoy; no hubo escritura 
 | A07 contratos y mapa de extracción | completada para F1 | docs/contracts; extracción funcional incremental en F2/F3, sin refactor prematuro |
 | A08 reloj, escalas y perfiles | reloj, escalas, retiming y respuesta verificados. Perfiles y UI pendientes | `codex/a08-music` y `codex/f2-phrase` |
 | A09 sampler offline y afinación | PCM16, ataque, release y fundido de bucle verificados. Antialias e importador pendientes | `codex/a09-audio` y `codex/f3-voice` |
+| A11 aplicación web y conexión | teclado, WAV y exportación local. Protocolo de archivos y validación física pendientes | `codex/web-companion` |
 
 Continuación A08/A09 en `codex/f23-phrase-voice`. Música entregó motivo y respuesta en `8ef239588f56822db2cc8d0619340b5dba629a2c` y audio la voz con bucle en `f6129248b5d16bac77997d98f232be80de40c46d`. El puente pasó por separado en `acaa926e4355c13068b812824340278ed2042df6`. La [CI 48053064069](https://github.com/MaharBa264/SinteSerrano/actions/runs/48053064069) validó la integración `a13dc39aea2c2e00bf7a89aa9777e33cbcd08801` con GCC y con Clang bajo sanitizadores. El cierre documental conserva los archivos de ejecución probados.
 
@@ -50,8 +53,8 @@ Integración F1:993b99a8d466165882e6b2d420e77d6076441ba5, publicada en codex/f1-
 
 ## Decisiones y riesgos pendientes
 Preservar seis capas (incluida percusión), teclado estable y memoria. Ambos motores musicales auditados siguen en transporte global4/4. Los packs AISLING no son samples. ECHOFIELD/Felucca no conservan la muestra previa en su reemplazo: diseñar transacción propia. No trasladar mapas o buffers entre motores completos.
-Se excluyen arte/grabaciones de permiso ambiguo de la identidad de producto. Código derivado conserva GPL-3.0-only y avisos aplicables (LICENSE y THIRD_PARTY_NOTICES.md). No hay escenas originales aprobadas ni R01–R16 aceptados para SinteSerrano.
+Se excluyen arte y grabaciones de permiso ambiguo. El código derivado conserva GPL-3.0-only y avisos aplicables. La aceptación de producto incluye R01–R19 y la revisión de escenas originales.
 Dependencias de userspace fijadas; no se afirma hermeticidad del kernel/daemon/red. El submódulo se inicializó y verificó en CI; inicialización local sigue bloqueada por protección de .git. Contratos semánticos acordados; ABI/puente y protocolo físico requieren implementación y pruebas posteriores. CPU/stack/underruns en unidad real requieren medición humana antes de aumentar carga. No declarar1.0 sin pruebas físicas y aprobación musical.
 
 ## Siguiente acción concreta
-Continuar F2 con entrada manual, snapshot por frase y cierre tras pausa. Probar tecla sostenida, cambio de escala pendiente y liberación de una voz automática antes de conectar la UI base. En paralelo, continuar F3 con un importador WAV acotado y pruebas de rechazo antes de preparar la fuente PCM16. El adaptador necesita fixtures de máscaras personalizadas, compactación de segmentos y medidas en pi32v2. [Música](MUSIC.md), [sampler](SAMPLER.md) y [contratos](contracts/README.md).
+Continuar F2 con entrada manual, snapshot por frase y cierre tras pausa. En paralelo, usar los formatos ya validados para probar negociación de capacidades y lectura de una composición con un backend simulado, y preparar la transacción USB de muestras. La auditoría física debe probar MIDI USB y BLE con corte de enlace. El adaptador necesita fixtures de máscaras personalizadas, compactación de segmentos y medidas en pi32v2. [Música](MUSIC.md) · [sampler](SAMPLER.md) · [aplicación web](COMPANION.md).

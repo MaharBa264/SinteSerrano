@@ -1,0 +1,297 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import { MidiNotes, keys, outputIsAvailable, playKey } from './midi.mjs';
+import { WAVE_LIMITS, encodeWave, parseWave } from './wave.mjs';
+import {
+  MAX_COMPOSITION_JSON_BYTES, compositionToJSON, compositionToMIDI,
+  createDemoComposition, parseCompositionJSON,
+} from './composition.mjs';
+
+const find = (id) => document.getElementById(id);
+const notes = new MidiNotes();
+const outputSelect = find('midi-output');
+const channelSelect = find('midi-channel');
+const keysElement = find('keyboard');
+const keysByNote = new Map();
+const held = new Map();
+let midiAccess;
+let currentPort = null;
+let currentChannel = 1;
+let portRequest = 0;
+
+function status(id, message, error = false) {
+  const element = find(id);
+  element.textContent = message;
+  element.dataset.error = String(error);
+}
+
+function refreshKeys() {
+  const activeNotes = new Set(held.values());
+  for (const [note, button] of keysByNote) {
+    button.disabled = !notes.ready;
+    button.dataset.held = String(activeNotes.has(note));
+  }
+  find('release').disabled = !notes.ready;
+}
+
+function showMidiError(error) {
+  status('midi-status', error.message || 'No se pudo usar MIDI.', true);
+}
+
+function press(token, note) {
+  try {
+    if (notes.press(token, note)) {
+      held.set(token, note);
+      refreshKeys();
+    }
+  } catch (error) {
+    showMidiError(error);
+  }
+}
+
+function release(token) {
+  try {
+    notes.release(token);
+    held.delete(token);
+    refreshKeys();
+  } catch (error) {
+    showMidiError(error);
+  }
+}
+
+function releaseAll() {
+  try {
+    notes.releaseAll();
+    held.clear();
+    refreshKeys();
+  } catch (error) {
+    showMidiError(error);
+  }
+}
+
+function refreshOutputs() {
+  notes.dropDisconnected();
+  if (currentPort !== null && !notes.ready) {
+    currentPort = null;
+    held.clear();
+    status('midi-status', 'Salida desconectada. Volvé a elegir el instrumento al reconectar.');
+  }
+  const outputs = [...midiAccess.outputs.values()].filter(outputIsAvailable);
+  outputSelect.replaceChildren(new Option('Elegí una salida', ''));
+  for (const output of outputs) {
+    outputSelect.add(new Option(output.name || output.manufacturer || 'Salida MIDI', output.id));
+  }
+  outputSelect.value = currentPort?.id ?? '';
+  outputSelect.disabled = outputs.length === 0;
+  channelSelect.disabled = !notes.ready;
+  refreshKeys();
+  return outputs.length;
+}
+
+async function enableMidi() {
+  const button = find('enable-midi');
+  if (!navigator.requestMIDIAccess) {
+    status('midi-status', 'Web MIDI requiere un navegador compatible y HTTPS o localhost.', true);
+    return;
+  }
+  button.disabled = true;
+  try {
+    midiAccess = await navigator.requestMIDIAccess({ sysex: false });
+    midiAccess.addEventListener('statechange', refreshOutputs);
+    const count = refreshOutputs();
+    status('midi-status', count
+      ? 'Elegí la salida correspondiente al FM‑1.'
+      : 'No hay salidas MIDI. Conectá el instrumento por USB o emparejalo en el sistema.');
+    button.textContent = 'MIDI habilitado';
+  } catch (error) {
+    button.disabled = false;
+    showMidiError(error);
+  }
+}
+
+outputSelect.addEventListener('change', async () => {
+  const id = outputSelect.value;
+  const request = ++portRequest;
+  const port = id ? midiAccess.outputs.get(id) : null;
+  try {
+    if (port) await port.open();
+    if (request !== portRequest) return;
+    if (id && !outputIsAvailable(port)) throw new Error('La salida elegida se desconectó.');
+    notes.select(port);
+    currentPort = port;
+    held.clear();
+    refreshOutputs();
+    status('midi-status', port
+      ? `Salida activa: ${port.name || 'MIDI'}, canal ${currentChannel}.`
+      : 'Elegí la salida correspondiente al FM‑1.');
+  } catch (error) {
+    if (request !== portRequest) return;
+    refreshOutputs();
+    showMidiError(error);
+  }
+});
+
+for (let channel = 1; channel <= 16; channel += 1) {
+  channelSelect.add(new Option(String(channel), String(channel)));
+}
+channelSelect.addEventListener('change', () => {
+  try {
+    const channel = Number(channelSelect.value);
+    notes.setChannel(channel);
+    currentChannel = channel;
+    held.clear();
+    refreshKeys();
+    status('midi-status', `Salida activa: ${currentPort?.name || 'MIDI'}, canal ${channel}.`);
+  } catch (error) {
+    channelSelect.value = String(currentChannel);
+    showMidiError(error);
+  }
+});
+find('enable-midi').addEventListener('click', enableMidi);
+find('release').addEventListener('click', releaseAll);
+
+function makeKeys() {
+  let naturals = 0;
+  for (const [, shortcut, pitch, note] of keys) {
+    const button = document.createElement('button');
+    const sharp = pitch.includes('♯');
+    button.type = 'button';
+    button.className = sharp ? 'sharp' : 'natural';
+    if (sharp) button.style.left = `${naturals * 12.5}%`;
+    else naturals += 1;
+    button.setAttribute('aria-label', `${pitch}, tecla ${shortcut}`);
+
+    const pitchLabel = document.createElement('span');
+    const shortcutLabel = document.createElement('span');
+    pitchLabel.className = 'pitch';
+    pitchLabel.textContent = pitch;
+    shortcutLabel.className = 'shortcut';
+    shortcutLabel.textContent = shortcut;
+    button.append(pitchLabel, shortcutLabel);
+    keysElement.append(button);
+    keysByNote.set(note, button);
+
+    button.addEventListener('pointerdown', (event) => {
+      if (!notes.ready || event.button !== 0) return;
+      button.setPointerCapture(event.pointerId);
+      press(`pointer:${event.pointerId}`, note);
+    });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      button.addEventListener(type, (event) => release(`pointer:${event.pointerId}`));
+    }
+    button.addEventListener('keydown', (event) => {
+      if (event.key !== ' ' && event.key !== 'Enter') return;
+      event.preventDefault();
+      if (!event.repeat) press(`focus:${event.code}`, note);
+    });
+    button.addEventListener('blur', () => {
+      release('focus:Space');
+      release('focus:Enter');
+      release('focus:NumpadEnter');
+    });
+  }
+  refreshKeys();
+}
+
+window.addEventListener('keydown', (event) => {
+  if (!notes.ready || event.target.closest?.('input, select, textarea, [contenteditable]')) return;
+  const note = playKey(event);
+  if (note === undefined) return;
+  event.preventDefault();
+  press(`key:${event.code}`, note);
+});
+window.addEventListener('keyup', (event) => {
+  release(`key:${event.code}`);
+  release(`focus:${event.code}`);
+});
+window.addEventListener('blur', releaseAll);
+window.addEventListener('pagehide', releaseAll);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) releaseAll();
+});
+makeKeys();
+
+function download(content, type, name) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+const waveFile = find('wave-file');
+const waveDownload = find('wave-download');
+let wave;
+let waveRequest = 0;
+waveFile.addEventListener('change', async () => {
+  const request = ++waveRequest;
+  const file = waveFile.files[0];
+  wave = undefined;
+  waveDownload.disabled = true;
+  status('wave-status', '');
+  if (!file) return;
+  try {
+    if (file.size > WAVE_LIMITS.maxFileBytes) throw new Error('El WAV supera el límite local de 16 MiB.');
+    const bytes = await file.arrayBuffer();
+    if (request !== waveRequest) return;
+    wave = parseWave(bytes);
+    waveDownload.disabled = false;
+    const seconds = (wave.frameCount / wave.sampleRate).toLocaleString('es-AR', { maximumFractionDigits: 3 });
+    status('wave-status', `${seconds} s · ${wave.sampleRate.toLocaleString('es-AR')} Hz · PCM16 mono`);
+  } catch (error) {
+    if (request === waveRequest) status('wave-status', error.message, true);
+  }
+});
+waveDownload.addEventListener('click', () => {
+  if (!wave) return;
+  try {
+    download(encodeWave(wave), 'audio/wav', 'sample-mono.wav');
+  } catch (error) {
+    status('wave-status', error.message, true);
+  }
+});
+
+const songFile = find('song-file');
+const songJson = find('song-json');
+const songMidi = find('song-midi');
+let song;
+let songRequest = 0;
+
+function setSong(value, provenance) {
+  song = value;
+  songJson.disabled = !song;
+  songMidi.disabled = !song;
+  status('song-status', song ? `${provenance} · ${song.title} · ${song.notes.length} notas` : '');
+}
+
+songFile.addEventListener('change', async () => {
+  const request = ++songRequest;
+  const file = songFile.files[0];
+  setSong(null);
+  if (!file) return;
+  try {
+    if (file.size > MAX_COMPOSITION_JSON_BYTES) throw new Error('La composición supera el límite local de 16 MiB.');
+    const contents = await file.text();
+    if (request === songRequest) setSong(parseCompositionJSON(contents), 'Archivo local');
+  } catch (error) {
+    if (request === songRequest) status('song-status', error.message, true);
+  }
+});
+find('song-demo').addEventListener('click', () => {
+  songRequest += 1;
+  songFile.value = '';
+  setSong(createDemoComposition(), 'Ejemplo');
+});
+songJson.addEventListener('click', () => {
+  if (song) download(compositionToJSON(song), 'application/json', 'sinteserrano-composicion.json');
+});
+songMidi.addEventListener('click', () => {
+  if (!song) return;
+  try {
+    download(compositionToMIDI(song), 'audio/midi', 'sinteserrano-composicion.mid');
+  } catch (error) {
+    status('song-status', error.message, true);
+  }
+});

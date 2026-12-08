@@ -19,5 +19,10 @@ SinteSerrano es un instrumento de bolsillo, no un DAW ni un reproductor de canci
 | R14 | Emulador web y manual español | paridad funcional documentada |
 | R15 | Firmware compatible con variante exacta del FM-1 | compilación, mapa, pruebas físicas humanas |
 | R16 | Distribución reproducible y licencias | fuentes, avisos, hashes, instrucciones |
+| R17 | Descargar desde el FM‑1 una composición hecha en el equipo | crear y guardar una composición, leerla por USB en la app y comprobar notas, tempo y duración en el JSON y en el MIDI exportado |
+| R18 | Tocar el FM‑1 desde la aplicación web | probar ataque, nota sostenida y apagado por USB con teclado, mouse y pantalla táctil |
+| R19 | Interpretación inalámbrica por Bluetooth LE MIDI | probar en el FM‑1 con una plataforma compatible y verificar desconexión, apagado de notas y reconexión |
+
+La misma aplicación web reúne transferencia de samples, descarga de composiciones y control MIDI. USB es la primera vía de archivos y BLE MIDI la primera vía inalámbrica de interpretación. [Aplicación web](COMPANION.md).
 ## Escenas propuestas
 Amanecer serrano (guitarra y quena), Quijadas (drone oscuro y viento), Camino de tierra (chacarera), La última vidala (caja y voz), El arroyo (charango y agua), Noche puntana (guitarra, coro y ecos). Tempos y tonalidades son decisiones creativas pendientes de escucha. Priorizar belleza, dinámica, espacio y silencios sobre cantidad de funciones. Escala es modo por defecto; asistencia acorde y cromático libre son opciones, no deben cambiar inesperadamente la asignación de teclas.
