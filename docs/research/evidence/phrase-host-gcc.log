@@ -1,0 +1,100 @@
+GitHub Actions 48053064069, job 147431450137, Ubuntu 24.04.
+Fragmento del paso de pruebas, sin prefijos UTC ni secuencias de terminal.
+
+a13dc39aea2c2e00bf7a89aa9777e33cbcd08801
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+bash tests/host/run.sh ${HOST_TEST_OPTION:+"$HOST_TEST_OPTION"}
+shell: /usr/bin/bash -e {0}
+env:
+  CC: gcc
+  HOST_TEST_OPTION: 
+  SS_PHRASE_WAV: phrase-preview.wav
+a13dc39aea2c2e00bf7a89aa9777e33cbcd08801
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
++ music=(src/music/ss_music_clock.c src/music/ss_music_scale.c)
++ audio=(src/audio/pcm_source.c src/audio/sample_cursor.c)
++ gcc -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O2 -Isrc/music src/music/ss_music_clock.c src/music/ss_music_scale.c tests/music/test_music.c -o /tmp/tmp.4Kjz8VImdv/test_music
++ /tmp/tmp.4Kjz8VImdv/test_music
+music: PASS (1626354 checks)
++ gcc -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O2 -Isrc/audio src/audio/pcm_source.c src/audio/sample_cursor.c tests/audio/test_audio.c -lm -o /tmp/tmp.4Kjz8VImdv/test_audio
++ /tmp/tmp.4Kjz8VImdv/test_audio
+PASS source_samples
+PASS source_rejects_invalid
+PASS pitch_values
+PASS pitch_rejects_invalid
+PASS render_interpolation_and_end
+PASS render_single_and_skip
+PASS invalid_cursor_silence
+tone midi=69 measured_hz=440.000012 expected_hz=440.000000 frames=44100
+tone midi=81 measured_hz=880.000023 expected_hz=880.000000 frames=22050
+tone midi=57 measured_hz=220.000006 expected_hz=220.000000 frames=88200
+PASS tones_quantitative
+PASS split_blocks_identical
++ gcc -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O2 -Isrc/music -Isrc/audio src/music/ss_music_clock.c src/music/ss_music_scale.c src/audio/pcm_source.c src/audio/sample_cursor.c tests/host/test_core.c -lm -o /tmp/tmp.4Kjz8VImdv/test_core
+PASS six_shared_cursors
+audio: groups=10 assertions=215 failures=0
++ /tmp/tmp.4Kjz8VImdv/test_core
+core: acentos de 3/4 y 6/8, mapeo por grado y PCM 24->48 kHz correctos
++ gcc -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O2 -Isrc/music -Isrc/bridge src/music/ss_music_clock.c src/bridge/ss_bridge.c tests/bridge/test_bridge.c -o /tmp/tmp.4Kjz8VImdv/test_bridge
++ /tmp/tmp.4Kjz8VImdv/test_bridge
+bridge: fase exacta, note-off retimado, orden, reintento y límites correctos
+bridge: estado host 2848 B, evento 40 B
++ gcc -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O2 -Isrc/music src/music/ss_music_scale.c src/music/ss_music_phrase.c tests/music/test_phrase.c -o /tmp/tmp.4Kjz8VImdv/test_phrase
++ /tmp/tmp.4Kjz8VImdv/test_phrase
+phrase: PASS (132612 checks)
++ gcc -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O2 -Isrc/audio src/audio/pcm_source.c src/audio/sample_cursor.c src/audio/sample_voice.c tests/audio/test_voice.c -lm -o /tmp/tmp.4Kjz8VImdv/test_voice
++ /tmp/tmp.4Kjz8VImdv/test_voice
+PASS envelope_precise_and_off_during_attack
+PASS instant_and_unheard_off
+PASS hard_loop_interpolation_uses_loop_boundary
+PASS fractional_wrap_greater_than_one
+seam fixture ramp64: hard=1.464843750 smooth16=0.046522141 period=48
+PASS crossfade_reduces_observed_seam_and_shortens_period
+PASS one_shot_and_silent_gain
+PASS invalid_input_and_state_are_safe
+PASS envelope_counter_extremes
+PASS split_blocks_with_off_identical
+voice midi=69 measured=440.000006 expected=440.000000
+voice midi=81 measured=880.000021 expected=880.000000
+voice midi=57 measured=220.000000 expected=220.000000
+PASS tuned_periodic_loop
+voice: groups=10 checks=513 failures=0
++ gcc -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O2 -Isrc/music -Isrc/audio -Isrc/bridge src/music/ss_music_clock.c src/music/ss_music_scale.c src/audio/pcm_source.c src/audio/sample_cursor.c src/music/ss_music_phrase.c src/audio/sample_voice.c src/bridge/ss_bridge.c tools/render_phrase.c -lm -o /tmp/tmp.4Kjz8VImdv/render_phrase
++ preview=phrase-preview.wav
++ /tmp/tmp.4Kjz8VImdv/render_phrase phrase-preview.wav
+preview: 106334 frames PCM16 mono a 24000 Hz, 6 ataques y 6 apagados, pico 0.5534
++ sha256sum -- phrase-preview.wav
+529474d202310b17aa3ccea141705238824dcea357e821a3920b0329dc0f84ed  phrase-preview.wav
++ rm -f -- /tmp/tmp.4Kjz8VImdv/test_music /tmp/tmp.4Kjz8VImdv/test_audio /tmp/tmp.4Kjz8VImdv/test_core /tmp/tmp.4Kjz8VImdv/test_bridge /tmp/tmp.4Kjz8VImdv/test_phrase /tmp/tmp.4Kjz8VImdv/test_voice /tmp/tmp.4Kjz8VImdv/render_phrase /tmp/tmp.4Kjz8VImdv/phrase.wav
++ rmdir -- /tmp/tmp.4Kjz8VImdv
+with:
+  name: frase-y-respuesta
+  path: phrase-preview.wav
+  if-no-files-found: error
+  retention-days: 14
+  compression-level: 6
+  overwrite: false
+  include-hidden-files: false
+(node:2246) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+With the provided path, there will be 1 file uploaded
+Artifact name is valid!
+Root directory input is valid!
+Beginning upload of artifact content to blob storage
+(node:2246) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Uploaded bytes 88620
+Finished uploading artifact content to blob storage!
+SHA256 digest of uploaded artifact zip is 8f2673d060314592a9be4bb9e36cd864813511288786780ad32c8933169a11e6
+Finalizing artifact upload
+Artifact frase-y-respuesta.zip successfully finalized. Artifact ID 16164292339
+Artifact frase-y-respuesta has been successfully uploaded! Final size is 88620 bytes. Artifact ID is 16164292339
+Artifact download URL: https://github.com/MaharBa264/SinteSerrano/actions/runs/48053064069/artifacts/16164292339
