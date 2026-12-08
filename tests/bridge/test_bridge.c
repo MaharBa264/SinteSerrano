@@ -175,11 +175,13 @@ static void manual_lead(void)
     CHECK(events[0].kind == SS_BRIDGE_OFF && events[0].note_id == lead && events[0].audio_frame == 256);
     CHECK(events[1].kind == SS_BRIDGE_ON && events[1].note_id == first && events[1].event_order == 1);
     CHECK(events[2].kind == SS_BRIDGE_ON && events[2].note_id == second && events[2].event_order == 2);
-    CHECK(ss_bridge_manual_off(&bridge, second) == SS_BRIDGE_OK);
-    CHECK(ss_bridge_manual_off(&bridge, second) == SS_BRIDGE_OK);
+    CHECK(ss_bridge_manual_off(&bridge, 13, second) == SS_BRIDGE_OK);
+    CHECK(ss_bridge_manual_off(&bridge, 13, second) == SS_BRIDGE_OK);
     CHECK(ss_bridge_commit(&bridge, 1, events, 8, &written) == SS_BRIDGE_OK && written == 1);
     CHECK(events[0].kind == SS_BRIDGE_OFF && events[0].note_id == second && events[0].audio_frame == 257);
-    CHECK(ss_bridge_manual_off(&bridge, first) == SS_BRIDGE_OK);
+    CHECK(ss_bridge_manual_off(&bridge, 12, first) == SS_BRIDGE_OK);
+    CHECK(ss_bridge_manual_finish(&bridge) == SS_BRIDGE_BUSY);
+    CHECK(ss_bridge_manual_off(&bridge, 13, first) == SS_BRIDGE_OK);
     CHECK(ss_bridge_submit(&bridge, automatic, &discarded) == SS_BRIDGE_SUPPRESSED);
     CHECK(ss_bridge_manual_finish(&bridge) == SS_BRIDGE_OK);
     CHECK(ss_bridge_commit(&bridge, 2600, events, 8, &written) == SS_BRIDGE_OK && written == 2);
@@ -201,12 +203,12 @@ static void manual_tap_and_admission(void)
 
     CHECK(ss_bridge_init(&bridge, tempo, 0, 7, 1) == SS_BRIDGE_OK);
     CHECK(ss_bridge_manual_on(&bridge, 60, 90, &id) == SS_BRIDGE_OK);
-    CHECK(ss_bridge_manual_off(&bridge, id) == SS_BRIDGE_OK);
+    CHECK(ss_bridge_manual_off(&bridge, 1, id) == SS_BRIDGE_OK);
     CHECK(ss_bridge_manual_finish(&bridge) == SS_BRIDGE_OK);
     CHECK(ss_bridge_commit(&bridge, 2, events, SS_BRIDGE_NOTES, &written) == SS_BRIDGE_OK && written == 2);
     CHECK(events[0].kind == SS_BRIDGE_ON && events[0].audio_frame == 7);
     CHECK(events[1].kind == SS_BRIDGE_OFF && events[1].audio_frame == 8 && events[1].note_id == id);
-    CHECK(ss_bridge_manual_off(&bridge, id) == SS_BRIDGE_OK);
+    CHECK(ss_bridge_manual_off(&bridge, 1, id) == SS_BRIDGE_OK);
 
     CHECK(ss_bridge_init(&bridge, tempo, 0, 0, 1) == SS_BRIDGE_OK);
     for (unsigned i = 0; i < SS_BRIDGE_NOTES; ++i) {

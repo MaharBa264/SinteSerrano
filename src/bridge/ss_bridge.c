@@ -257,9 +257,11 @@ ss_bridge_result_t ss_bridge_manual_on(ss_bridge_t *bridge, uint8_t pitch_midi,
     return SS_BRIDGE_OK;
 }
 
-ss_bridge_result_t ss_bridge_manual_off(ss_bridge_t *bridge, uint64_t note_id)
+ss_bridge_result_t ss_bridge_manual_off(ss_bridge_t *bridge, uint32_t epoch,
+                                        uint64_t note_id)
 {
-    if (!initialized(bridge) || note_id == 0) return SS_BRIDGE_INVALID;
+    if (!initialized(bridge) || epoch == 0 || note_id == 0) return SS_BRIDGE_INVALID;
+    if (epoch != bridge->epoch) return SS_BRIDGE_OK;
     for (size_t i = 0; i < SS_BRIDGE_NOTES; ++i) {
         ss_bridge_slot_t *slot = &bridge->notes[i];
         if (slot->id != note_id || !slot->live || slot->release_queued) continue;

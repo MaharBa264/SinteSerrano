@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 output=$(mktemp -d)
-trap 'rm -f -- "$output/test_music" "$output/test_audio" "$output/test_core" "$output/test_bridge" "$output/test_phrase" "$output/test_voice" "$output/render_phrase" "$output/phrase.wav"; rmdir -- "$output"' EXIT
+trap 'rm -f -- "$output/test_music" "$output/test_audio" "$output/test_core" "$output/test_bridge" "$output/test_phrase" "$output/test_voice" "$output/test_live" "$output/test_sample_store" "$output/test_f23" "$output/render_phrase" "$output/phrase.wav"; rmdir -- "$output"' EXIT
 
 compiler=${CC:-cc}
 flags=(-std=c11 -g -Wall -Wextra -Wpedantic -Werror)
@@ -38,6 +38,9 @@ audio=(src/audio/pcm_source.c src/audio/sample_cursor.c)
 "$compiler" "${flags[@]}" -Isrc/audio "${audio[@]}" src/audio/sample_voice.c \
     tests/audio/test_voice.c -lm -o "$output/test_voice"
 "$output/test_voice"
+live=(src/music/ss_music_scale.c src/music/ss_music_phrase.c src/music/ss_music_live.c)
+"$compiler" "${flags[@]}" -Isrc/music "${live[@]}" tests/music/test_live.c -o "$output/test_live"
+"$output/test_live"
 "$compiler" "${flags[@]}" -Isrc/music -Isrc/audio -Isrc/bridge \
     "${music[@]}" "${audio[@]}" src/music/ss_music_phrase.c src/audio/sample_voice.c \
     src/bridge/ss_bridge.c tools/render_phrase.c -lm -o "$output/render_phrase"

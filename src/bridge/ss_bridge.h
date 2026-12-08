@@ -98,11 +98,12 @@ ss_bridge_result_t ss_bridge_submit(ss_bridge_t *bridge, ss_bridge_note_t note,
  * en el primer frame no comprometido, con un gate mínimo de un frame.
  * El primer ataque toma el lead. Cancela ataques automáticos pendientes
  * del lead y programa los apagados de los que ya sonaron.
- * El llamador termina la toma al cerrar la frase. Los duplicados de OFF o
- * IDs desconocidos son operaciones sin efecto. */
+ * El llamador termina la toma al cerrar la frase. Los duplicados de OFF,
+ * IDs desconocidos o epochs anteriores son operaciones sin efecto. */
 ss_bridge_result_t ss_bridge_manual_on(ss_bridge_t *bridge, uint8_t pitch_midi,
                                        uint8_t velocity, uint64_t *note_id);
-ss_bridge_result_t ss_bridge_manual_off(ss_bridge_t *bridge, uint64_t note_id);
+ss_bridge_result_t ss_bridge_manual_off(ss_bridge_t *bridge, uint32_t epoch,
+                                        uint64_t note_id);
 ss_bridge_result_t ss_bridge_manual_finish(ss_bridge_t *bridge);
 /* Compromete [next_frame, next_frame + frames) y avanza next_frame en OK.
  * Si falta espacio de salida, permite reintentar sin perder ningún evento. */
