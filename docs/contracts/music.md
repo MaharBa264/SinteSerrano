@@ -70,6 +70,8 @@ Invariantes: no frame retrocede, no off antecede a su on, no cambio crea notas h
 
 Escala inmutable = `scale_id`, `revision`, raíz MIDI `0..127`, lista ascendente de clases relativas únicas `0..11`, cardinalidad `1..12`. Modos requeridos: mayor `[0,2,4,5,7,9,11]`; menor natural `[0,2,3,5,7,8,10]`; menor armónica `[0,2,3,5,7,8,11]`; dórica `[0,2,3,5,7,9,10]`; mixolidia `[0,2,4,5,7,9,10]`; frigia `[0,1,3,5,7,8,10]`; pentatónica mayor `[0,2,4,7,9]`; pentatónica menor `[0,3,5,7,10]`. No usar números de enum dependientes del orden de una tabla mutable.
 
+Compatibilidad obligatoria: conservar también Lidia `[0,2,4,6,7,9,11]` y todo soporte de escalas existente en el baseline. Los IDs ya persistidos conservan exactamente su significado; menor armónica se agrega con un ID nuevo, sin renumerar Lidia ni ninguna escala/proyecto existente. La extracción/F2 incluye prueba de lectura de fixtures de proyectos del baseline y verificación de sus IDs antes de adoptar una tabla nueva. La lista de ocho modos requeridos por producto no autoriza quitar Lidia ni otra capacidad actual.
+
 Para índice de blanca firmado `k` respecto de la blanca raíz y cardinalidad `n`: `pitch = root_midi + 12 × floor(k/n) + intervals[mod_floor(k,n)]`. El módulo es `0..n-1`, incluso para k negativo. Si pitch no está en0..127, se devuelve RANGE y no hay note-on; no se clampa a una nota ajena a escala. Los generadores eligen entre candidatos válidos dentro del rango de capa; no envuelven octavas accidentalmente.
 
 La frase manual toma snapshot de escala al primer key-down y lo conserva hasta cierre de frase, incluidas pausas breves. Cada key-down registra `key_id → note_id/pitch/snapshot`; key-up usa esa identidad, jamás recalcula según acorde o escala actual. Una nueva escala solicitada durante la frase queda pendiente para la siguiente; la UI debe mostrar el estado pendiente mediante el contrato del coordinador. La misma regla de snapshot por frase aplica al generador; una nota ya sonando no se reafina por cambiar acorde.
@@ -128,10 +130,12 @@ Stop normal usa releases ordenados y detiene generación; panic/overflow usa el 
 
 Entradas válidas: configuración versionada con Fs_out/capacidades; transporte; seed/algoritmo; escenas y snapshots acotados; comandos manuales key-down/up con identificador estable y secuencia; mute/solo/ganancia; tempo/métrica/escala pendientes. Se valida rango antes de alterar el estado. Salidas: eventos ON/OFF; cambios/bar/beat/subdivisión de métrica; comienzo/fin de frase; snapshot consultable con revisión, tick, mapa temporal y comandos efectivos; diagnósticos acotados de overflow, late, rango, truncamiento y rechazo.
 
-Las siguientes firmas son **boceto para revisión**, no headers creados ni nombres ABI congelados. Los tipos opacos serán definidos por coordinador con audio. `MusicFrameBlock` usa uint64 first_frame y uint32 frame_count; todos los conteos/capacidades están explícitos. Contextos y buffers son provistos por el llamador, con tamaño/alineación obtenido de API acordada, sin heap del render.
+Las siguientes firmas son **boceto para revisión**, no headers creados ni nombres ABI congelados. Los tipos opacos serán definidos por coordinador con audio. `MusicFrameBlock` usa uint64 first_frame y uint32 frame_count; todos los conteos/capacidades están explícitos. Contextos y buffers son provistos por el llamador, con tamaño/alineación obtenido de API acordada, sin heap del render. La consulta futura `ss_music_state_requirements` devuelve `bytes` y `alignment` para una configuración validada; alignment es positivo y potencia de2. El llamador reserva y alinea ese almacenamiento antes de iniciar audio y entrega el estado al inicializador. No hay malloc ni consulta de requisitos dentro del callback. El coordinador define el tipo compartido `ss_memory_requirement_t`, las reglas de lifetime y el error para configuración/tamaño/alineación inválidos; no se fijan cifras sin build y medición.
 
 ```c
 /* Declaraciones conceptuales C99; no implementación ni struct on-wire. */
+MusicResult ss_music_state_requirements(const MusicConfig *config,
+                                       ss_memory_requirement_t *out);
 MusicResult music_init(MusicContext *ctx, const MusicConfig *config);
 MusicResult music_command(MusicContext *ctx, const MusicCommand *command,
                           MusicCommandAck *ack);
@@ -157,14 +161,14 @@ Son pruebas **por implementar/ejecutar en F2**, no resultados. Registrar comando
 | M03 | Tempo cambia repetidamente; cambio métrica a mitad de nota y libre↔métrica | Ack efectivo correcto; ningún off perdido; futuros retimados, comprometidos intactos; error de fase no acumulativo. |
 | M04 | 3/4 y6/8 cruzados con secuencias de diferente largo | Ancla común, acentos por capa distintos; ninguna capa cambia el compás global. |
 | M05 | FREE y vuelta a6/8 | No BAR/BEAT en libre; manual sin cuantización; vuelta en ventana declarada, gates preservados. |
-| M06 | Ocho escalas ×12 tónicas × todas las blancas/rangos válidos, k negativo y límites MIDI | Fórmula de grado exacta; pertenencia a escala; RANGE fuera0..127 sin clamp; negras sin pitch en modo escala. |
+| M06 | Ocho escalas requeridas + Lidia baseline ×12 tónicas × todas las blancas/rangos válidos, k negativo y límites MIDI; proyectos del baseline | Fórmula de grado exacta; pertenencia a escala; RANGE fuera0..127 sin clamp; negras sin pitch en modo escala. IDs heredados y significado de proyectos intactos; menor armónica usa ID nuevo. |
 | M07 | Cambiar acorde/escala/octava/cromático durante frase manual y tecla sostenida | Snapshot estable; cambio diferido visible; key-up libera ID original; nueva frase usa nuevo snapshot. |
 | M08 | Tres o más notas, descanso, cierre192 ticks, respuesta, tema y variación con seed fija | Captura válida y pausa explícita; respuesta no encima de tecla; tema reaparece según regla; intervalo/rango válidos. Escucha humana aparte. |
 | M09 | Seed0 y seeds fijas; render host/WASM; variación de bloques/mutes/rechazos audio | Misma lista canónica con mismos comandos; streams independientes; mute no desplaza RNG de otras capas. |
 | M10 | Dos notas iguales superpuestas, acorde, off duplicado, robo/rechazo y stop | Identidades únicas; off correcto/idempotente; ledger lógico/físico reconciliado; cero huérfanas. |
 | M11 | Cada mute/solo/ganancia y combinaciones en seis capas | Máscara audible exacta; solo/mute liberan únicamente capas afectadas; unmute no resucita notas. Percusión realmente independiente. |
 | M12 | Saturación con off debido, mailbox solicitado, ack tardío y epoch viejo | ALL_OFF funciona lleno; productor no toca índice consumidor; ningún ataque viejo tras ack; teclas sostenidas no reatacan. |
-| M13 | Datos inválidos, límite de16 entradas/1536 ticks, contadores próximos a UINT64_MAX | Error observable sin corrupción; tema previo conservado; sin wrap ni memoria ilimitada. |
+| M13 | Datos inválidos, límite de16 entradas/1536 ticks, contadores próximos a UINT64_MAX; consulta/reserva de estado | Error observable sin corrupción; tema previo conservado; sin wrap ni memoria ilimitada. Requisitos bytes/alignment reproducibles por configuración; alignment potencia de2; memoria insuficiente/desalineada rechazada antes del audio, sin heap en callback. |
 | M14 | Humanización extrema ±3 y gate mínimo | Orden/gates válidos, anclas sin deriva, notas dentro de rango; resultado repetible. |
 | M15 | Renders2–5 min de escenas aprobadas + continuidad60 min | Audio medible sin huérfanas/bloqueo/silencios no previstos; revisión musical humana explícita y presupuesto físico separado. |
 
