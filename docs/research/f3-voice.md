@@ -18,7 +18,7 @@ Ataque A en frames de salida: A0 da ganancia1 al primer frame; A>0 da1/A,2/A,...
 
 1. [x] Crear API, diez grupos de tests y stubs seguros antes de producción; conservar commit previo.
 2. [ ] Ejecutar rojo real contra stubs en CI; localmente no hay cc visible y coordinador autorizó continuar sin esperar.
-3. [ ] Implementar validación, crossfade/avance y ataque/release; no tocar A09.
+3. [x] Implementar validación, crossfade/avance y ataque/release; no tocar A09.
 4. [ ] Ejecutar modo estricto y ASan/UBSan; registrar SHA, entorno, stdout/stderr y fallos.
 5. [ ] Revisar diff y publicar rama; coordinador integra sólo tras comprobar.
 
@@ -36,6 +36,6 @@ cc -std=c11 -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined 
 ./build/test_voice_san
 ~~~
 
-Local Windows/PowerShell: consulta Get-Command cc,gcc,clang no encuentra compilador en PATH (exit1). Sin instalación, elevación, WSL ni ejecución C local. Es infraestructura, no un test rojo/verde. Tests/implementación y resultados reales se identifican por SHA al publicarlos; no inventar SHA autorreferente. Estado actual: tests y stubs escritos; C pendiente.
+Local Windows/PowerShell: consulta Get-Command cc,gcc,clang no encuentra compilador en PATH (exit1). Sin instalación, elevación, WSL ni ejecución C local. Es infraestructura, no un test rojo/verde. Tests/implementación y resultados reales se identifican por SHA al publicarlos; no inventar SHA autorreferente. Tests/API/stubs previos preservados en commit7ea8e9f20d2cb8228663dffc1cb2a428dd169404. Implementación posterior escrita; C pendiente de CI. Intento local del comando estricto: exit1, cc no reconocido; es infraestructura, no rojo funcional.
 
 Siguiente acción: entregar commit de pruebas previas y candidato al coordinador para CI/revisión. Antes de firmware: regresiones integradas, medición real de CPU/stack/underruns, afinación/antialias y escucha humana; importación/storage y protocolo físico siguen tareas separadas.
