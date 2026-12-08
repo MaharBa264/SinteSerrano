@@ -15,9 +15,8 @@ static void exact_phase(void)
     ss_music_tempo_t tempo = {8000, 300000, SS_MUSIC_QUARTER};
     CHECK(ss_bridge_init(&bridge, tempo, 10, 9, 1) == SS_BRIDGE_OK);
     CHECK(ss_bridge_frame(&bridge, 11, &frame) == SS_BRIDGE_OK && frame == 26);
-    /* Next tick is 33 + 1/3, relative to origin. Rounding the first
-     * segment to 17 before adding the 25-frame increment would differ
-     * after the second fractional change. */
+    /* 9 + 50/3 + 25 + 100/3 = 84 exacto. Si cada ancla usa el
+     * techo de la fase previa, el resultado sería 85. */
     CHECK(ss_bridge_tempo(&bridge, 11, 200000, SS_MUSIC_QUARTER) == SS_BRIDGE_OK);
     CHECK(ss_bridge_tempo(&bridge, 12, 300000, SS_MUSIC_QUARTER) == SS_BRIDGE_OK);
     CHECK(ss_bridge_frame(&bridge, 14, &frame) == SS_BRIDGE_OK && frame == 84);
@@ -63,6 +62,29 @@ static void retime_and_order(void)
     CHECK(ss_bridge_submit(&bridge, first, &ids[0]) == SS_BRIDGE_LATE && ids[0] == 1);
 }
 
+static void full_map(void)
+{
+    /* Oráculo calculado con Fraction de Python. El denominador reducido
+     * supera 256 bits al final de la secuencia. */
+    const uint32_t bpm[] = {120001, 120007, 120011, 120017, 120019, 120037,
+                            120041, 120047, 120049, 120067, 120077, 120079,
+                            120091, 120097, 120103, 120107};
+    const uint32_t expected[] = {249, 402, 632, 785, 1015, 1168, 1398, 1551,
+                                 1781, 1934, 2163, 2317, 2546, 2699, 2929, 3082};
+    ss_bridge_t bridge;
+    ss_music_tempo_t tempo = {44117, bpm[0], SS_MUSIC_QUARTER};
+    uint64_t frame;
+    CHECK(ss_bridge_init(&bridge, tempo, 10, 19, 1) == SS_BRIDGE_OK);
+    for (size_t i = 1; i < SS_BRIDGE_SEGMENTS; ++i) {
+        ss_music_pulse_t pulse = i % 2 ? SS_MUSIC_DOTTED_QUARTER : SS_MUSIC_QUARTER;
+        CHECK(ss_bridge_tempo(&bridge, 10 + i, bpm[i], pulse) == SS_BRIDGE_OK);
+    }
+    CHECK(ss_bridge_tempo(&bridge, 26, 122000, SS_MUSIC_QUARTER) == SS_BRIDGE_CAPACITY);
+    for (size_t i = 0; i < SS_BRIDGE_SEGMENTS; ++i) {
+        CHECK(ss_bridge_frame(&bridge, 11 + i, &frame) == SS_BRIDGE_OK && frame == expected[i]);
+    }
+}
+
 static void limits(void)
 {
     ss_bridge_t bridge;
@@ -74,6 +96,9 @@ static void limits(void)
     CHECK(ss_bridge_submit(&bridge, note, &id) == SS_BRIDGE_OK && id == 1);
     CHECK(ss_bridge_commit(&bridge, 301, NULL, 0, &written) == SS_BRIDGE_OVERFLOW && written == 17);
     CHECK(ss_bridge_frame(&bridge, 2, &id) == SS_BRIDGE_OVERFLOW && id == 1);
+    CHECK(ss_bridge_init(&bridge, tempo, 0, UINT64_MAX - 250, 1) == SS_BRIDGE_OK);
+    CHECK(ss_bridge_frame(&bridge, 1, &id) == SS_BRIDGE_OK && id == UINT64_MAX);
+    CHECK(ss_bridge_submit(&bridge, note, &id) == SS_BRIDGE_OVERFLOW && id == UINT64_MAX);
 
     CHECK(ss_bridge_init(&bridge, tempo, 0, UINT64_MAX - 600, 1) == SS_BRIDGE_OK);
     note.off_tick = 2;
@@ -96,7 +121,9 @@ int main(void)
 {
     exact_phase();
     retime_and_order();
+    full_map();
     limits();
     puts("bridge: fase exacta, note-off retimado, orden, reintento y límites correctos");
+    printf("bridge: estado host %zu B, evento %zu B\n", sizeof(ss_bridge_t), sizeof(ss_bridge_event_t));
     return 0;
 }

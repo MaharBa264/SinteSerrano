@@ -29,7 +29,6 @@ audio=(src/audio/pcm_source.c src/audio/sample_cursor.c)
 "$compiler" "${flags[@]}" -Isrc/music -Isrc/audio "${music[@]}" "${audio[@]}" \
     tests/host/test_core.c -lm -o "$output/test_core"
 "$output/test_core"
-
 "$compiler" "${flags[@]}" -Isrc/music -Isrc/bridge src/music/ss_music_clock.c \
     src/bridge/ss_bridge.c tests/bridge/test_bridge.c -o "$output/test_bridge"
 "$output/test_bridge"
