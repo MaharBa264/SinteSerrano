@@ -1,6 +1,6 @@
 # A09 — diseño y plan del prototipo offline PCM16
 
-Fecha: 2026-12-08. Responsable sample_audio. Base remota develop: `f4f3c0baccd16eed26b7128231c1b44a07837de0`. Rama de entrega: `codex/a09-audio`. Estado inicial: diseño y tests antes de implementación; no integrado en firmware. Rigen los [contratos compartidos](../contracts/README.md) y [audio](../contracts/audio-storage-editor.md).
+Fecha: 2026-12-08. Responsable sample_audio. Base remota develop: `f4f3c0baccd16eed26b7128231c1b44a07837de0`. Rama de entrega: `codex/a09-audio`. Estado: diseño y tests previos preservados, implementación C11 escrita; ejecución C pendiente de CI. No integrado en firmware. Rigen los [contratos compartidos](../contracts/README.md) y [audio](../contracts/audio-storage-editor.md).
 
 ## Diseño autorizado y alcance
 
@@ -22,9 +22,9 @@ Archivos exclusivos:
 - `tests/audio/test_audio.c`: diez grupos, fixtures sintéticos y oráculo de cruces positivos de salida.
 - Este informe: diseño, comandos, estado y límites de evidencia.
 
-1. [ ] Escribir primero tests/API y stubs que devuelven error; conservar paquete previo.
+1. [x] Escribir primero tests/API y stubs que devuelven error; conservar paquete previo.
 2. [ ] Ejecutar rojo C cuando haya compilador (coordinador/CI); distinguir error de infraestructura de fallo esperado.
-3. [ ] Implementar mínima lectura validada, ratio de preparación y render one-shot.
+3. [x] Implementar mínima lectura validada, ratio de preparación y render one-shot.
 4. [ ] Ejecutar comando estricto y sanitizers en CI, guardar SHA/entorno/salida; corregir fallos.
 5. [ ] Revisar diff de rutas exclusivas y publicar rama propia; coordinador revisa e integra sin tocar main.
 
@@ -42,7 +42,7 @@ cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-om
 ./build/test_audio_san
 ~~~
 
-Local Windows/PowerShell: `Get-Command cc,gcc,clang,cl,tcc,node,python -ErrorAction SilentlyContinue | Select-Object Name,Source` encontró sólo Node y Python (salida consultada 2026-12-08). No se instala software, eleva permisos ni usa WSL. Los tests C todavía no fueron ejecutados en esta etapa. Entorno y resultados CI se registrarán tras recibirlos; ninguna cifra de CPU/RAM/stack del dispositivo fue medida.
+Local Windows/PowerShell: `Get-Command cc,gcc,clang,cl,tcc,node,python -ErrorAction SilentlyContinue | Select-Object Name,Source` encontró sólo Node y Python (salida consultada 2026-12-08). No se instala software, eleva permisos ni usa WSL. Intento local del comando cc del prototipo: exit1, «The term 'cc' is not recognized». Es fallo de infraestructura, no rojo funcional. Los tests C todavía no fueron ejecutados en esta etapa. Paquete tests/API/stubs anterior a implementación: commit52476fc2d5ad2ff889b042bfa63b98683cbd9342 (padre base f4f3c0...); no se reescribió ese historial. El coordinador puede compilar el mismo test en ambos commits para demostrar rojo/verde. Entorno y resultados CI se registrarán tras recibirlos; ninguna cifra de CPU/RAM/stack del dispositivo fue medida.
 
 Fixtures: seno y buffers numéricos originales generados en el propio test, sin muestras privadas o externas. Código original para SinteSerrano, SPDX GPL-3.0-only conforme al proyecto, sin copiar código upstream ni introducir dependencias aparte de libc/libm C11.
 
