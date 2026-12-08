@@ -5,6 +5,8 @@
 El código conserva fase al cambiar tempo, retima apagados pendientes, genera una respuesta semillada y reproduce una voz PCM16 con fundido de bucle y release. La CI generó el primer WAV de motivo y respuesta. El adaptador de firmware y la aceptación de F2 y F3 siguen pendientes. [Resultados, límites y WAV](research/phrase-voice-validation.md).
 
 La aplicación web de F4 tiene teclado Web MIDI, preparación WAV y exportación JSON/MIDI desde archivo local o ejemplo. R17–R19 registran la lectura de composiciones del FM‑1, el teclado remoto y la interpretación BLE MIDI. El prototipo aún depende de que el sistema exponga un puerto MIDI, y el firmware necesita endpoints para envío de samples y lectura de composiciones. [Aplicación y requisitos](COMPANION.md).
+
+La integración web `aa67b3811c60b331154c8f180b4ae929ca010b0b` pasó 41 pruebas Node en CI y en Windows. Audio entregó WAV en `c4b279882aea4738a661f0ccef6ea39056a16877` y música el formato y exportador MIDI en `4deae30ac763e23d3193f04daee0967fae39252e`. El coordinador integró la UI, el teclado y la corrección de reconexión. [CI web](https://github.com/MaharBa264/SinteSerrano/actions/runs/48164269156).
 [ADR-0001](decisions/0001-base-y-limites-de-reutilizacion.md), [auditorías](research/README.md), [baseline F1](BASELINE.md), [validación](research/validation.md).
 
 ## Equipo y entorno

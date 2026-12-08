@@ -35,4 +35,6 @@ En la revisión fijada de NACHTFAHRT, `usb.c` expone USB MIDI, `ui.c` aplica las
 node --test tests/web/*.test.mjs
 ```
 
-Las pruebas automatizadas usan archivos generados y salidas MIDI de prueba. La aceptación física incluye el FM‑1 objetivo por USB y BLE y la descarga de una composición creada en el equipo. [Contrato de audio y almacenamiento](contracts/audio-storage-editor.md).
+En Node 24.19.0 pasaron 41 pruebas en Windows y Ubuntu 24.04, sin omisiones. La prueba de la interfaz usa un DOM reducido y un puerto MIDI simulado. Cubre carga y descarga de WAV, JSON y MIDI, soltar notas y reconexión. Antes de corregir la reconexión, reproducimos que soltar una tecla antes del aviso de desconexión dejaba el puerto seleccionado. La regresión ahora exige volver a elegirlo. El sandbox de Windows denegó la conexión al servidor local, por lo que queda pendiente probar la página en navegador y el FM‑1 físico por USB y BLE. También queda pendiente descargar una composición creada en el equipo. [CI](https://github.com/MaharBa264/SinteSerrano/actions/runs/48164269156) · [Log](research/evidence/companion-web.log) · [Contrato de audio y almacenamiento](contracts/audio-storage-editor.md).
+
+El módulo WAV y el módulo de composición tienen informes de alcance y pruebas propios. [WAV](research/web-wave.md) · [JSON y MIDI](research/web-composition.md).

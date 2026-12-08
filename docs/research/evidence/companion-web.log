@@ -1,0 +1,55 @@
+GitHub Actions 48164269156, job 147824753647. Ubuntu 24.04.
+Commit aa67b3811c60b331154c8f180b4ae929ca010b0b.
+node --check web/editor/app.mjs
+node --test tests/web/*.test.mjs
+
+v24.19.0
+✔ la app abre una salida MIDI y descarga WAV, JSON y MIDI desde sus controles (31.058615ms)
+✔ JSON validado conserva datos originales y entrega copia editable profunda (3.522581ms)
+✔ demo es un fixture nuevo de seis notas; procedencia fuera del schema (0.866226ms)
+✔ SMF mínimo coincide con bytes literales, longitudes y EOT (0.652809ms)
+✔ OFF precede ON en retrigger y la entrada no se reordena (0.526412ms)
+✔ negra y puntillo convierten tempo; cambios conservan sus ticks (0.638869ms)
+✔ loops son marcadores exactos; libre no impone una métrica (0.560633ms)
+✔ cada capa conserva canal propio; igual pitch entre capas es exportable (0.370591ms)
+✔ JSON conserva superposición de igual pitch, MIDI la rechaza sin mutar (1.186672ms)
+✔ VLQ soporta fronteras y máximo28 bits sin overflow ni truncamiento (0.562816ms)
+✔ valida tipos, gates, final, IDs, tempo, métrica y loop sin clamp (3.029409ms)
+✔ preflight JSON exporta límites en bytes/UTF16 y los aplica antes de parsear (95.108235ms)
+✔ rechaza arrays dispersos, prototipos y getters sin ejecutarlos (0.310982ms)
+✔ envía una sola pareja de eventos si dos controles sostienen la misma nota (1.775927ms)
+✔ apaga las notas en el puerto y canal anteriores antes de cambiar (0.26261ms)
+✔ si falla un apagado, libera las demás notas y permite reintentar la pendiente (0.442647ms)
+✔ tras desconexión descarta referencias y nunca repite ataques al reconectar (0.233156ms)
+✔ valida rangos y compara teclas físicas sin activar atajos de edición (0.314788ms)
+✔ parsea un WAV mono little-endian y conserva extremos PCM16 (5.350606ms)
+✔ mezcla estéreo con promedio truncado hacia cero, sin clipping (0.211303ms)
+✔ respeta offsets de Uint8Array, DataView y Buffer sin tomar bytes externos (0.318723ms)
+✔ devuelve PCM independiente del archivo original (0.155351ms)
+✔ omite chunks desconocidos con padding impar, incluso después de data (0.205405ms)
+✔ acepta data antes de fmt y fmt18 con extensión vacía (0.238745ms)
+✔ rechaza buffers demasiado cortos y todos los prefijos truncados (0.731907ms)
+✔ rechaza firma/endian/formato RIFF no admitidos (0.376319ms)
+✔ tamaño RIFF debe coincidir exactamente: sin bytes sobrantes ni overflow lógico (0.275058ms)
+✔ rechaza payload/header/padding de chunk truncado antes de leer PCM (1.126763ms)
+✔ rechaza fmt/data ausentes y duplicados (0.371292ms)
+✔ rechaza codecs, bits, canales y extensiones fmt no soportados (0.407575ms)
+✔ valida sampleRate, blockAlign y byteRate coherentes (0.459793ms)
+✔ data no puede estar vacío ni contener frames incompletos (0.259646ms)
+✔ rechaza tipos inválidos y memoria compartida (0.270161ms)
+✔ limita archivo y frames antes de reservar salida (15.871641ms)
+✔ acepta un archivo exactamente en el límite y limita cantidad de chunks (34.616318ms)
+✔ encodeWave produce cabecera y payload canónicos contra vector literal (0.227227ms)
+✔ encodeWave preserva una vista Int16Array y hace ida/vuelta mono (0.224333ms)
+✔ encodeWave valida entrada, tasa, longitud y memoria compartida (0.821049ms)
+✔ ida/vuelta estéreo exporta la preparación mono explícita sin cambiar tasa (0.274808ms)
+✔ encodeWave acepta el límite de frames y tasas extremas del perfil (20.079479ms)
+✔ limites son una configuración congelada compartible con la UI (0.130664ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 201.211679
