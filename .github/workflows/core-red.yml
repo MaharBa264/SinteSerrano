@@ -43,4 +43,4 @@ jobs:
           ./test_red > red.log 2>&1 || status=$?
           cat red.log
           test "$status" -eq 1
-          rg -F "$expected" red.log
+          grep -F "$expected" red.log
