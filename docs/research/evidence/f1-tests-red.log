@@ -1,0 +1,132 @@
+test_archive_absolute_or_windows_path_is_rejected (test_baseline.BaselineTests.test_archive_absolute_or_windows_path_is_rejected) ... FAIL
+test_archive_external_links_and_devices_rejected (test_baseline.BaselineTests.test_archive_external_links_and_devices_rejected) ... FAIL
+test_archive_parent_traversal_rejected_before_extract (test_baseline.BaselineTests.test_archive_parent_traversal_rejected_before_extract) ... FAIL
+test_cached_extracted_file_mutation_is_rejected_without_overwrite (test_baseline.BaselineTests.test_cached_extracted_file_mutation_is_rejected_without_overwrite) ... FAIL
+test_checksum_mismatch_preserves_existing_file (test_baseline.BaselineTests.test_checksum_mismatch_preserves_existing_file) ... FAIL
+test_corrupt_dependency_hash_is_rejected (test_baseline.BaselineTests.test_corrupt_dependency_hash_is_rejected) ... FAIL
+test_current_lock_has_immutable_image_and_dependency_hash (test_baseline.BaselineTests.test_current_lock_has_immutable_image_and_dependency_hash) ... FAIL
+test_dirty_source_is_rejected (test_baseline.BaselineTests.test_dirty_source_is_rejected) ... FAIL
+test_failed_command_is_logged_and_not_accepted (test_baseline.BaselineTests.test_failed_command_is_logged_and_not_accepted) ... FAIL
+test_gitlink_must_be_submodule_at_expected_path (test_baseline.BaselineTests.test_gitlink_must_be_submodule_at_expected_path) ... FAIL
+test_image_tag_cannot_replace_digest (test_baseline.BaselineTests.test_image_tag_cannot_replace_digest) ... FAIL
+test_internal_relative_symlink_is_supported (test_baseline.BaselineTests.test_internal_relative_symlink_is_supported) ... skipped 'symlinks sin privilegios se comprueban en CI Linux'
+test_source_path_cannot_escape_project (test_baseline.BaselineTests.test_source_path_cannot_escape_project) ... FAIL
+test_unpinned_commit_is_rejected (test_baseline.BaselineTests.test_unpinned_commit_is_rejected) ... FAIL
+test_workspace_cannot_be_the_source_or_outside_project (test_baseline.BaselineTests.test_workspace_cannot_be_the_source_or_outside_project) ... FAIL
+
+======================================================================
+FAIL: test_archive_absolute_or_windows_path_is_rejected (test_baseline.BaselineTests.test_archive_absolute_or_windows_path_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\amedina\SinteSerrano\tests\test_baseline.py", line 20, in setUp
+    self.fail("F1: el orquestador de baseline todav�a no est� implementado")
+AssertionError: F1: el orquestador de baseline todav�a no est� implementado
+
+======================================================================
+FAIL: test_archive_external_links_and_devices_rejected (test_baseline.BaselineTests.test_archive_external_links_and_devices_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\amedina\SinteSerrano\tests\test_baseline.py", line 20, in setUp
+    self.fail("F1: el orquestador de baseline todav�a no est� implementado")
+AssertionError: F1: el orquestador de baseline todav�a no est� implementado
+
+======================================================================
+FAIL: test_archive_parent_traversal_rejected_before_extract (test_baseline.BaselineTests.test_archive_parent_traversal_rejected_before_extract)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\amedina\SinteSerrano\tests\test_baseline.py", line 20, in setUp
+    self.fail("F1: el orquestador de baseline todav�a no est� implementado")
+AssertionError: F1: el orquestador de baseline todav�a no est� implementado
+
+======================================================================
+FAIL: test_cached_extracted_file_mutation_is_rejected_without_overwrite (test_baseline.BaselineTests.test_cached_extracted_file_mutation_is_rejected_without_overwrite)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\amedina\SinteSerrano\tests\test_baseline.py", line 20, in setUp
+    self.fail("F1: el orquestador de baseline todav�a no est� implementado")
+AssertionError: F1: el orquestador de baseline todav�a no est� implementado
+
+======================================================================
+FAIL: test_checksum_mismatch_preserves_existing_file (test_baseline.BaselineTests.test_checksum_mismatch_preserves_existing_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\amedina\SinteSerrano\tests\test_baseline.py", line 20, in setUp
+    self.fail("F1: el orquestador de baseline todav�a no est� implementado")
+AssertionError: F1: el orquestador de baseline todav�a no est� implementado
+
+======================================================================
+FAIL: test_corrupt_dependency_hash_is_rejected (test_baseline.BaselineTests.test_corrupt_dependency_hash_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\amedina\SinteSerrano\tests\test_baseline.py", line 20, in setUp
+    self.fail("F1: el orquestador de baseline todav�a no est� implementado")
+AssertionError: F1: el orquestador de baseline todav�a no est� implementado
+
+======================================================================
+FAIL: test_current_lock_has_immutable_image_and_dependency_hash (test_baseline.BaselineTests.test_current_lock_has_immutable_image_and_dependency_hash)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\amedina\SinteSerrano\tests\test_baseline.py", line 20, in setUp
+    self.fail("F1: el orquestador de baseline todav�a no est� implementado")
+AssertionError: F1: el orquestador de baseline todav�a no est� implementado
+
+======================================================================
+FAIL: test_dirty_source_is_rejected (test_baseline.BaselineTests.test_dirty_source_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\amedina\SinteSerrano\tests\test_baseline.py", line 20, in setUp
+    self.fail("F1: el orquestador de baseline todav�a no est� implementado")
+AssertionError: F1: el orquestador de baseline todav�a no est� implementado
+
+======================================================================
+FAIL: test_failed_command_is_logged_and_not_accepted (test_baseline.BaselineTests.test_failed_command_is_logged_and_not_accepted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\amedina\SinteSerrano\tests\test_baseline.py", line 20, in setUp
+    self.fail("F1: el orquestador de baseline todav�a no est� implementado")
+AssertionError: F1: el orquestador de baseline todav�a no est� implementado
+
+======================================================================
+FAIL: test_gitlink_must_be_submodule_at_expected_path (test_baseline.BaselineTests.test_gitlink_must_be_submodule_at_expected_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\amedina\SinteSerrano\tests\test_baseline.py", line 20, in setUp
+    self.fail("F1: el orquestador de baseline todav�a no est� implementado")
+AssertionError: F1: el orquestador de baseline todav�a no est� implementado
+
+======================================================================
+FAIL: test_image_tag_cannot_replace_digest (test_baseline.BaselineTests.test_image_tag_cannot_replace_digest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\amedina\SinteSerrano\tests\test_baseline.py", line 20, in setUp
+    self.fail("F1: el orquestador de baseline todav�a no est� implementado")
+AssertionError: F1: el orquestador de baseline todav�a no est� implementado
+
+======================================================================
+FAIL: test_source_path_cannot_escape_project (test_baseline.BaselineTests.test_source_path_cannot_escape_project)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\amedina\SinteSerrano\tests\test_baseline.py", line 20, in setUp
+    self.fail("F1: el orquestador de baseline todav�a no est� implementado")
+AssertionError: F1: el orquestador de baseline todav�a no est� implementado
+
+======================================================================
+FAIL: test_unpinned_commit_is_rejected (test_baseline.BaselineTests.test_unpinned_commit_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\amedina\SinteSerrano\tests\test_baseline.py", line 20, in setUp
+    self.fail("F1: el orquestador de baseline todav�a no est� implementado")
+AssertionError: F1: el orquestador de baseline todav�a no est� implementado
+
+======================================================================
+FAIL: test_workspace_cannot_be_the_source_or_outside_project (test_baseline.BaselineTests.test_workspace_cannot_be_the_source_or_outside_project)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\amedina\SinteSerrano\tests\test_baseline.py", line 20, in setUp
+    self.fail("F1: el orquestador de baseline todav�a no est� implementado")
+AssertionError: F1: el orquestador de baseline todav�a no est� implementado
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.005s
+
+FAILED (failures=14, skipped=1)

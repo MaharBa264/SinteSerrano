@@ -1,0 +1,252 @@
+﻿2026-12-07T20:01:46.8067747Z Current runner version: '2.338.2'
+2026-12-07T20:01:46.8091196Z ##[group]Runner Image Provisioner
+2026-12-07T20:01:46.8092084Z Hosted Compute Agent
+2026-12-07T20:01:46.8092632Z Version: 20261111.635
+2026-12-07T20:01:46.8093210Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-07T20:01:46.8093955Z Build Date: 2026-11-11T01:49:01Z
+2026-12-07T20:01:46.8094626Z Worker ID: {1111a8a6-b544-4963-96ff-423a734e690d}
+2026-12-07T20:01:46.8095324Z Region: us-east-1
+2026-12-07T20:01:46.8095859Z Cloud: AWS
+2026-12-07T20:01:46.8096343Z ##[endgroup]
+2026-12-07T20:01:46.8098141Z ##[group]Operating System
+2026-12-07T20:01:46.8098748Z Ubuntu
+2026-12-07T20:01:46.8099291Z 24.04.5
+2026-12-07T20:01:46.8099780Z LTS
+2026-12-07T20:01:46.8100239Z ##[endgroup]
+2026-12-07T20:01:46.8100773Z ##[group]Runner Image
+2026-12-07T20:01:46.8101394Z Image: ubuntu-24.04
+2026-12-07T20:01:46.8101949Z Version: 20261129.29.1
+2026-12-07T20:01:46.8103168Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-07T20:01:46.8104632Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-07T20:01:46.8105560Z ##[endgroup]
+2026-12-07T20:01:46.8106909Z ##[group]GITHUB_TOKEN Permissions
+2026-12-07T20:01:46.8109510Z Contents: read
+2026-12-07T20:01:46.8110132Z Metadata: read
+2026-12-07T20:01:46.8110717Z ##[endgroup]
+2026-12-07T20:01:46.8112907Z Secret source: Actions
+2026-12-07T20:01:46.8113737Z Cache mode: write
+2026-12-07T20:01:46.8114591Z Prepare workflow directory
+2026-12-07T20:01:46.8437011Z Prepare all required actions
+2026-12-07T20:01:46.8487622Z Getting action download info
+2026-12-07T20:01:47.0258089Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-07T20:01:48.3454494Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-07T20:01:48.6006195Z Complete job name: inventory
+2026-12-07T20:01:48.6698688Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-07T20:01:48.6700216Z with:
+2026-12-07T20:01:48.6700959Z   submodules: recursive
+2026-12-07T20:01:48.6701756Z   persist-credentials: false
+2026-12-07T20:01:48.6702670Z   repository: MaharBa264/SinteSerrano
+2026-12-07T20:01:48.6708996Z   token: ***
+2026-12-07T20:01:48.6709756Z   ssh-strict: true
+2026-12-07T20:01:48.6710515Z   ssh-user: git
+2026-12-07T20:01:48.6711226Z   clean: true
+2026-12-07T20:01:48.6711994Z   sparse-checkout-cone-mode: true
+2026-12-07T20:01:48.6712857Z   fetch-depth: 1
+2026-12-07T20:01:48.6713622Z   fetch-tags: false
+2026-12-07T20:01:48.6714388Z   show-progress: true
+2026-12-07T20:01:48.6715131Z   lfs: false
+2026-12-07T20:01:48.6715872Z   set-safe-directory: true
+2026-12-07T20:01:48.6716858Z ##[endgroup]
+2026-12-07T20:01:52.1826655Z Syncing repository: MaharBa264/SinteSerrano
+2026-12-07T20:01:52.1828925Z ##[group]Getting Git version info
+2026-12-07T20:01:52.1829707Z Working directory is '/home/runner/work/SinteSerrano/SinteSerrano'
+2026-12-07T20:01:52.1830358Z [command]/usr/bin/git version
+2026-12-07T20:01:52.3409715Z git version 2.56.1
+2026-12-07T20:01:52.3421644Z ##[endgroup]
+2026-12-07T20:01:52.3429952Z Temporarily overriding HOME='/home/runner/work/_temp/3337a9df-f484-402f-95a6-932755f1999d' before making global git config changes
+2026-12-07T20:01:52.3430903Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T20:01:52.3433070Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SinteSerrano/SinteSerrano
+2026-12-07T20:01:52.3805196Z Deleting the contents of '/home/runner/work/SinteSerrano/SinteSerrano'
+2026-12-07T20:01:52.3807841Z ##[group]Initializing the repository
+2026-12-07T20:01:52.3810602Z [command]/usr/bin/git init /home/runner/work/SinteSerrano/SinteSerrano
+2026-12-07T20:01:52.4275945Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-07T20:01:52.4277197Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-07T20:01:52.4279035Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-07T20:01:52.4279577Z hint: call:
+2026-12-07T20:01:52.4279933Z hint:
+2026-12-07T20:01:52.4280295Z hint: 	git config --global init.defaultBranch <name>
+2026-12-07T20:01:52.4280623Z hint:
+2026-12-07T20:01:52.4280970Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-07T20:01:52.4281465Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-07T20:01:52.4281934Z hint:
+2026-12-07T20:01:52.4282207Z hint: 	git branch -m <name>
+2026-12-07T20:01:52.4282496Z hint:
+2026-12-07T20:01:52.4282848Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-07T20:01:52.4293533Z Initialized empty Git repository in /home/runner/work/SinteSerrano/SinteSerrano/.git/
+2026-12-07T20:01:52.4300444Z [command]/usr/bin/git remote add origin https://github.com/MaharBa264/SinteSerrano
+2026-12-07T20:01:52.4353225Z ##[endgroup]
+2026-12-07T20:01:52.4353808Z ##[group]Disabling automatic garbage collection
+2026-12-07T20:01:52.4355302Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-07T20:01:52.4376962Z ##[endgroup]
+2026-12-07T20:01:52.4377636Z ##[group]Setting up auth
+2026-12-07T20:01:52.4381347Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T20:01:52.4408239Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T20:01:52.6566511Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T20:01:52.6589749Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T20:01:52.6740602Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-07T20:01:52.6767693Z ##[endgroup]
+2026-12-07T20:01:52.6768354Z ##[group]Fetching the repository
+2026-12-07T20:01:52.6778724Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +f49e46bcbf5adb8151150a7ca157d9d6e6610b80:refs/remotes/origin/codex/f1-baseline
+2026-12-07T20:01:52.9575481Z From https://github.com/MaharBa264/SinteSerrano
+2026-12-07T20:01:52.9576204Z  * [new ref]         f49e46bcbf5adb8151150a7ca157d9d6e6610b80 -> origin/codex/f1-baseline
+2026-12-07T20:01:52.9578854Z ##[endgroup]
+2026-12-07T20:01:52.9579571Z ##[group]Determining the checkout info
+2026-12-07T20:01:52.9580641Z ##[endgroup]
+2026-12-07T20:01:52.9584451Z [command]/usr/bin/git sparse-checkout disable
+2026-12-07T20:01:52.9640323Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-07T20:01:52.9661148Z ##[group]Checking out the ref
+2026-12-07T20:01:52.9668567Z [command]/usr/bin/git checkout --progress --force -B codex/f1-baseline refs/remotes/origin/codex/f1-baseline
+2026-12-07T20:01:52.9756283Z Switched to a new branch 'codex/f1-baseline'
+2026-12-07T20:01:52.9761216Z branch 'codex/f1-baseline' set up to track 'origin/codex/f1-baseline'.
+2026-12-07T20:01:52.9765496Z ##[endgroup]
+2026-12-07T20:01:52.9766108Z ##[group]Setting up auth for fetching submodules
+2026-12-07T20:01:52.9769195Z [command]/usr/bin/git config --global http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-07T20:01:52.9799869Z [command]/usr/bin/git config --global --unset-all url.https://github.com/.insteadOf
+2026-12-07T20:01:52.9820649Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf git@github.com:
+2026-12-07T20:01:52.9842914Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf org-11176383@github.com:
+2026-12-07T20:01:52.9863177Z ##[endgroup]
+2026-12-07T20:01:52.9863764Z ##[group]Fetching submodules
+2026-12-07T20:01:52.9865732Z [command]/usr/bin/git submodule sync --recursive
+2026-12-07T20:01:53.0015086Z [command]/usr/bin/git -c protocol.version=2 submodule update --init --force --depth=1 --recursive
+2026-12-07T20:01:53.0156828Z Submodule 'third_party/nachtfahrt' (https://github.com/FartyPants/fm1-nachtfahrt.git) registered for path 'third_party/nachtfahrt'
+2026-12-07T20:01:53.0174603Z Cloning into '/home/runner/work/SinteSerrano/SinteSerrano/third_party/nachtfahrt'...
+2026-12-07T20:01:54.1709056Z From https://github.com/FartyPants/fm1-nachtfahrt
+2026-12-07T20:01:54.1709699Z  * branch            5c3d69c4a04421cf4d06390e31eed0bf1271cf92 -> FETCH_HEAD
+2026-12-07T20:01:54.1955705Z Submodule path 'third_party/nachtfahrt': checked out '5c3d69c4a04421cf4d06390e31eed0bf1271cf92'
+2026-12-07T20:01:54.1977880Z [command]/usr/bin/git submodule foreach --recursive git config --local gc.auto 0
+2026-12-07T20:01:54.2120281Z Entering 'third_party/nachtfahrt'
+2026-12-07T20:01:54.2168124Z ##[endgroup]
+2026-12-07T20:01:54.2202414Z [command]/usr/bin/git log -1 --format=%H
+2026-12-07T20:01:54.2220527Z f49e46bcbf5adb8151150a7ca157d9d6e6610b80
+2026-12-07T20:01:54.2228895Z ##[group]Removing auth
+2026-12-07T20:01:54.2229449Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T20:01:54.2255591Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T20:01:54.2388763Z Entering 'third_party/nachtfahrt'
+2026-12-07T20:01:54.2437123Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T20:01:54.2461255Z http.https://github.com/.extraheader
+2026-12-07T20:01:54.2465395Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-07T20:01:54.2499226Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T20:01:54.2623511Z Entering 'third_party/nachtfahrt'
+2026-12-07T20:01:54.2660350Z ##[endgroup]
+2026-12-07T20:01:54.2813914Z ##[group]Run mkdir -p .baseline/evidence
+2026-12-07T20:01:54.2814321Z mkdir -p .baseline/evidence
+2026-12-07T20:01:54.2814586Z {
+2026-12-07T20:01:54.2814820Z   date -u
+2026-12-07T20:01:54.2815047Z   git rev-parse HEAD
+2026-12-07T20:01:54.2815334Z   git ls-tree HEAD third_party/nachtfahrt
+2026-12-07T20:01:54.2815685Z   git -C third_party/nachtfahrt rev-parse HEAD
+2026-12-07T20:01:54.2816001Z   git -C third_party/nachtfahrt status --short
+2026-12-07T20:01:54.2816304Z   docker version
+2026-12-07T20:01:54.2816551Z } > .baseline/evidence/host.txt
+2026-12-07T20:01:54.2816965Z test "$(git -C third_party/nachtfahrt rev-parse HEAD)" = 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+2026-12-07T20:01:54.2817698Z docker pull --platform linux/amd64 emscripten/emsdk:6.0.13
+2026-12-07T20:01:54.2818225Z docker image inspect emscripten/emsdk:6.0.13 > .baseline/evidence/image.json
+2026-12-07T20:01:54.2818815Z docker image inspect --format '{{index .RepoDigests 0}} {{.Architecture}} {{.Os}}' emscripten/emsdk:6.0.13 | tee .baseline/evidence/image-digest.txt
+2026-12-07T20:01:54.2819460Z docker run --rm --platform linux/amd64 -v "$PWD/.baseline:/work" -w /work emscripten/emsdk:6.0.13 bash -c '
+2026-12-07T20:01:54.2819969Z   set -e
+2026-12-07T20:01:54.2820239Z   {
+2026-12-07T20:01:54.2820460Z     cat /etc/os-release
+2026-12-07T20:01:54.2820718Z     python3 --version
+2026-12-07T20:01:54.2820964Z     cc --version
+2026-12-07T20:01:54.2821238Z     node --version
+2026-12-07T20:01:54.2821482Z     emcc --version
+2026-12-07T20:01:54.2821723Z     python3 -m pip --version
+2026-12-07T20:01:54.2822134Z   } | tee /work/evidence/container.txt
+2026-12-07T20:01:54.2822525Z   python3 -m pip download --only-binary=:all: --no-deps Pillow==12.0.0 -d /work/wheels
+2026-12-07T20:01:54.2822974Z   sha256sum /work/wheels/*.whl | tee /work/evidence/wheel.sha256
+2026-12-07T20:01:54.2823295Z '
+2026-12-07T20:01:54.7718956Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T20:01:54.7719307Z ##[endgroup]
+2026-12-07T20:01:56.7226361Z 6.0.13: Pulling from emscripten/emsdk
+2026-12-07T20:01:56.8264528Z f2b4ef06ff01: Pulling fs layer
+2026-12-07T20:01:56.8265193Z 049007adb885: Pulling fs layer
+2026-12-07T20:01:56.8265675Z 3dafed19db46: Pulling fs layer
+2026-12-07T20:01:56.8266030Z 7d4c9c9e0d63: Pulling fs layer
+2026-12-07T20:01:56.8266340Z 7d4c9c9e0d63: Waiting
+2026-12-07T20:01:57.1453126Z f2b4ef06ff01: Verifying Checksum
+2026-12-07T20:01:57.1453588Z f2b4ef06ff01: Download complete
+2026-12-07T20:01:57.1992125Z 7d4c9c9e0d63: Verifying Checksum
+2026-12-07T20:01:57.1992586Z 7d4c9c9e0d63: Download complete
+2026-12-07T20:01:57.7999303Z f2b4ef06ff01: Pull complete
+2026-12-07T20:01:59.3299578Z 3dafed19db46: Verifying Checksum
+2026-12-07T20:01:59.3299940Z 3dafed19db46: Download complete
+2026-12-07T20:02:02.7025458Z 049007adb885: Verifying Checksum
+2026-12-07T20:02:02.7026011Z 049007adb885: Download complete
+2026-12-07T20:02:11.2788120Z 049007adb885: Pull complete
+2026-12-07T20:02:15.1454445Z 3dafed19db46: Pull complete
+2026-12-07T20:02:15.3938009Z 7d4c9c9e0d63: Pull complete
+2026-12-07T20:02:15.4037731Z Digest: sha256:fb7864e398acfda863dfcea78b8bc8adad359fa60c6a0bbeb845931de64aa68a
+2026-12-07T20:02:15.4117612Z Status: Downloaded newer image for emscripten/emsdk:6.0.13
+2026-12-07T20:02:15.4125902Z docker.io/emscripten/emsdk:6.0.13
+2026-12-07T20:02:15.4361174Z emscripten/emsdk@sha256:fb7864e398acfda863dfcea78b8bc8adad359fa60c6a0bbeb845931de64aa68a amd64 linux
+2026-12-07T20:02:20.8010366Z PRETTY_NAME="Ubuntu 24.04.5 LTS"
+2026-12-07T20:02:20.8010878Z NAME="Ubuntu"
+2026-12-07T20:02:20.8011137Z VERSION_ID="24.04"
+2026-12-07T20:02:20.8011413Z VERSION="24.04.5 LTS (Noble Numbat)"
+2026-12-07T20:02:20.8011796Z VERSION_CODENAME=noble
+2026-12-07T20:02:20.8012059Z ID=ubuntu
+2026-12-07T20:02:20.8012559Z ID_LIKE=debian
+2026-12-07T20:02:20.8012867Z HOME_URL="https://www.ubuntu.com/"
+2026-12-07T20:02:20.8013155Z SUPPORT_URL="https://help.ubuntu.com/"
+2026-12-07T20:02:20.8013471Z BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+2026-12-07T20:02:20.8013879Z PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+2026-12-07T20:02:20.8014254Z UBUNTU_CODENAME=noble
+2026-12-07T20:02:20.8014502Z LOGO=ubuntu-logo
+2026-12-07T20:02:20.8016874Z Python 3.12.3
+2026-12-07T20:02:20.8025550Z cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+2026-12-07T20:02:20.8026180Z Copyright (C) 2023 Free Software Foundation, Inc.
+2026-12-07T20:02:20.8027002Z This is free software; see the source for copying conditions.  There is NO
+2026-12-07T20:02:20.8028000Z warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+2026-12-07T20:02:20.8028480Z 
+2026-12-07T20:02:20.8052476Z v24.19.0
+2026-12-07T20:02:20.8707228Z emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a)
+2026-12-07T20:02:20.8708085Z Copyright (C) 2026 the Emscripten authors (see AUTHORS.txt)
+2026-12-07T20:02:20.8708668Z This is free and open source software under the MIT license.
+2026-12-07T20:02:20.8709108Z There is NO warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+2026-12-07T20:02:20.8709365Z 
+2026-12-07T20:02:21.0295298Z pip 24.0 from /usr/lib/python3/dist-packages/pip (python 3.12)
+2026-12-07T20:02:21.4236911Z Collecting Pillow==12.0.0
+2026-12-07T20:02:21.4519114Z   Downloading pillow-12.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (8.8 kB)
+2026-12-07T20:02:21.4637194Z Downloading pillow-12.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.0 MB)
+2026-12-07T20:02:21.5793236Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.0/7.0 MB 61.9 MB/s eta 0:00:00
+2026-12-07T20:02:21.5897457Z Saved ./wheels/pillow-12.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+2026-12-07T20:02:21.6016973Z Successfully downloaded Pillow
+2026-12-07T20:02:21.6722745Z b87843e225e74576437fd5b6a4c2205d422754f84a06942cfaf1dc32243e45a8  /work/wheels/pillow-12.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+2026-12-07T20:02:21.7399028Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-07T20:02:21.7399473Z with:
+2026-12-07T20:02:21.7399705Z   name: f1-environment-inventory
+2026-12-07T20:02:21.7399963Z   path: .baseline/evidence
+2026-12-07T20:02:21.7400215Z   include-hidden-files: true
+2026-12-07T20:02:21.7400454Z   retention-days: 14
+2026-12-07T20:02:21.7400728Z   if-no-files-found: warn
+2026-12-07T20:02:21.7401006Z   compression-level: 6
+2026-12-07T20:02:21.7401229Z   overwrite: false
+2026-12-07T20:02:21.7401466Z ##[endgroup]
+2026-12-07T20:02:21.8599880Z (node:2485) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-07T20:02:21.8600549Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-07T20:02:21.8669797Z With the provided path, there will be 5 files uploaded
+2026-12-07T20:02:21.8670457Z Artifact name is valid!
+2026-12-07T20:02:21.8670779Z Root directory input is valid!
+2026-12-07T20:02:22.2825017Z Beginning upload of artifact content to blob storage
+2026-12-07T20:02:22.3001535Z (node:2485) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-07T20:02:22.3449366Z Uploaded bytes 3041
+2026-12-07T20:02:22.3644029Z Finished uploading artifact content to blob storage!
+2026-12-07T20:02:22.3644754Z SHA256 digest of uploaded artifact zip is 6b1df840aa210705a73367d1d62add58cb1ce289d19cb5893dcc7c284f7f4a83
+2026-12-07T20:02:22.3645356Z Finalizing artifact upload
+2026-12-07T20:02:22.7111232Z Artifact f1-environment-inventory.zip successfully finalized. Artifact ID 16098787093
+2026-12-07T20:02:22.7112066Z Artifact f1-environment-inventory has been successfully uploaded! Final size is 3041 bytes. Artifact ID is 16098787093
+2026-12-07T20:02:22.7116182Z Artifact download URL: https://github.com/MaharBa264/SinteSerrano/actions/runs/47906528386/artifacts/16098787093
+2026-12-07T20:02:22.7277951Z Post job cleanup.
+2026-12-07T20:02:22.7915965Z [command]/usr/bin/git version
+2026-12-07T20:02:22.7944636Z git version 2.56.1
+2026-12-07T20:02:22.7974434Z Temporarily overriding HOME='/home/runner/work/_temp/755f508d-9478-42a4-94d0-e37ce6c2e517' before making global git config changes
+2026-12-07T20:02:22.7975131Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T20:02:22.7979297Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SinteSerrano/SinteSerrano
+2026-12-07T20:02:22.8008072Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T20:02:22.8032192Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T20:02:22.8200305Z Entering 'third_party/nachtfahrt'
+2026-12-07T20:02:22.8234569Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T20:02:22.8256933Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T20:02:22.8420268Z Entering 'third_party/nachtfahrt'
+2026-12-07T20:02:22.8558892Z Cleaning up orphan processes
+2026-12-07T20:02:22.8879081Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

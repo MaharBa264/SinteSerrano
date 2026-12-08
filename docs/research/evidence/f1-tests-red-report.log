@@ -1,0 +1,42 @@
+test_archive_absolute_or_windows_path_is_rejected (test_baseline.BaselineTests.test_archive_absolute_or_windows_path_is_rejected) ... ok
+test_archive_external_links_and_devices_rejected (test_baseline.BaselineTests.test_archive_external_links_and_devices_rejected) ... ok
+test_archive_parent_traversal_rejected_before_extract (test_baseline.BaselineTests.test_archive_parent_traversal_rejected_before_extract) ... ok
+test_cached_extracted_file_mutation_is_rejected_without_overwrite (test_baseline.BaselineTests.test_cached_extracted_file_mutation_is_rejected_without_overwrite) ... ok
+test_checksum_mismatch_preserves_existing_file (test_baseline.BaselineTests.test_checksum_mismatch_preserves_existing_file) ... ok
+test_corrupt_dependency_hash_is_rejected (test_baseline.BaselineTests.test_corrupt_dependency_hash_is_rejected) ... ok
+test_current_lock_has_immutable_image_and_dependency_hash (test_baseline.BaselineTests.test_current_lock_has_immutable_image_and_dependency_hash) ... ok
+test_dirty_source_is_rejected (test_baseline.BaselineTests.test_dirty_source_is_rejected) ... ok
+test_failed_command_is_logged_and_not_accepted (test_baseline.BaselineTests.test_failed_command_is_logged_and_not_accepted) ... ok
+test_gitlink_must_be_submodule_at_expected_path (test_baseline.BaselineTests.test_gitlink_must_be_submodule_at_expected_path) ... ok
+test_host_report_does_not_overwrite_container_report (test_baseline.BaselineTests.test_host_report_does_not_overwrite_container_report) ... ERROR
+test_image_tag_cannot_replace_digest (test_baseline.BaselineTests.test_image_tag_cannot_replace_digest) ... ok
+test_internal_relative_symlink_is_supported (test_baseline.BaselineTests.test_internal_relative_symlink_is_supported) ... skipped 'symlinks sin privilegios se comprueban en CI Linux'
+test_missing_artifact_hash_cannot_drop_required_verification (test_baseline.BaselineTests.test_missing_artifact_hash_cannot_drop_required_verification) ... FAIL
+test_mutated_wheel_cache_is_rejected (test_baseline.BaselineTests.test_mutated_wheel_cache_is_rejected) ... ok
+test_source_path_cannot_escape_project (test_baseline.BaselineTests.test_source_path_cannot_escape_project) ... ok
+test_unpinned_commit_is_rejected (test_baseline.BaselineTests.test_unpinned_commit_is_rejected) ... ok
+test_wheel_traversal_rejected_before_writing (test_baseline.BaselineTests.test_wheel_traversal_rejected_before_writing) ... ok
+test_workspace_cannot_be_the_source_or_outside_project (test_baseline.BaselineTests.test_workspace_cannot_be_the_source_or_outside_project) ... ok
+
+======================================================================
+ERROR: test_host_report_does_not_overwrite_container_report (test_baseline.BaselineTests.test_host_report_does_not_overwrite_container_report)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\amedina\SinteSerrano\tests\test_baseline.py", line 102, in test_host_report_does_not_overwrite_container_report
+    path = self.b.save_report(self.root, {"result": "failed"}, inside=False)
+           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'baseline_under_test' has no attribute 'save_report'
+
+======================================================================
+FAIL: test_missing_artifact_hash_cannot_drop_required_verification (test_baseline.BaselineTests.test_missing_artifact_hash_cannot_drop_required_verification)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\amedina\SinteSerrano\tests\test_baseline.py", line 96, in test_missing_artifact_hash_cannot_drop_required_verification
+    with self.assertRaises(self.b.BaselineError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: BaselineError not raised
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.474s
+
+FAILED (failures=1, errors=1, skipped=1)

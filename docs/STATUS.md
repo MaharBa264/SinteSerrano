@@ -1,11 +1,13 @@
 # Estado — 2026-12-07
 
 ## Resultado
-**Fase 0 concluida. Fase 1 iniciada; gate F1 aún abierto.**
+**Fases 0 y 1 concluidas. Siguiente bloque: F2, motor musical.**
 Candidato elegido y fijado: NACHTFAHRT v1.0.2, 5c3d69c4a04421cf4d06390e31eed0bf1271cf92. Auditorías comparan AISLING, ECHOFIELD y Felucca por código, arquitectura, recursos, licencias y brechas; no se fusionaron motores ni se implementó firmware propio.
 [ADR-0001](decisions/0001-base-y-limites-de-reutilizacion.md), [auditorías](research/README.md), [baseline F1](BASELINE.md), [validación](research/validation.md).
 
 ## Equipo y entorno
+F1: rama codex/f1-baseline desde ec752d6. Orquestador tools/baseline.py y CI unificada verificados; contratos compartidos revisados por music_engine y sample_audio en carpetas aisladas. Los límites de uso interrumpieron entregas; tras restablecerse se reanudaron sin rehacer auditorías. Imagen Emsdk/Python/Pillow y FriBidi fijados por digest/hash; preparación con red y build sin red. CI47961116091 ejecutó beafa4935977ef164c4cdb3295cc8b8fff0c4c2f:24 pruebas Linux sin skips y49 checks requeridos, incluidos32 escenarios. Tres binarios repetidos idénticos; cinco hashes iguales a F0. Evidencia extraída y ZIP verificado en47963307788. Fallos iniciales y correcciones conservados. [Comando único](BUILD.md), [contratos](contracts/README.md), [ADR-0002](decisions/0002-build-y-contratos-f1.md), [evidencia F1](research/f1-validation.md).
+
 Dos subagentes reales: music_engine (A02) y sample_audio (A03). Entregaron en ramas propias vía GitHub API; coordinador revisó informes, repitió smokes y ejecutó CI integrada. Revisiones cruzadas completadas; sin tareas de agentes dejadas corriendo al cerrar el bloque.
 Sandbox permite archivos pero protege .git; crear ramas/checkouts locales falló. WSL denegado, Docker sin motor, sin C/emcc en PATH. Se usaron rutas documentales exclusivas y commits remotos; es una excepción operativa documentada, no worktrees simulados ni edición concurrente del mismo archivo. No iniciar edición paralela de firmware en este checkout.
 Local: HEAD main permanece ea492ac0f163447bcb17f793b82807378b35afde; archivos de documentación actualizados sin commits locales. GitHub contiene las ramas y commits de entrega. No borrar/stashear/resetear cambios locales automáticamente para sincronizar.
@@ -31,15 +33,19 @@ PCB pendiente no bloquea. No se repitió identificación hoy; no hubo escritura 
 | A03 audio | completada | codex/f0-audio, 97e3a94b424980221e233d340efdbcdaa1b4aba9 + fc9a95d4bd4dd229b9f6f60cf544eea2385483fe |
 | A04 hardware/licencias/presupuesto | completada para F0 | hardware.md, licenses.md, budget.md, lock |
 | A05 base y ADR | completada | ADR-0001; elección reversible basada en evidencia |
-| A06 baseline/build/tests | software verificado; inmovilización F1 preparada | codex/f0-platform, hasta5bf3ab7f4c94be2cad3c16de167b4d5a40111ba8; BASELINE.md |
-| A07 contratos y extracción | pendiente; mantiene gate F1 abierto | mapa de rutas y próximos contratos en BASELINE.md |
+| A06 baseline/build/tests | completada para F1 | tools/baseline.py, lock schema2, BUILD.md; CI47961116091 |
+| A07 contratos y mapa de extracción | completada para F1 | docs/contracts; extracción funcional incremental en F2/F3, sin refactor prematuro |
+| A08 reloj, escalas y perfiles | siguiente, F2 | música; regresiones deterministas antes de integrar |
+| A09 sampler offline y afinación | siguiente independiente | audio; sin transporte físico ni escritura flash |
 
 Coordinación: primer commit e20853bce67d6e84c91f00f830fddaef03d21890; consolidación 47b0645047d06b79e63b5883db32a67772acf07b en codex/f0-coordination / develop. Verificados 48 cambios sin borrados, gitlink exacto, 14 blobs de especialistas y 21 documentos sin enlaces locales rotos. [PR borrador #1](https://github.com/MaharBa264/SinteSerrano/pull/1). El cierre documental posterior conserva fuentes/workflows; SHA final en esas refs, sin commit local ni SHA autorreferente inventado.
+
+Entregas F1: music_engine, codex/f1-music en9fc9759058b2a813433a59103c4be794ca6a4262; sample_audio, codex/f1-audio en5308b6b2f09e3b304106318ef2f3b659707acab4. Coordinador concilió ACK/epochs, orden de eventos y origen manual/auto; ambos especialistas confirmaron el acuerdo semántico. Integración conserva esos commits como padres. Código probado: beafa4935977ef164c4cdb3295cc8b8fff0c4c2f; cierre posterior documental, sin cambiar sus blobs de ejecución. SHA final consultable en codex/f1-baseline y develop; main sigue protegido y no se publica release.
 
 ## Decisiones y riesgos pendientes
 Preservar seis capas (incluida percusión), teclado estable y memoria. Ambos motores musicales auditados siguen en transporte global4/4. Los packs AISLING no son samples. ECHOFIELD/Felucca no conservan la muestra previa en su reemplazo: diseñar transacción propia. No trasladar mapas o buffers entre motores completos.
 Se excluyen arte/grabaciones de permiso ambiguo de la identidad de producto. Código derivado conserva GPL-3.0-only y avisos aplicables (LICENSE y THIRD_PARTY_NOTICES.md). No hay escenas originales aprobadas ni R01–R16 aceptados para SinteSerrano.
-Falta lock hermético de dependencias, inicialización local del submódulo y contratos; CPU/stack/underruns en unidad real requieren medición humana antes de aumentar carga. No declarar1.0 sin pruebas físicas y aprobación musical.
+Dependencias de userspace fijadas; no se afirma hermeticidad del kernel/daemon/red. El submódulo se inicializó y verificó en CI; inicialización local sigue bloqueada por protección de .git. Contratos semánticos acordados; ABI/puente y protocolo físico requieren implementación y pruebas posteriores. CPU/stack/underruns en unidad real requieren medición humana antes de aumentar carga. No declarar1.0 sin pruebas físicas y aprobación musical.
 
 ## Siguiente acción concreta
-Reanudar por A07: leer BASELINE.md y ADR-0001; consultar heads remotos y preservar cambios locales. Verificar el gitlink exacto; preparar el comando único de baseline que consuma upstreams.lock.json y cerrar dependencias. Acordar interfaces y rutas entre coordinador/music_engine/sample_audio, extraer lo mínimo sin alterar comportamiento y verificar todas las sondas. Solo al cerrar F1 iniciar A08 reloj/escala/perfiles y A09 sampler offline, en archivos separados.
+Iniciar A08 por reloj determinista, métricas binarias/ternarias, escalas y perfiles, según [MUSIC.md](MUSIC.md) y contratos. A09 puede avanzar en paralelo con fuente inmutable, afinación y pruebas offline según [SAMPLER.md](SAMPLER.md). Confirmar las rutas de especialidad al iniciar: música src/music/** y tests/music/**; audio src/audio/** y tests/audio/**; editor web/editor/** sólo cuando corresponda. El coordinador conserva puente, UI compartida, almacenamiento/HAL y adaptación upstream. No editar concurrentemente el mismo archivo; preservar baseline y cambios locales. Integrar cada tramo pequeño con regresiones y actualizar este estado.

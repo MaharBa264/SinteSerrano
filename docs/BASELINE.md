@@ -1,6 +1,6 @@
 # Baseline de SinteSerrano — entrada a F1
 
-Fecha: 2026-12-07. F0 concluida con decisión y evidencias; F1 tiene baseline software verificado, pero contratos nuevos y cierre reproducible aún pendientes.
+Fecha: 2026-12-07. **F0 y F1 concluidas**: baseline exacto, comando reproducible y contratos compartidos acordados; no hay cambios funcionales upstream ni aceptación física/musical del producto.
 
 ## Fuentes
 Submódulo third_party/nachtfahrt: NACHTFAHRT v1.0.2, commit 5c3d69c4a04421cf4d06390e31eed0bf1271cf92, árbol a1721b1ea086c2b13ee4adb5de3d8281024b3e6b.
@@ -15,6 +15,8 @@ git -C third_party/nachtfahrt rev-parse HEAD
 Esperado: SHA exacto anterior. No se ejecutó este comando en el checkout local porque .git está protegido por sandbox. Los jobs CI obtuvieron y verificaron ese mismo commit por checkout separado; no simular una inicialización local.
 
 ## Reproducir host en Linux
+Comando de proyecto que prepara insumos verificados y ejecuta todo dentro del perfil fijado: python3 tools/baseline.py all. [Instrucciones](BUILD.md), [contratos](contracts/README.md), [validación F1](research/f1-validation.md). La CI inicializa realmente el gitlink; la ausencia de inicialización local queda registrada como limitación del sandbox.
+
 Con Python/Pillow local y compilador C disponibles, desde el submódulo:
 ~~~sh
 CC='cc -include unistd.h -include sys/wait.h' bash tests/run_tests.sh
@@ -30,6 +32,7 @@ La anticipación de headers evita que el macro __attribute__ del arnés altere w
 | Paquete DEV, SDK y hashes | PASS, dos builds con hashes iguales | 47893074646 / 47893877151 |
 | Modelos OTA, loader e instalador | PASS | 47893877151 |
 | Codec JS / sampleio Python, fixtures generados | PASS acotado | evidencia local A03 repetida por coordinador |
+| F1 comando único,24 tests del orquestador y49 checks requeridos | PASS,32 escenarios; hashes preservados | 47961116091 |
 
 No todas esas pruebas viven en el mismo job. La suite host omite update-path/WASM, cubiertos por sondas separadas. Sin paquetes stock V15/V16 no se verificaron sus pins/retorno; pendiente antes de RC/uso físico de esos caminos.
 No se ejecutó un navegador interactivo ni escucha humana. El lector web opcional de voz no se empaquetó.
@@ -48,9 +51,9 @@ Los binarios solo existieron dentro de CI; se conservaron logs/hashes, sin relea
 
 No repartir amb.c entre dos editores. Antes de F2/F3: congelar Clock/Music/Audio/Storage/Editor; extraer módulos con pruebas que preserven baseline; asignar archivos exactos en cada tarea. Las APIs conceptuales de ARCHITECTURE no se presentan como código ya implementado.
 
-## Pendientes de F1
-- Verificar inicialización del submódulo en checkout permitido y cerrar un único comando de build/CI que consuma el lock.
-- Fijar hashes de dependencias Python e imagen de build para distribución; el runner de las sondas es móvil y queda identificado.
-- Congelar contratos nuevos y propiedad de rutas; decidir extracción mínima del monolito, sin cambios de UI no acordados.
-- Mantener inventario de assets: grabaciones ambiguas y arte upstream no forman parte de la identidad de SinteSerrano.
-- CPU/stack/underruns en UC25HQ80 antes de aumentar carga; pruebas físicas humanas y aceptación musical final en F6.
+## Cierre F1 y continuidad
+- Submódulo inicializado/verificado en CI; comando único consume lock schema2 e imagen/rueda/FriBidi por digest/hash, SDK por commit y archivos por hash. No afirmar hermeticidad del kernel/daemon.
+- Contratos música/audio y [definición común](contracts/README.md) acordados por ambos especialistas; [ADR-0002](decisions/0002-build-y-contratos-f1.md) mantiene fuente intacta y difiere extracción/adaptadores a etapas F2/F3 con regresiones.
+- Gate F1 no exige codec final, wire ABI ni nuevas voces implementadas. Esos contratos concretos se prueban antes de integrar cada funcionalidad, sin relajar R02/R03/R12.
+- Inventario de assets continúa: grabaciones ambiguas y arte upstream no son identidad de producto.
+- CPU/stack/underruns en UC25HQ80 antes de aumentar carga; pruebas físicas humanas y aceptación musical final en F6. Ningún R01–R16 se acepta sólo por pasar el baseline.

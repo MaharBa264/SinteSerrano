@@ -1,0 +1,21 @@
+command=["/usr/bin/python3", "tools/build.py"]
+cwd=/work/third_party/nachtfahrt
+font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 7005 B
+font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 8576 B
+font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 8752 B
+font M: BarlowSemiCondensed-SemiBold.ttf 23px h 24, digit adv 12, 11832 B
+font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 28800 B
+font C: BarlowSemiCondensed-Bold.ttf 20px h 21, digit adv 10, 13860 B
+font set barlow: 80468 B (approx)
+words: 41 own + 51 common -> /work/third_party/nachtfahrt/web/words/6b89770e6b.json (2091 B)
+loader: image 8052 B at 0x1c0a800, bss end 0x1c0f548
+loader: ota.bin 6695 B
+  ok    .ram_text: 1000 insns, no calls
+  ok    no soft-double routines (single-precision FPU only)
+  ok    image 429508 B; RAM .data+.bss 80052 B of 98304; pool 289264 B of 344064
+  ok    register access: hal/ only (src/, loader/ clean)
+app      /work/third_party/nachtfahrt/build/amb.bin  429508 B
+loader   /work/third_party/nachtfahrt/build/loader/ota.bin  6695 B
+package  /work/third_party/nachtfahrt/build/amb.fwsc  609851 B, identity FM-1_197000000
+
+exit_code=0

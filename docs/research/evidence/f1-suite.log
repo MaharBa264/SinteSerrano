@@ -1,0 +1,54 @@
+command=["bash", "tests/run_tests.sh"]
+cwd=/work/third_party/nachtfahrt
+  ok   fastmath
+  ok   encoder
+  ok   uac
+  ok   trs
+  ok   amb
+  ok   golden
+  ok   seq
+  ok   storage
+  ok   flash-wait
+  ok   ota-identity
+  ok   ota-entry
+  ok   update-loader
+  ok   installer
+  ok   rescue
+  ok   host-build
+  ok   emu
+  ok   app
+  ok   scenario-blackkeys
+  ok   scenario-choir
+  ok   scenario-chords
+  ok   scenario-crash
+  ok   scenario-ddshift
+  ok   scenario-effects
+  ok   scenario-first
+  ok   scenario-fmvoices
+  ok   scenario-foreign
+  ok   scenario-forget
+  ok   scenario-homesel
+  ok   scenario-layout
+  ok   scenario-leadkeys
+  ok   scenario-leadrelease
+  ok   scenario-leadtheme
+  ok   scenario-mainscreen
+  ok   scenario-masters
+  ok   scenario-midilead
+  ok   scenario-motion
+  ok   scenario-movedot
+  ok   scenario-nudge
+  ok   scenario-octsel
+  ok   scenario-orphans
+  ok   scenario-pages
+  ok   scenario-pattern
+  ok   scenario-perform
+  ok   scenario-pieces
+  ok   scenario-pluck
+  ok   scenario-reader
+  ok   scenario-ring
+  ok   scenario-s2oct
+  ok   scenario-scale
+all tests passed
+
+exit_code=0

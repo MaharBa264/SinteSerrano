@@ -1,0 +1,8 @@
+command=["/usr/bin/python3", "-c", "import sys,PIL,platform;from PIL import features;print(sys.version);print(PIL.__version__);print(platform.platform());print('raqm='+str(features.check_feature('raqm')));assert features.check_feature('raqm')"]
+cwd=/work
+3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]
+12.0.0
+Linux-7.0.0-1020-azure-x86_64-with-glibc2.39
+raqm=True
+
+exit_code=0

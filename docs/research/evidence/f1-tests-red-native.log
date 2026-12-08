@@ -1,0 +1,69 @@
+test_archive_absolute_or_windows_path_is_rejected (test_baseline.BaselineTests.test_archive_absolute_or_windows_path_is_rejected) ... ok
+test_archive_external_links_and_devices_rejected (test_baseline.BaselineTests.test_archive_external_links_and_devices_rejected) ... ok
+test_archive_parent_traversal_rejected_before_extract (test_baseline.BaselineTests.test_archive_parent_traversal_rejected_before_extract) ... ok
+test_cached_extracted_file_mutation_is_rejected_without_overwrite (test_baseline.BaselineTests.test_cached_extracted_file_mutation_is_rejected_without_overwrite) ... ok
+test_checksum_mismatch_preserves_existing_file (test_baseline.BaselineTests.test_checksum_mismatch_preserves_existing_file) ... ok
+test_corrupt_dependency_hash_is_rejected (test_baseline.BaselineTests.test_corrupt_dependency_hash_is_rejected) ... ok
+test_current_lock_has_immutable_image_and_dependency_hash (test_baseline.BaselineTests.test_current_lock_has_immutable_image_and_dependency_hash) ... ok
+test_dirty_source_is_rejected (test_baseline.BaselineTests.test_dirty_source_is_rejected) ... ok
+test_evidence_symlink_cannot_redirect_reports (test_baseline.BaselineTests.test_evidence_symlink_cannot_redirect_reports) ... skipped 'symlink de directorio se comprueba en CI Linux'
+test_failed_command_is_logged_and_not_accepted (test_baseline.BaselineTests.test_failed_command_is_logged_and_not_accepted) ... command=["C:\\Users\\amedina\\AppData\\Local\\Programs\\Python\\Python312\\python.exe", "-c", "print('evidence'); raise SystemExit(7)"]
+cwd=C:\Users\amedina\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{c8e3c8b7-5468-4023-b114-44ef034bf218}\Temp\tmpdd9hqr_d
+evidence
+
+exit_code=7
+ok
+test_failed_evidence_directory_creation_does_not_mask_error (test_baseline.BaselineTests.test_failed_evidence_directory_creation_does_not_mask_error) ... ERROR: [WinError 183] No se puede crear un archivo que ya existe: 'C:\\Users\\amedina\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c8e3c8b7-5468-4023-b114-44ef034bf218}\\Temp\\tmpuwemppqo\\.baseline\\evidence'
+ok
+test_gitlink_must_be_submodule_at_expected_path (test_baseline.BaselineTests.test_gitlink_must_be_submodule_at_expected_path) ... ok
+test_host_report_does_not_overwrite_container_report (test_baseline.BaselineTests.test_host_report_does_not_overwrite_container_report) ... ok
+test_image_tag_cannot_replace_digest (test_baseline.BaselineTests.test_image_tag_cannot_replace_digest) ... ok
+test_internal_relative_symlink_is_supported (test_baseline.BaselineTests.test_internal_relative_symlink_is_supported) ... skipped 'symlinks sin privilegios se comprueban en CI Linux'
+test_missing_artifact_hash_cannot_drop_required_verification (test_baseline.BaselineTests.test_missing_artifact_hash_cannot_drop_required_verification) ... ok
+test_mutated_wheel_cache_is_rejected (test_baseline.BaselineTests.test_mutated_wheel_cache_is_rejected) ... ok
+test_native_dependency_cannot_be_omitted (test_baseline.BaselineTests.test_native_dependency_cannot_be_omitted) ... FAIL
+test_plain_native_payload_with_root_directory_is_supported (test_baseline.BaselineTests.test_plain_native_payload_with_root_directory_is_supported) ... ERROR
+test_rejected_evidence_destination_is_not_overwritten (test_baseline.BaselineTests.test_rejected_evidence_destination_is_not_overwritten) ... ERROR: Destino de evidencia invalido
+ok
+test_source_path_cannot_escape_project (test_baseline.BaselineTests.test_source_path_cannot_escape_project) ... ok
+test_unpinned_commit_is_rejected (test_baseline.BaselineTests.test_unpinned_commit_is_rejected) ... ok
+test_wheel_traversal_rejected_before_writing (test_baseline.BaselineTests.test_wheel_traversal_rejected_before_writing) ... ok
+test_workspace_cannot_be_the_source_or_outside_project (test_baseline.BaselineTests.test_workspace_cannot_be_the_source_or_outside_project) ... ok
+
+======================================================================
+ERROR: test_plain_native_payload_with_root_directory_is_supported (test_baseline.BaselineTests.test_plain_native_payload_with_root_directory_is_supported)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\amedina\SinteSerrano\tests\test_baseline.py", line 115, in test_plain_native_payload_with_root_directory_is_supported
+    self.b.extract_toolchain(payload, self.root / "native")
+  File "C:\Users\amedina\SinteSerrano\tools\baseline.py", line 195, in extract_toolchain
+    with tarfile.open(archive, "r:xz") as tf:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\amedina\AppData\Local\Programs\Python\Python312\Lib\tarfile.py", line 1855, in open
+    return func(name, filemode, fileobj, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\amedina\AppData\Local\Programs\Python\Python312\Lib\tarfile.py", line 1966, in xzopen
+    t = cls.taropen(name, mode, fileobj, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\amedina\AppData\Local\Programs\Python\Python312\Lib\tarfile.py", line 1887, in taropen
+    return cls(name, mode, fileobj, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\amedina\AppData\Local\Programs\Python\Python312\Lib\tarfile.py", line 1706, in __init__
+    self.name = os.path.abspath(name) if name else None
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen ntpath>", line 584, in abspath
+TypeError: _path_normpath: path should be string, bytes or os.PathLike, not BufferedReader
+
+======================================================================
+FAIL: test_native_dependency_cannot_be_omitted (test_baseline.BaselineTests.test_native_dependency_cannot_be_omitted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\amedina\SinteSerrano\tests\test_baseline.py", line 102, in test_native_dependency_cannot_be_omitted
+    with self.assertRaises(self.b.BaselineError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: BaselineError not raised
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.537s
+
+FAILED (failures=1, errors=1, skipped=2)
