@@ -22,7 +22,7 @@ Cortes simulados después de BEGIN, WRITE (ocurrencia elegible), VERIFY, RECORD,
 
 1. [x] Definir API y doce grupos con stubs antes de implementar.
 2. [ ] Ejecutar rojo C en CI; local sin cc, continuar autorizado conservando commit previo.
-3. [ ] Implementar candidato, CRC, publicación, recuperación y leases sin tocar fuentes existentes.
+3. [x] Implementar candidato, CRC, publicación, recuperación y leases sin tocar fuentes existentes.
 4. [ ] Verificar GCC/Clang/sanitizers e integración fuente/voz por coordinador antes de fusionar.
 
 Tests: CRC dorado conocido, fuente anterior exacta mientras nueva activa, CRC de bloque sin cambios, offsets/extremos/rates/tamaños, abortar/verificar/reset, corrupción entre verify/commit, NO_SPACE/BUSY antes de invalidar, leases copiadas/límite/reclamación, cortes en cada checkpoint y en dos bloques distintos, primera carga cortada, fallback CRC/meta, generación máxima y sesión sin wrap, backend inválido/solapado.
@@ -37,6 +37,6 @@ cc -std=c11 -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined 
 ./build/test_sample_store_san
 ~~~
 
-Estado inicial: tests y stubs escritos, ejecución C pendiente del coordinador. Windows/PowerShell no tenía cc/gcc/clang en PATH en los tramos previos; no instalar ni elevar privilegios. Los SHA y resultados reales se entregan después, sin inventar aprobación física o R12. Fixtures numéricos propios y código original GPL-3.0-only, sin muestras privadas.
+Tests/stubs previos conservados en commit97646b965a40e2e61c76c407e95019381e860c29. Implementación escrita; ejecución C pendiente del coordinador. Intento local del comando estricto: exit1 porque cc no está reconocido; no equivale a rojo funcional. Windows/PowerShell no tenía cc/gcc/clang en PATH en los tramos previos; no instalar ni elevar privilegios. Los SHA y resultados reales se entregan después, sin inventar aprobación física o R12. Fixtures numéricos propios y código original GPL-3.0-only, sin muestras privadas.
 
 Siguiente acción: compilar candidato y comparar con stubs en CI; integrar lease→fuente→voz y liberar sólo tras fin. Mapa flash, journal real, codec, permisos y protocolo de transferencia siguen fuera de este modelo.
