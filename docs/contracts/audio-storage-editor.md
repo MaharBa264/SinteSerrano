@@ -17,7 +17,7 @@ ECHOFIELD/Felucca son referencias de componentes, no formatos ya adoptados ni pr
 - NOTE_OFF busca exclusivamente `(epoch, note_id, layer_id)`, jamás pitch o fuente. NOTE_OFF repetido o desconocido es inocuo y contable; un evento de epoch obsoleto no modifica la sesión actual. El cambio de escala o de fuente no impide apagar una nota anterior. Retrigger crea otra instancia.
 - Orden por `audio_frame`, después prioridad de releases de transporte/seguridad, NOTE_OFF, NOTE_ON manual y NOTE_ON autónomo; dentro de cada prioridad usar `event_order` estable compartido. El coordinador fija el productor de ese ordinal, desempates y la representación común. Pitch MIDI 0–127 y cualquier extensión `pitch_cents` requieren el mismo contrato compartido: audio no inventa un layout incompatible.
 - Cola SPSC de capacidad fija y eventos copiados completos antes de publicar índice `uint32_t` con las barreras de memoria de plataforma. No asumir acceso atómico a payloads de 64 bits. Productor y consumidor sólo modifican sus propios índices; no se vacía reseteando índices ajenos.
-- Overflow no puede perder silenciosamente un apagado: mailbox ALL_OFF fuera de la cola, con epoch32 y ACK, detiene admisión de nuevos NOTE_ON y solicita apagado acotado de las voces previas. No se sobrescribe una petición pendiente. Tras ACK el bridge descarta eventos obsoletos, reconcilia entradas manuales y vuelve a admitir eventos del nuevo epoch según contrato del coordinador. No esperar ACK en el callback. El wrap de epoch exige drenar/reiniciar sesión, nunca comparar epochs por resta con signo.
+- Overflow no puede perder silenciosamente un apagado: mailbox ALL_OFF fuera de la cola, con epoch32 y ACK, detiene admisión de nuevos NOTE_ON y solicita apagado acotado de las voces previas. No se sobrescribe una petición pendiente. Tras ACK el consumidor descarta eventos obsoletos avanzando sólo sus índices y el bridge, reconcilia entradas manuales y vuelve a admitir eventos del nuevo epoch según contrato del coordinador. No esperar ACK en el callback. El wrap de epoch exige drenar/reiniciar sesión, nunca comparar epochs por resta con signo.
 
 ## Renderer y fuente compartida
 
@@ -43,6 +43,18 @@ typedef struct ss_manifest ss_manifest_t;
 typedef struct ss_source_limits ss_source_limits_t;
 typedef struct ss_source_backend ss_source_backend_t;
 
+typedef struct ss_memory_requirement {
+    size_t bytes;
+    size_t alignment;
+} ss_memory_requirement_t;
+
+/* Consulta de estado opaco; control, sin asignar memoria. */
+int ss_audio_state_requirements(const ss_audio_config_t *config,
+                                 ss_memory_requirement_t *out);
+int ss_source_state_requirements(const ss_manifest_t *manifest,
+                                  const ss_source_limits_t *limits,
+                                  ss_memory_requirement_t *out);
+
 /* Control, antes de render; memoria y backend provistos por plataforma. */
 int ss_audio_init(ss_audio_t *audio, const ss_audio_config_t *config,
                   void *pool, size_t pool_bytes);
@@ -63,6 +75,8 @@ void ss_audio_render(ss_audio_t *audio, uint64_t first_audio_frame,
                       uint32_t frame_count, const ss_audio_event_t *events,
                       uint32_t event_count, float *out_stereo);
 ```
+
+Las consultas de requisitos devuelven bytes del estado opaco y alignment no cero potencia de2; el llamador verifica overflow y reserva/alinea almacenamiento fuera del audio sin malloc en callback. Pool de trabajo y cache tienen requisitos separados de configuración/codec, también conocidos antes de init/prepare; se rechaza memoria insuficiente o mal alineada antes de activar. Los tamaños dependen de implementación/configuración: F1 no inventa una cifra. La representación de `ss_manifest_t` y si su validador recibe bytes editoriales o una vista ya parseada quedan al contrato canónico del coordinador; esta firma expresa validación de límites, no wire/ABI v1.
 
 Estas firmas requieren `<stdint.h>` y `<stddef.h>`; no son headers entregados ni autorización para editar `amb.c`. `ss_source_read` devuelve éxito sólo al llenar todo el intervalo solicitado; en error inicializa el destino válido a silencio y reporta error fuera de render. Preparación falla antes de READY si no puede garantizar el bound. `frame_count`, `event_count`, cache y capacidad de salida se limitan por configuración; el llamador comprueba multiplicaciones y el renderer siempre inicializa el bloque completo. Gain/mix no puede propagar NaN/Inf; el bridge baseline decide conversión final y headroom. Las funciones definitivas de pin/unpin, lifecycle y backend requieren acuerdo del coordinador, sin bloqueo en audio.
 
@@ -96,7 +110,7 @@ La razón de avance de posición es:
 
 `step = (Fs_fuente / Fs_salida) * 2^((100 * (dest_midi - root_midi) + dest_cents - root_cents) / 1200)`
 
-`root_cents > 0` significa muestra original más aguda que la raíz; por eso se resta para afinarla. Un control de corrección de reproducción positivo, si el editor lo muestra, debe convertirse al signo inverso al guardar root_cents. Ejemplos verificables: seno 440 Hz, root=69/cents=0, destino69 y Fs iguales da step=1; destino81 da2; destino57 da0.5. Fs_fuente22050/Fs_salida44100 añade factor0.5. Fuente 20 cents aguda en destino raíz requiere factor `2^(-20/1200)`. No sumar corrección dos veces. En unpitched se ignoran root/destino tonal y el paso natural es Fs_fuente/Fs_salida, salvo control de velocidad explícito separado.
+`dest_cents` incluye la afinación de usuario y, si existe, `pitch_cents` del evento: positivo sube la altura objetivo, por eso se suma. Es un concepto distinto de la desviación medida de la fuente. `root_cents > 0` significa muestra original más aguda que la raíz; por eso se resta para afinarla. Un control de corrección de reproducción positivo, si el editor lo muestra, debe convertirse al signo inverso al guardar root_cents. Ejemplos verificables: seno 440 Hz, root=69/cents=0, destino69 y Fs iguales da step=1; destino81 da2; destino57 da0.5. Fs_fuente22050/Fs_salida44100 añade factor0.5. Fuente 20 cents aguda en destino raíz requiere factor `2^(-20/1200)`. No sumar corrección dos veces. En unpitched se ignoran root/destino tonal y el paso natural es Fs_fuente/Fs_salida, salvo control de velocidad explícito separado.
 
 Antes de reservar o escribir se validan tamaño de manifest, todos los tipos/rangos/enums, límites de la sesión, relación de payload/codec/frames, intervalos de loop y operaciones aritméticas. PCM16 mono exige payload útil=2*frame_count más cabecera si el perfil define una; cada contenedor define exactamente qué bytes cuentan. Headers/índices de codec no pueden afirmar offsets fuera del payload ni desbordar tamaño. Campos v1 desconocidos se rechazan en el perfil inicial; extenderlos requiere minor/version negociada, no reinterpretación silenciosa.
 
