@@ -48,4 +48,4 @@ Fixtures: seno y buffers numéricos originales generados en el propio test, sin 
 
 ## Pendientes y siguiente acción
 
-Tras verificar offline: revisión coordinador y regresión baseline. Futuro independiente: antialias, envelopes/note-off, fuente/codec preparada con límites medidos y loops suaves probados; no activarlos unilateralmente. Fuente física/manifest/transferencia permanecen propuestas y responsabilidad coordinada F3. Integración musical y memoria opaca final requieren acuerdo del coordinador. No declarar A09 completo hasta ejecutar tests C; el primer tramo sólo es prototipo offline.
+La CI posterior validó 10 grupos y 215 comprobaciones por compilador, incluida la medición de afinación con tonos sintéticos. La revisión de música comprobó signos, límites y fin del cursor. El próximo tramo incorpora envolvente, note-off y loops suaves, con antialias y medidas de coste pendientes. El manifiesto y la transferencia pertenecen al tramo de persistencia de F3. [Evidencia de ejecución](core-validation.md).

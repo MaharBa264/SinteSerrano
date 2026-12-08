@@ -1,0 +1,22 @@
+Ejecución GitHub Actions 48041885948, job 147393032038, RED de music, resultado success.
+Fragmento de ejecución en ubuntu-24.04, con prefijos de consola retirados.
+
++ git rev-parse HEAD
+fe48886a250139fd3b04d1f254a137bc6578f2da
++ cc --version
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
++ case "$MODULE" in
++ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Isrc/music src/music/ss_music_clock.c src/music/ss_music_scale.c tests/music/test_music.c -o test_red
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
++ expected='ss_music_clock_init(&clock, &tempo, 100u, 700u) == SS_MUSIC_OK'
++ status=0
++ ./test_red
++ status=1
++ cat red.log
+FAIL tests/music/test_music.c:24: ss_music_clock_init(&clock, &tempo, 100u, 700u) == SS_MUSIC_OK
++ test 1 -eq 1
++ grep -F 'ss_music_clock_init(&clock, &tempo, 100u, 700u) == SS_MUSIC_OK' red.log
+FAIL tests/music/test_music.c:24: ss_music_clock_init(&clock, &tempo, 100u, 700u) == SS_MUSIC_OK

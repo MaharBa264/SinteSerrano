@@ -1,11 +1,13 @@
-# Estado — 2026-12-07
+# Estado — 2026-12-08
 
 ## Resultado
-**Fases 0 y 1 concluidas. Siguiente bloque: F2, motor musical.**
-Candidato elegido y fijado: NACHTFAHRT v1.0.2, 5c3d69c4a04421cf4d06390e31eed0bf1271cf92. Auditorías comparan AISLING, ECHOFIELD y Felucca por código, arquitectura, recursos, licencias y brechas; no se fusionaron motores ni se implementó firmware propio.
+**Fases 0 y 1 concluidas. Primer tramo de F2 y F3 verificado en host.**
+NACHTFAHRT v1.0.2 permanece como baseline fijado en `5c3d69c4a04421cf4d06390e31eed0bf1271cf92`. El código propio ya aporta reloj de tempo constante, métricas, escalas y reproducción PCM16 afinada fuera del dispositivo. El adaptador de firmware y la aceptación de las fases 2 y 3 siguen pendientes.
 [ADR-0001](decisions/0001-base-y-limites-de-reutilizacion.md), [auditorías](research/README.md), [baseline F1](BASELINE.md), [validación](research/validation.md).
 
 ## Equipo y entorno
+Dos especialistas implementaron en carpetas aisladas bajo `.local` y publicaron en ramas propias. El coordinador revisó sus cambios, agregó la prueba conjunta y verificó los doce blobs de las entregas al copiarlos a la raíz local. Detalles, comandos, resultados y límites en [verificación A08/A09](research/core-validation.md).
+
 F1: rama codex/f1-baseline desde ec752d6. Orquestador tools/baseline.py y CI unificada verificados; contratos compartidos revisados por music_engine y sample_audio en carpetas aisladas. Los límites de uso interrumpieron entregas; tras restablecerse se reanudaron sin rehacer auditorías. Imagen Emsdk/Python/Pillow y FriBidi fijados por digest/hash; preparación con red y build sin red. CI47961116091 ejecutó beafa4935977ef164c4cdb3295cc8b8fff0c4c2f:24 pruebas Linux sin skips y49 checks requeridos, incluidos32 escenarios. Tres binarios repetidos idénticos; cinco hashes iguales a F0. Evidencia extraída y ZIP verificado en47963307788. Fallos iniciales y correcciones conservados. [Comando único](BUILD.md), [contratos](contracts/README.md), [ADR-0002](decisions/0002-build-y-contratos-f1.md), [evidencia F1](research/f1-validation.md).
 
 Dos subagentes reales: music_engine (A02) y sample_audio (A03). Entregaron en ramas propias vía GitHub API; coordinador revisó informes, repitió smokes y ejecutó CI integrada. Revisiones cruzadas completadas; sin tareas de agentes dejadas corriendo al cerrar el bloque.
@@ -35,8 +37,8 @@ PCB pendiente no bloquea. No se repitió identificación hoy; no hubo escritura 
 | A05 base y ADR | completada | ADR-0001; elección reversible basada en evidencia |
 | A06 baseline/build/tests | completada para F1 | tools/baseline.py, lock schema2, BUILD.md; CI47961116091 |
 | A07 contratos y mapa de extracción | completada para F1 | docs/contracts; extracción funcional incremental en F2/F3, sin refactor prematuro |
-| A08 reloj, escalas y perfiles | siguiente, F2 | música; regresiones deterministas antes de integrar |
-| A09 sampler offline y afinación | siguiente independiente | audio; sin transporte físico ni escritura flash |
+| A08 reloj, escalas y perfiles | reloj de tempo fijo y escalas verificados. Perfiles y retiming pendientes | `codex/a08-music` en `0e27939e1081ad40cd98681abffffcf6d4db283f` |
+| A09 sampler offline y afinación | primer tramo PCM16 verificado. Envolvente, loops y antialias pendientes | `codex/a09-audio` en `1b7a238b88eb05f0f322e9f114a6deaf078b86e7` |
 
 Coordinación: primer commit e20853bce67d6e84c91f00f830fddaef03d21890; consolidación 47b0645047d06b79e63b5883db32a67772acf07b en codex/f0-coordination / develop. Verificados 48 cambios sin borrados, gitlink exacto, 14 blobs de especialistas y 21 documentos sin enlaces locales rotos. [PR borrador #1](https://github.com/MaharBa264/SinteSerrano/pull/1). El cierre documental posterior conserva fuentes/workflows; SHA final en esas refs, sin commit local ni SHA autorreferente inventado.
 
@@ -50,4 +52,4 @@ Se excluyen arte/grabaciones de permiso ambiguo de la identidad de producto. Có
 Dependencias de userspace fijadas; no se afirma hermeticidad del kernel/daemon/red. El submódulo se inicializó y verificó en CI; inicialización local sigue bloqueada por protección de .git. Contratos semánticos acordados; ABI/puente y protocolo físico requieren implementación y pruebas posteriores. CPU/stack/underruns en unidad real requieren medición humana antes de aumentar carga. No declarar1.0 sin pruebas físicas y aprobación musical.
 
 ## Siguiente acción concreta
-Iniciar A08 por reloj determinista, métricas binarias/ternarias, escalas y perfiles, según [MUSIC.md](MUSIC.md) y contratos. A09 puede avanzar en paralelo con fuente inmutable, afinación y pruebas offline según [SAMPLER.md](SAMPLER.md). Confirmar las rutas de especialidad al iniciar: música src/music/** y tests/music/**; audio src/audio/** y tests/audio/**; editor web/editor/** sólo cuando corresponda. El coordinador conserva puente, UI compartida, almacenamiento/HAL y adaptación upstream. No editar concurrentemente el mismo archivo; preservar baseline y cambios locales. Integrar cada tramo pequeño con regresiones y actualizar este estado.
+Continuar F2 con el puente tick/frame por segmentos de tempo y un ledger de notas. Probar primero que un cambio conserva la fase y retima los apagados pendientes sin duplicar los eventos comprometidos. Eso habilita la primera frase con pausa y respuesta y su render. En paralelo, continuar F3 con envolvente y pruebas del loop acotado. Antes de conectar al firmware, agregar fixtures de proyectos con máscaras de escala personalizadas y medir el coste en pi32v2. Ver [MUSIC.md](MUSIC.md), [SAMPLER.md](SAMPLER.md) y los [contratos](contracts/README.md).
