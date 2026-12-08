@@ -172,13 +172,18 @@ ss_bridge_result_t ss_bridge_tempo(ss_bridge_t *bridge, uint64_t tick,
     /* Una actualización del mapa no puede dejar un apagado sin frame. */
     for (size_t i = 0; i < SS_BRIDGE_NOTES; ++i) {
         const ss_bridge_slot_t *slot = &bridge->notes[i];
-        if (slot->id == 0 || slot->note.off_tick < tick) continue;
+        if (slot->id == 0 || slot->live || slot->release_queued || slot->note.off_tick < tick) continue;
         result = frame_from(&next, bridge->sample_rate_hz, slot->note.off_tick, &frame);
         if (result != SS_BRIDGE_OK) return result;
         if (frame == UINT64_MAX) return SS_BRIDGE_OVERFLOW;
     }
     bridge->segments[bridge->segment_count++] = next;
     return SS_BRIDGE_OK;
+}
+
+static bool automatic_lead(ss_bridge_note_t note)
+{
+    return note.origin == SS_BRIDGE_AUTO && note.layer_id == SS_BRIDGE_LEAD;
 }
 
 ss_bridge_result_t ss_bridge_submit(ss_bridge_t *bridge, ss_bridge_note_t note,
@@ -192,6 +197,7 @@ ss_bridge_result_t ss_bridge_submit(ss_bridge_t *bridge, ss_bridge_note_t note,
         note.pitch_midi > 127 || note.velocity == 0 || note.velocity > 127) {
         return SS_BRIDGE_RANGE;
     }
+    if (bridge->manual_lead && automatic_lead(note)) return SS_BRIDGE_SUPPRESSED;
     uint64_t frame;
     ss_bridge_result_t result = ss_bridge_frame(bridge, note.on_tick, &frame);
     if (result != SS_BRIDGE_OK) return result;
@@ -208,6 +214,72 @@ ss_bridge_result_t ss_bridge_submit(ss_bridge_t *bridge, ss_bridge_note_t note,
         return SS_BRIDGE_OK;
     }
     return SS_BRIDGE_CAPACITY;
+}
+
+ss_bridge_result_t ss_bridge_manual_on(ss_bridge_t *bridge, uint8_t pitch_midi,
+                                       uint8_t velocity, uint64_t *note_id)
+{
+    if (!initialized(bridge) || note_id == NULL) return SS_BRIDGE_INVALID;
+    if (pitch_midi > 127 || velocity == 0 || velocity > 127) return SS_BRIDGE_RANGE;
+    /* Reservar un frame emitible también si la tecla se suelta inmediatamente. */
+    if (bridge->last_id == UINT64_MAX || bridge->next_frame >= UINT64_MAX - 1) {
+        return SS_BRIDGE_OVERFLOW;
+    }
+    size_t available = SS_BRIDGE_NOTES;
+    for (size_t i = 0; i < SS_BRIDGE_NOTES; ++i) {
+        const ss_bridge_slot_t *slot = &bridge->notes[i];
+        if (slot->id == 0 || (!bridge->manual_lead && automatic_lead(slot->note) && !slot->started)) {
+            available = i;
+            break;
+        }
+    }
+    if (available == SS_BRIDGE_NOTES) return SS_BRIDGE_CAPACITY;
+
+    if (!bridge->manual_lead) {
+        for (size_t i = 0; i < SS_BRIDGE_NOTES; ++i) {
+            ss_bridge_slot_t *slot = &bridge->notes[i];
+            if (slot->id == 0 || !automatic_lead(slot->note)) continue;
+            if (slot->started) {
+                slot->release_frame = bridge->next_frame;
+                slot->release_queued = true;
+            } else {
+                *slot = (ss_bridge_slot_t){0};
+            }
+        }
+    }
+    bridge->manual_lead = true;
+    bridge->notes[available] = (ss_bridge_slot_t){
+        .note = {.origin = SS_BRIDGE_MANUAL, .layer_id = SS_BRIDGE_LEAD,
+                 .pitch_midi = pitch_midi, .velocity = velocity},
+        .id = ++bridge->last_id, .on_frame = bridge->next_frame, .live = true
+    };
+    *note_id = bridge->last_id;
+    return SS_BRIDGE_OK;
+}
+
+ss_bridge_result_t ss_bridge_manual_off(ss_bridge_t *bridge, uint32_t epoch,
+                                        uint64_t note_id)
+{
+    if (!initialized(bridge) || epoch == 0 || note_id == 0) return SS_BRIDGE_INVALID;
+    if (epoch != bridge->epoch) return SS_BRIDGE_OK;
+    for (size_t i = 0; i < SS_BRIDGE_NOTES; ++i) {
+        ss_bridge_slot_t *slot = &bridge->notes[i];
+        if (slot->id != note_id || !slot->live || slot->release_queued) continue;
+        slot->release_frame = slot->started ? bridge->next_frame : slot->on_frame + 1;
+        slot->release_queued = true;
+        break;
+    }
+    return SS_BRIDGE_OK;
+}
+
+ss_bridge_result_t ss_bridge_manual_finish(ss_bridge_t *bridge)
+{
+    if (!initialized(bridge)) return SS_BRIDGE_INVALID;
+    for (size_t i = 0; i < SS_BRIDGE_NOTES; ++i) {
+        if (bridge->notes[i].live && !bridge->notes[i].release_queued) return SS_BRIDGE_BUSY;
+    }
+    bridge->manual_lead = false;
+    return SS_BRIDGE_OK;
 }
 
 static ss_bridge_event_t event_for(const ss_bridge_slot_t *slot, uint32_t epoch,
@@ -249,17 +321,26 @@ ss_bridge_result_t ss_bridge_commit(ss_bridge_t *bridge, uint32_t frames,
     for (size_t i = 0; i < SS_BRIDGE_NOTES; ++i) {
         const ss_bridge_slot_t *slot = &bridge->notes[i];
         if (slot->id == 0) continue;
-        uint64_t frame;
+        if (end == UINT64_MAX && slot->live && !slot->release_queued) return SS_BRIDGE_OVERFLOW;
+        uint64_t frame = slot->on_frame;
         if (!slot->started) {
-            ss_bridge_result_t result = ss_bridge_frame(bridge, slot->note.on_tick, &frame);
-            if (result != SS_BRIDGE_OK) return result;
+            if (!slot->live) {
+                ss_bridge_result_t result = ss_bridge_frame(bridge, slot->note.on_tick, &frame);
+                if (result != SS_BRIDGE_OK) return result;
+            }
             if (frame < bridge->next_frame) return SS_BRIDGE_LATE;
             if (frame >= end) continue;
             pending[count++] = event_for(slot, bridge->epoch, frame, SS_BRIDGE_ON);
             started |= UINT32_C(1) << i;
         }
-        ss_bridge_result_t result = ss_bridge_frame(bridge, slot->note.off_tick, &frame);
-        if (result != SS_BRIDGE_OK) return result;
+        if (slot->release_queued) {
+            frame = slot->release_frame;
+        } else if (slot->live) {
+            continue;
+        } else {
+            ss_bridge_result_t result = ss_bridge_frame(bridge, slot->note.off_tick, &frame);
+            if (result != SS_BRIDGE_OK) return result;
+        }
         if (frame < bridge->next_frame) return SS_BRIDGE_LATE;
         if (frame >= end) continue;
         pending[count++] = event_for(slot, bridge->epoch, frame, SS_BRIDGE_OFF);

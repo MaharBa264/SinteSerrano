@@ -1,0 +1,106 @@
+GitHub Actions 48188640356, job 147910300237, Ubuntu 24.04.
+Fragmento del paso de pruebas. Se retiraron los prefijos UTC y escapes de terminal.
+
+fb5158a36d8f937210d56203b9ad3993e4427710
+##[group]Removing auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+##[endgroup]
+##[group]Run bash tests/host/run.sh ${HOST_TEST_OPTION:+"$HOST_TEST_OPTION"}
+bash tests/host/run.sh ${HOST_TEST_OPTION:+"$HOST_TEST_OPTION"}
+shell: /usr/bin/bash -e {0}
+env:
+  CC: clang
+  HOST_TEST_OPTION: --sanitize
+  SS_PHRASE_WAV: phrase-preview.wav
+##[endgroup]
+fb5158a36d8f937210d56203b9ad3993e4427710
+Ubuntu clang version 18.1.3 (1ubuntu1)
+Target: x86_64-pc-linux-gnu
+Thread model: posix
+InstalledDir: /usr/bin
++ music=(src/music/ss_music_clock.c src/music/ss_music_scale.c)
++ audio=(src/audio/pcm_source.c src/audio/sample_cursor.c)
++ clang -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/music src/music/ss_music_clock.c src/music/ss_music_scale.c tests/music/test_music.c -o /tmp/tmp.JYvOZSHBLt/test_music
++ /tmp/tmp.JYvOZSHBLt/test_music
+music: PASS (1626354 checks)
++ clang -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/audio src/audio/pcm_source.c src/audio/sample_cursor.c tests/audio/test_audio.c -lm -o /tmp/tmp.JYvOZSHBLt/test_audio
++ /tmp/tmp.JYvOZSHBLt/test_audio
+PASS source_samples
+PASS source_rejects_invalid
+PASS pitch_values
+PASS pitch_rejects_invalid
+PASS render_interpolation_and_end
+PASS render_single_and_skip
+PASS invalid_cursor_silence
+tone midi=69 measured_hz=440.000012 expected_hz=440.000000 frames=44100
+tone midi=81 measured_hz=880.000023 expected_hz=880.000000 frames=22050
+tone midi=57 measured_hz=220.000006 expected_hz=220.000000 frames=88200
+PASS tones_quantitative
+PASS split_blocks_identical
+PASS six_shared_cursors
++ clang -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/music -Isrc/audio src/music/ss_music_clock.c src/music/ss_music_scale.c src/audio/pcm_source.c src/audio/sample_cursor.c tests/host/test_core.c -lm -o /tmp/tmp.JYvOZSHBLt/test_core
+audio: groups=10 assertions=215 failures=0
++ /tmp/tmp.JYvOZSHBLt/test_core
+core: acentos de 3/4 y 6/8, mapeo por grado y PCM 24->48 kHz correctos
++ clang -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/music -Isrc/bridge src/music/ss_music_clock.c src/bridge/ss_bridge.c tests/bridge/test_bridge.c -o /tmp/tmp.JYvOZSHBLt/test_bridge
++ /tmp/tmp.JYvOZSHBLt/test_bridge
+bridge: fase exacta, note-off retimado, orden, reintento y límites correctos
+bridge: control manual, apagados por identidad y prioridad sobre el lead verificados
+bridge: estado host 3112 B, evento 40 B
++ clang -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/music src/music/ss_music_scale.c src/music/ss_music_phrase.c tests/music/test_phrase.c -o /tmp/tmp.JYvOZSHBLt/test_phrase
++ /tmp/tmp.JYvOZSHBLt/test_phrase
+phrase: PASS (132612 checks)
++ clang -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/audio src/audio/pcm_source.c src/audio/sample_cursor.c src/audio/sample_voice.c tests/audio/test_voice.c -lm -o /tmp/tmp.JYvOZSHBLt/test_voice
++ /tmp/tmp.JYvOZSHBLt/test_voice
+PASS envelope_precise_and_off_during_attack
++ live=(src/music/ss_music_scale.c src/music/ss_music_phrase.c src/music/ss_music_live.c)
++ store=src/storage/ss_sample_store.c
++ clang -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/music src/music/ss_music_scale.c src/music/ss_music_phrase.c src/music/ss_music_live.c tests/music/test_live.c -o /tmp/tmp.JYvOZSHBLt/test_live
+PASS instant_and_unheard_off
+PASS hard_loop_interpolation_uses_loop_boundary
+PASS fractional_wrap_greater_than_one
+seam fixture ramp64: hard=1.464843750 smooth16=0.046522141 period=48
+PASS crossfade_reduces_observed_seam_and_shortens_period
+PASS one_shot_and_silent_gain
+PASS invalid_input_and_state_are_safe
+PASS envelope_counter_extremes
+PASS split_blocks_with_off_identical
+voice midi=69 measured=440.000006 expected=440.000000
+voice midi=81 measured=880.000021 expected=880.000000
+voice midi=57 measured=220.000000 expected=220.000000
+PASS tuned_periodic_loop
+voice: groups=10 checks=513 failures=0
++ /tmp/tmp.JYvOZSHBLt/test_live
+live: PASS (513 checks)
++ clang -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/storage src/storage/ss_sample_store.c tests/storage/test_sample_store.c -o /tmp/tmp.JYvOZSHBLt/test_sample_store
++ /tmp/tmp.JYvOZSHBLt/test_sample_store
+PASS crc_and_empty_mount
+PASS publication_keeps_old_reader_exact
+PASS bad_block_and_offsets_do_not_mutate
+PASS payload_corruption_and_abort_preserve_previous
+PASS rejection_before_invalidation
+PASS reader_pin_blocks_reclamation_and_duplicate_release
+PASS reader_capacity_and_reset_session
+PASS cuts_at_each_stage_recover_whole_generation
+PASS first_upload_cut_is_empty_or_new
+PASS corruption_fallback_and_generation_high_water
+PASS generation_and_session_never_wrap
+PASS backend_validation_and_invalid_calls
+store: groups=12 checks=437 failures=0
++ clang -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/music -Isrc/bridge -Isrc/audio -Isrc/storage src/music/ss_music_scale.c src/music/ss_music_phrase.c src/music/ss_music_live.c src/music/ss_music_clock.c src/bridge/ss_bridge.c src/bridge/ss_manual_session.c src/audio/pcm_source.c src/audio/sample_cursor.c src/audio/sample_voice.c src/storage/ss_sample_store.c tests/host/test_f23.c -lm -o /tmp/tmp.JYvOZSHBLt/test_f23
++ /tmp/tmp.JYvOZSHBLt/test_f23
+F2/F3: captura, prioridad manual, respuesta y voces por generación verificadas
+F2/F3: sesión manual 1968 B, almacén en control 336 B, metadatos 80 B (host)
++ clang -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/music -Isrc/audio -Isrc/bridge src/music/ss_music_clock.c src/music/ss_music_scale.c src/audio/pcm_source.c src/audio/sample_cursor.c src/music/ss_music_phrase.c src/audio/sample_voice.c src/bridge/ss_bridge.c tools/render_phrase.c -lm -o /tmp/tmp.JYvOZSHBLt/render_phrase
++ preview=phrase-preview.wav
++ /tmp/tmp.JYvOZSHBLt/render_phrase phrase-preview.wav
+preview: 106334 frames PCM16 mono a 24000 Hz, 6 ataques y 6 apagados, pico 0.5534
++ sha256sum -- phrase-preview.wav
+529474d202310b17aa3ccea141705238824dcea357e821a3920b0329dc0f84ed  phrase-preview.wav
++ rm -f -- /tmp/tmp.JYvOZSHBLt/test_music /tmp/tmp.JYvOZSHBLt/test_audio /tmp/tmp.JYvOZSHBLt/test_core /tmp/tmp.JYvOZSHBLt/test_bridge /tmp/tmp.JYvOZSHBLt/test_phrase /tmp/tmp.JYvOZSHBLt/test_voice /tmp/tmp.JYvOZSHBLt/test_live /tmp/tmp.JYvOZSHBLt/test_sample_store /tmp/tmp.JYvOZSHBLt/test_f23 /tmp/tmp.JYvOZSHBLt/render_phrase /tmp/tmp.JYvOZSHBLt/phrase.wav
++ rmdir -- /tmp/tmp.JYvOZSHBLt

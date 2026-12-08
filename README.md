@@ -2,7 +2,7 @@
 
 Firmware de folklore ambiental generativo para M-VAVE FM-1. Música autónoma, improvisación en escala, paisajes de San Luis y muestras propias convertidas en instrumentos y drones.
 
-Fases 0 y 1 concluidas con NACHTFAHRT v1.0.2 como baseline reproducible. F2 y F3 ya verifican en host reloj musical, escalas, cambios de tempo, respuesta a un motivo y reproducción PCM con bucle. El primer WAV está disponible desde la evidencia de CI. [Estado del desarrollo](docs/STATUS.md).
+Fases 0 y 1 concluidas con NACHTFAHRT v1.0.2 como baseline reproducible. F2 y F3 ya verifican en host captura de frases, respuesta musical, reproducción PCM con bucle y recuperación de muestras en un almacén simulado. El primer WAV está disponible desde la evidencia de CI. [Estado del desarrollo](docs/STATUS.md).
 
 La aplicación web incluye teclado Web MIDI, preparación de WAV y exportación local de composiciones. [Cómo abrirla y alcance de la conexión](docs/COMPANION.md).
 
