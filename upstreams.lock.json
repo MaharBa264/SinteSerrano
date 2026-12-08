@@ -80,7 +80,16 @@
       "build/emu/amb.wasm": "729019241d04b7ac1685ce631f26741e22ac929d9ec339b231bac3bc116b28dd",
       "build/app/amb.wasm": "5177e2d6cdb9a175bc9aafadefd632283ea29536b2e2d36925a12db524367b84"
     },
-    "reproducibility_scope": "Usuariospace e insumos fijados; kernel/daemon Docker no fijados. Red solo durante prepare; build sin red. Sin aceptación física."
+    "reproducibility_scope": "Usuariospace e insumos fijados; kernel/daemon Docker no fijados. Red solo durante prepare; build sin red. Sin aceptación física.",
+    "native": {
+      "name": "libfribidi0",
+      "version": "1.0.13-3build1",
+      "filename": "libfribidi0_1.0.13-3build1_amd64.deb",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/main/f/fribidi/libfribidi0_1.0.13-3build1_amd64.deb",
+      "sha256": "6cd50259d39ce0dfafee2632c6268538e6a02590e77161a133e9683af346dd1d",
+      "library_path": "usr/lib/x86_64-linux-gnu",
+      "method": "Extraer payload verificado; sin dpkg install, apt install ni postinst"
+    }
   },
   "physical_target": {
     "model": "M-VAVE FM-1",

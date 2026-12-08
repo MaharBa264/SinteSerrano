@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 import tarfile
+import tempfile
 import time
 import urllib.parse
 import urllib.request
@@ -55,12 +56,13 @@ def validate_lock(lock):
             if not re.fullmatch(r"[0-9a-f]{40}", sha):
                 raise BaselineError("Commit/arbol debe ser SHA completo")
         paths = [lock["baseline"]["target_path"], b["toolchain"]["directory"],
-                 b["pillow"]["filename"], *b["sdk"]["files"], *b["expected_artifacts"]]
+                 b["pillow"]["filename"], b["native"]["filename"], b["native"]["library_path"],
+                 *b["sdk"]["files"], *b["expected_artifacts"]]
         for path in paths:
             relative_path(path)
-        if "/" in b["pillow"]["filename"] or "/" in b["toolchain"]["directory"]:
+        if "/" in b["pillow"]["filename"] or "/" in b["toolchain"]["directory"] or "/" in b["native"]["filename"]:
             raise BaselineError("Nombre de dependencia no es basename")
-        for digest in [b["toolchain"]["sha256"], b["pillow"]["sha256"],
+        for digest in [b["toolchain"]["sha256"], b["pillow"]["sha256"], b["native"]["sha256"],
                        *b["sdk"]["files"].values(), *b["expected_artifacts"].values()]:
             if not re.fullmatch(r"[0-9a-f]{64}", digest):
                 raise BaselineError("SHA256 invalido")
@@ -68,7 +70,7 @@ def validate_lock(lock):
             raise BaselineError("Imagen debe estar fijada por digest")
         if b["container"]["platform"] != "linux/amd64":
             raise BaselineError("Plataforma de build no soportada")
-        for url in [lock["baseline"]["repository"], b["sdk"]["repository"], b["toolchain"]["url"]]:
+        for url in [lock["baseline"]["repository"], b["sdk"]["repository"], b["toolchain"]["url"], b["native"]["url"]]:
             parsed = urllib.parse.urlsplit(url)
             if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
                 raise BaselineError("Origen requiere HTTPS sin credenciales")
@@ -152,8 +154,21 @@ def save_report(evidence, report, inside):
     return path
 
 
+def evidence_directory(root, relative=None):
+    work = workspace(root)
+    base = child(work, "evidence")
+    if base.is_symlink():
+        raise BaselineError("La base de evidencia no puede ser un enlace")
+    name = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()) + "-" + uuid.uuid4().hex[:8]
+    candidate = child(root, relative) if relative else base / name
+    if not candidate.resolve().is_relative_to(base.resolve()):
+        raise BaselineError("Destino de evidencia invalido")
+    candidate.mkdir(parents=True, exist_ok=True)
+    return candidate
+
+
 def archive_members(tf):
-    members = tf.getmembers()
+    members = [m for m in tf.getmembers() if not (m.isdir() and str(PurePosixPath(m.name)) == ".")]
     if len(members) > 50000 or sum(m.size for m in members) > 2 * 1024**3:
         raise BaselineError("Archivo excede limites de extraccion")
     for m in members:
@@ -179,7 +194,8 @@ def extract_toolchain(archive, dest):
     dest = Path(dest)
     if dest.is_symlink():
         raise BaselineError("Destino tar no puede ser symlink")
-    with tarfile.open(archive, "r:xz") as tf:
+    source = {"fileobj": archive} if hasattr(archive, "read") else {"name": archive}
+    with tarfile.open(mode="r:*", **source) as tf:
         members = archive_members(tf)  # Validar TODO antes de escribir.
         if not dest.exists():
             dest.mkdir(parents=True)
@@ -287,10 +303,23 @@ def prepare(root, lock, evidence, offline=False):
                      "--dest", str(downloads)], root, evidence / "pillow-download.log")
     verify_digest(wheel, b["pillow"]["sha256"])
     extract_wheel(wheel, work / "python")
+    native = b["native"]
+    deb = downloads / native["filename"]
+    download(native["url"], deb, native["sha256"], offline)
+    # Leer datos del .deb; no ejecutar instalacion ni scripts del paquete.
+    with tempfile.TemporaryFile(dir=downloads) as payload:
+        result = subprocess.run(["dpkg-deb", "--fsys-tarfile", str(deb)],
+                                stdout=payload, stderr=subprocess.PIPE)
+        if result.returncode:
+            raise BaselineError("No se pudo leer payload nativo: " + result.stderr.decode(errors="replace"))
+        payload.seek(0)
+        extract_toolchain(payload, work / "native")
     env = os.environ.copy()
     env.update(PYTHONDONTWRITEBYTECODE="1", PYTHONPATH=str(work / "python"),
                AC79_SDK=str(sdk), JIELI_DOCKER="0", CC=b["host_cc"],
                JIELI_TOOLCHAIN=str(work / "toolchain" / b["toolchain"]["directory"]))
+    library = child(work / "native", native["library_path"])
+    env["LD_LIBRARY_PATH"] = ":".join(filter(None, [str(library), env.get("LD_LIBRARY_PATH")]))
     return env
 
 
@@ -309,7 +338,9 @@ def check_suite(log, source):
 def build(root, lock, evidence, report):
     source = verify_source(root, lock)
     env = prepare(root, lock, evidence, offline=True)
-    versions = ("import sys,PIL,platform;print(sys.version);print(PIL.__version__);print(platform.platform())")
+    versions = ("import sys,PIL,platform;from PIL import features;print(sys.version);"
+                "print(PIL.__version__);print(platform.platform());"
+                "print('raqm='+str(features.check_feature('raqm')));assert features.check_feature('raqm')")
     run_command([sys.executable, "-c", versions], root, evidence / "versions-python.log", env)
     for name, command in {"cc": ["cc", "--version"], "node": ["node", "--version"],
                           "emcc": ["emcc", "--version"]}.items():
@@ -358,12 +389,7 @@ def main(argv=None):
             print("Configuracion fijada: OK (sin comprobar checkout/build)")
             return 0
         verify_source(root, lock)
-        work = workspace(root)
-        run_name = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()) + "-" + uuid.uuid4().hex[:8]
-        evidence = child(root, args.evidence) if args.evidence else work / "evidence" / run_name
-        if not evidence.resolve().is_relative_to((work / "evidence").resolve()):
-            raise BaselineError("Destino de evidencia invalido")
-        evidence.mkdir(parents=True, exist_ok=True)
+        evidence = evidence_directory(root, args.evidence)
         report.update(project_commit=git(root, "rev-parse", "HEAD").strip(),
                       upstream_commit=lock["baseline"]["commit"],
                       lock_sha256=digest(root / "upstreams.lock.json"),

@@ -96,6 +96,25 @@ class BaselineTests(unittest.TestCase):
         with self.assertRaises(self.b.BaselineError):
             self.b.validate_lock(lock)
 
+    def test_native_dependency_cannot_be_omitted(self):
+        lock = self.lock()
+        lock["build"].pop("native")
+        with self.assertRaises(self.b.BaselineError):
+            self.b.validate_lock(lock)
+
+    def test_plain_native_payload_with_root_directory_is_supported(self):
+        archive = self.root / "native.tar"
+        with tarfile.open(archive, "w") as tf:
+            root = tarfile.TarInfo(".")
+            root.type = tarfile.DIRTYPE
+            tf.addfile(root)
+            member = tarfile.TarInfo("./usr/lib/data")
+            member.size = 4
+            tf.addfile(member, io.BytesIO(b"safe"))
+        with archive.open("rb") as payload:
+            self.b.extract_toolchain(payload, self.root / "native")
+        self.assertEqual((self.root / "native/usr/lib/data").read_bytes(), b"safe")
+
     def test_host_report_does_not_overwrite_container_report(self):
         inside = self.root / "summary.json"
         inside.write_text('{"result":"pass"}', encoding="utf-8")
@@ -103,6 +122,41 @@ class BaselineTests(unittest.TestCase):
         self.assertNotEqual(path, inside)
         self.assertEqual(json.loads(inside.read_text())["result"], "pass")
         self.assertEqual(json.loads(path.read_text())["result"], "failed")
+
+    def cli_fixture(self):
+        (self.root / "tools").mkdir()
+        (self.root / "requirements").mkdir()
+        (self.root / "upstreams.lock.json").write_text(json.dumps(self.lock()), encoding="utf-8")
+        (self.root / "requirements/baseline.txt").write_text(
+            (ROOT / "requirements/baseline.txt").read_text(), encoding="utf-8")
+        self.b.__file__ = str(self.root / "tools/baseline.py")
+        self.b.verify_source = lambda *args: self.root / "third_party/nachtfahrt"
+        self.b.git = lambda *args: "a" * 40
+
+    def test_rejected_evidence_destination_is_not_overwritten(self):
+        self.cli_fixture()
+        (self.root / "docs").mkdir()
+        report = self.root / "docs/invocation.json"
+        report.write_text("preserve", encoding="utf-8")
+        self.assertEqual(self.b.main(["check", "--evidence", "docs"]), 1)
+        self.assertEqual(report.read_text(), "preserve")
+
+    @unittest.skipIf(os.name == "nt", "symlink de directorio se comprueba en CI Linux")
+    def test_evidence_symlink_cannot_redirect_reports(self):
+        self.cli_fixture()
+        (self.root / ".baseline").mkdir()
+        outside = self.root / "outside"
+        outside.mkdir()
+        (self.root / ".baseline/evidence").symlink_to(outside, target_is_directory=True)
+        self.assertEqual(self.b.main(["check"]), 1)
+        self.assertEqual(list(outside.iterdir()), [])
+
+    def test_failed_evidence_directory_creation_does_not_mask_error(self):
+        self.cli_fixture()
+        (self.root / ".baseline").mkdir()
+        (self.root / ".baseline/evidence").write_text("preserve")
+        self.assertEqual(self.b.main(["check"]), 1)
+        self.assertEqual((self.root / ".baseline/evidence").read_text(), "preserve")
 
     def test_wheel_traversal_rejected_before_writing(self):
         archive = self.root / "dependency.whl"
