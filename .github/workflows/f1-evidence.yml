@@ -1,0 +1,39 @@
+name: Lectura de evidencia F1
+on:
+  push:
+    branches: ["codex/f1-baseline"]
+    paths: [".github/workflows/f1-evidence.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Leer artefacto por ID y verificar ZIP
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: MaharBa264/SinteSerrano
+        run: |
+          mkdir -p .baseline
+          gh api repos/MaharBa264/SinteSerrano/actions/artifacts/16125180121/zip > .baseline/evidence.zip
+          echo '609aa90906693e2c198fe04b449eb8ee23420c6d6aaf822951e7ec2217c68b53  .baseline/evidence.zip' | sha256sum --check -
+          python3 - <<'PY'
+          import json, zipfile
+          from pathlib import PurePosixPath
+          wanted = {"summary.json", "invocation.json", "suite.log", "firmware-first.log",
+                    "firmware-repeat.log", "versions-python.log", "versions-cc.log", "versions-emcc.log"}
+          with zipfile.ZipFile(".baseline/evidence.zip") as archive:
+              print("FILES", json.dumps(archive.namelist()))
+              for name in archive.namelist():
+                  if PurePosixPath(name).name in wanted:
+                      data = archive.read(name)
+                      if len(data) > 5_000_000:
+                          raise RuntimeError("Log excesivo")
+                      print("F1_FILE_BEGIN " + name)
+                      print(data.decode("utf-8"))
+                      print("F1_FILE_END " + name)
+          PY

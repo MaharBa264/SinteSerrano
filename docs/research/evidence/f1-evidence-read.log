@@ -1,0 +1,363 @@
+﻿2026-12-08T01:31:49.3046585Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {ed2bd58d-d809-4519-ad8d-7e3572e6324b}
+Region: us-west-2
+Cloud: AWS
+##[endgroup]
+##[group]Operating System
+Ubuntu
+24.04.5
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-24.04
+Version: 20261129.29.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Actions: read
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Complete job name: evidence
+##[group]Run mkdir -p .baseline
+mkdir -p .baseline
+gh api repos/MaharBa264/SinteSerrano/actions/artifacts/16125180121/zip > .baseline/evidence.zip
+echo '609aa90906693e2c198fe04b449eb8ee23420c6d6aaf822951e7ec2217c68b53  .baseline/evidence.zip' | sha256sum --check -
+python3 - <<'PY'
+import json, zipfile
+from pathlib import PurePosixPath
+wanted = {"summary.json", "invocation.json", "suite.log", "firmware-first.log",
+          "firmware-repeat.log", "versions-python.log", "versions-cc.log", "versions-emcc.log"}
+with zipfile.ZipFile(".baseline/evidence.zip") as archive:
+    print("FILES", json.dumps(archive.namelist()))
+    for name in archive.namelist():
+        if PurePosixPath(name).name in wanted:
+            data = archive.read(name)
+            if len(data) > 5_000_000:
+                raise RuntimeError("Log excesivo")
+            print("F1_FILE_BEGIN " + name)
+            print(data.decode("utf-8"))
+            print("F1_FILE_END " + name)
+PY
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  GH_TOKEN: ***
+  GH_REPO: MaharBa264/SinteSerrano
+##[endgroup]
+.baseline/evidence.zip: OK
+FILES ["20261208T011622Z-2649ba44/container-all.log", "20261208T011622Z-2649ba44/container-prepare.log", "20261208T011622Z-2649ba44/docker-pull.log", "20261208T011622Z-2649ba44/firmware-first.log", "20261208T011622Z-2649ba44/firmware-repeat.log", "20261208T011622Z-2649ba44/invocation.json", "20261208T011622Z-2649ba44/pillow-download.log", "20261208T011622Z-2649ba44/sdk-clone.log", "20261208T011622Z-2649ba44/suite.log", "20261208T011622Z-2649ba44/summary.json", "20261208T011622Z-2649ba44/versions-cc.log", "20261208T011622Z-2649ba44/versions-emcc.log", "20261208T011622Z-2649ba44/versions-node.log", "20261208T011622Z-2649ba44/versions-python.log"]
+F1_FILE_BEGIN 20261208T011622Z-2649ba44/firmware-first.log
+command=["/usr/bin/python3", "tools/build.py"]
+cwd=/work/third_party/nachtfahrt
+font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 7005 B
+font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 8576 B
+font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 8752 B
+font M: BarlowSemiCondensed-SemiBold.ttf 23px h 24, digit adv 12, 11832 B
+font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 28800 B
+font C: BarlowSemiCondensed-Bold.ttf 20px h 21, digit adv 10, 13860 B
+font set barlow: 80468 B (approx)
+words: 41 own + 51 common -> /work/third_party/nachtfahrt/web/words/6b89770e6b.json (2091 B)
+loader: image 8052 B at 0x1c0a800, bss end 0x1c0f548
+loader: ota.bin 6695 B
+  ok    .ram_text: 1000 insns, no calls
+  ok    no soft-double routines (single-precision FPU only)
+  ok    image 429508 B; RAM .data+.bss 80052 B of 98304; pool 289264 B of 344064
+  ok    register access: hal/ only (src/, loader/ clean)
+app      /work/third_party/nachtfahrt/build/amb.bin  429508 B
+loader   /work/third_party/nachtfahrt/build/loader/ota.bin  6695 B
+package  /work/third_party/nachtfahrt/build/amb.fwsc  609851 B, identity FM-1_197000000
+
+exit_code=0
+
+F1_FILE_END 20261208T011622Z-2649ba44/firmware-first.log
+F1_FILE_BEGIN 20261208T011622Z-2649ba44/firmware-repeat.log
+command=["/usr/bin/python3", "tools/build.py"]
+cwd=/work/third_party/nachtfahrt
+font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 7005 B
+font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 8576 B
+font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 8752 B
+font M: BarlowSemiCondensed-SemiBold.ttf 23px h 24, digit adv 12, 11832 B
+font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 28800 B
+font C: BarlowSemiCondensed-Bold.ttf 20px h 21, digit adv 10, 13860 B
+font set barlow: 80468 B (approx)
+words: 41 own + 51 common -> /work/third_party/nachtfahrt/web/words/6b89770e6b.json (2091 B)
+loader: image 8052 B at 0x1c0a800, bss end 0x1c0f548
+loader: ota.bin 6695 B
+  ok    .ram_text: 1000 insns, no calls
+  ok    no soft-double routines (single-precision FPU only)
+  ok    image 429508 B; RAM .data+.bss 80052 B of 98304; pool 289264 B of 344064
+  ok    register access: hal/ only (src/, loader/ clean)
+app      /work/third_party/nachtfahrt/build/amb.bin  429508 B
+loader   /work/third_party/nachtfahrt/build/loader/ota.bin  6695 B
+package  /work/third_party/nachtfahrt/build/amb.fwsc  609851 B, identity FM-1_197000000
+
+exit_code=0
+
+F1_FILE_END 20261208T011622Z-2649ba44/firmware-repeat.log
+F1_FILE_BEGIN 20261208T011622Z-2649ba44/invocation.json
+{
+  "result": "pass",
+  "action": "all",
+  "project_commit": "beafa4935977ef164c4cdb3295cc8b8fff0c4c2f",
+  "upstream_commit": "5c3d69c4a04421cf4d06390e31eed0bf1271cf92",
+  "lock_sha256": "df0525ac2dd71f87a2c6a8e0e69e5cfe858c65f0fc462863982759d8bc4c2cdf",
+  "container": {
+    "image": "emscripten/emsdk@sha256:fb7864e398acfda863dfcea78b8bc8adad359fa60c6a0bbeb845931de64aa68a",
+    "platform": "linux/amd64",
+    "python": "3.12.3",
+    "cc": "13.3.0",
+    "emcc": "6.0.13"
+  },
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "omissions": [
+    "Sin paquetes stock V15/V16",
+    "Sin hardware ni escucha humana",
+    "Sin voz opcional fm1-reader; pruebas WASM en Node"
+  ],
+  "checks": [
+    "amb",
+    "app",
+    "emu",
+    "encoder",
+    "fastmath",
+    "flash-wait",
+    "golden",
+    "host-build",
+    "installer",
+    "ota-entry",
+    "ota-identity",
+    "rescue",
+    "scenario-blackkeys",
+    "scenario-choir",
+    "scenario-chords",
+    "scenario-crash",
+    "scenario-ddshift",
+    "scenario-effects",
+    "scenario-first",
+    "scenario-fmvoices",
+    "scenario-foreign",
+    "scenario-forget",
+    "scenario-homesel",
+    "scenario-layout",
+    "scenario-leadkeys",
+    "scenario-leadrelease",
+    "scenario-leadtheme",
+    "scenario-mainscreen",
+    "scenario-masters",
+    "scenario-midilead",
+    "scenario-motion",
+    "scenario-movedot",
+    "scenario-nudge",
+    "scenario-octsel",
+    "scenario-orphans",
+    "scenario-pages",
+    "scenario-pattern",
+    "scenario-perform",
+    "scenario-pieces",
+    "scenario-pluck",
+    "scenario-reader",
+    "scenario-ring",
+    "scenario-s2oct",
+    "scenario-scale",
+    "seq",
+    "storage",
+    "trs",
+    "uac",
+    "update-loader"
+  ],
+  "artifacts": {
+    "build/amb.bin": "22ecdc8398adb324d2d3551cf4b39ea4d535e827c619a468f9a9bc185d073a81",
+    "build/loader/ota.bin": "fc0f11b78db561354c46ebee5aa756fb77a43879cabc5131d151d019aa1b8e7e",
+    "build/amb.fwsc": "44352236e0da1a3467f7fcf645194332bd3d96aae2ce4fbad04ff66dbd566b32",
+    "build/emu/amb.wasm": "729019241d04b7ac1685ce631f26741e22ac929d9ec339b231bac3bc116b28dd",
+    "build/app/amb.wasm": "5177e2d6cdb9a175bc9aafadefd632283ea29536b2e2d36925a12db524367b84"
+  },
+  "repeat_identical": true
+}
+
+F1_FILE_END 20261208T011622Z-2649ba44/invocation.json
+F1_FILE_BEGIN 20261208T011622Z-2649ba44/suite.log
+command=["bash", "tests/run_tests.sh"]
+cwd=/work/third_party/nachtfahrt
+  ok   fastmath
+  ok   encoder
+  ok   uac
+  ok   trs
+  ok   amb
+  ok   golden
+  ok   seq
+  ok   storage
+  ok   flash-wait
+  ok   ota-identity
+  ok   ota-entry
+  ok   update-loader
+  ok   installer
+  ok   rescue
+  ok   host-build
+  ok   emu
+  ok   app
+  ok   scenario-blackkeys
+  ok   scenario-choir
+  ok   scenario-chords
+  ok   scenario-crash
+  ok   scenario-ddshift
+  ok   scenario-effects
+  ok   scenario-first
+  ok   scenario-fmvoices
+  ok   scenario-foreign
+  ok   scenario-forget
+  ok   scenario-homesel
+  ok   scenario-layout
+  ok   scenario-leadkeys
+  ok   scenario-leadrelease
+  ok   scenario-leadtheme
+  ok   scenario-mainscreen
+  ok   scenario-masters
+  ok   scenario-midilead
+  ok   scenario-motion
+  ok   scenario-movedot
+  ok   scenario-nudge
+  ok   scenario-octsel
+  ok   scenario-orphans
+  ok   scenario-pages
+  ok   scenario-pattern
+  ok   scenario-perform
+  ok   scenario-pieces
+  ok   scenario-pluck
+  ok   scenario-reader
+  ok   scenario-ring
+  ok   scenario-s2oct
+  ok   scenario-scale
+all tests passed
+
+exit_code=0
+
+F1_FILE_END 20261208T011622Z-2649ba44/suite.log
+F1_FILE_BEGIN 20261208T011622Z-2649ba44/summary.json
+{
+  "result": "pass",
+  "action": "all",
+  "project_commit": "beafa4935977ef164c4cdb3295cc8b8fff0c4c2f",
+  "upstream_commit": "5c3d69c4a04421cf4d06390e31eed0bf1271cf92",
+  "lock_sha256": "df0525ac2dd71f87a2c6a8e0e69e5cfe858c65f0fc462863982759d8bc4c2cdf",
+  "container": {
+    "image": "emscripten/emsdk@sha256:fb7864e398acfda863dfcea78b8bc8adad359fa60c6a0bbeb845931de64aa68a",
+    "platform": "linux/amd64",
+    "python": "3.12.3",
+    "cc": "13.3.0",
+    "emcc": "6.0.13"
+  },
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "omissions": [
+    "Sin paquetes stock V15/V16",
+    "Sin hardware ni escucha humana",
+    "Sin voz opcional fm1-reader; pruebas WASM en Node"
+  ],
+  "checks": [
+    "amb",
+    "app",
+    "emu",
+    "encoder",
+    "fastmath",
+    "flash-wait",
+    "golden",
+    "host-build",
+    "installer",
+    "ota-entry",
+    "ota-identity",
+    "rescue",
+    "scenario-blackkeys",
+    "scenario-choir",
+    "scenario-chords",
+    "scenario-crash",
+    "scenario-ddshift",
+    "scenario-effects",
+    "scenario-first",
+    "scenario-fmvoices",
+    "scenario-foreign",
+    "scenario-forget",
+    "scenario-homesel",
+    "scenario-layout",
+    "scenario-leadkeys",
+    "scenario-leadrelease",
+    "scenario-leadtheme",
+    "scenario-mainscreen",
+    "scenario-masters",
+    "scenario-midilead",
+    "scenario-motion",
+    "scenario-movedot",
+    "scenario-nudge",
+    "scenario-octsel",
+    "scenario-orphans",
+    "scenario-pages",
+    "scenario-pattern",
+    "scenario-perform",
+    "scenario-pieces",
+    "scenario-pluck",
+    "scenario-reader",
+    "scenario-ring",
+    "scenario-s2oct",
+    "scenario-scale",
+    "seq",
+    "storage",
+    "trs",
+    "uac",
+    "update-loader"
+  ],
+  "artifacts": {
+    "build/amb.bin": "22ecdc8398adb324d2d3551cf4b39ea4d535e827c619a468f9a9bc185d073a81",
+    "build/loader/ota.bin": "fc0f11b78db561354c46ebee5aa756fb77a43879cabc5131d151d019aa1b8e7e",
+    "build/amb.fwsc": "44352236e0da1a3467f7fcf645194332bd3d96aae2ce4fbad04ff66dbd566b32",
+    "build/emu/amb.wasm": "729019241d04b7ac1685ce631f26741e22ac929d9ec339b231bac3bc116b28dd",
+    "build/app/amb.wasm": "5177e2d6cdb9a175bc9aafadefd632283ea29536b2e2d36925a12db524367b84"
+  },
+  "repeat_identical": true
+}
+
+F1_FILE_END 20261208T011622Z-2649ba44/summary.json
+F1_FILE_BEGIN 20261208T011622Z-2649ba44/versions-cc.log
+command=["cc", "--version"]
+cwd=/work
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+
+exit_code=0
+
+F1_FILE_END 20261208T011622Z-2649ba44/versions-cc.log
+F1_FILE_BEGIN 20261208T011622Z-2649ba44/versions-emcc.log
+command=["emcc", "--version"]
+cwd=/work
+emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a)
+Copyright (C) 2026 the Emscripten authors (see AUTHORS.txt)
+This is free and open source software under the MIT license.
+There is NO warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+
+exit_code=0
+
+F1_FILE_END 20261208T011622Z-2649ba44/versions-emcc.log
+F1_FILE_BEGIN 20261208T011622Z-2649ba44/versions-python.log
+command=["/usr/bin/python3", "-c", "import sys,PIL,platform;from PIL import features;print(sys.version);print(PIL.__version__);print(platform.platform());print('raqm='+str(features.check_feature('raqm')));assert features.check_feature('raqm')"]
+cwd=/work
+3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]
+12.0.0
+Linux-7.0.0-1020-azure-x86_64-with-glibc2.39
+raqm=True
+
+exit_code=0
+
+F1_FILE_END 20261208T011622Z-2649ba44/versions-python.log
+Cleaning up orphan processes

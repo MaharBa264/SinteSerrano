@@ -2,7 +2,9 @@
 
 Firmware de folklore ambiental generativo para M-VAVE FM-1. Música autónoma, improvisación en escala, paisajes de San Luis y muestras propias convertidas en instrumentos y drones.
 
-Estado: fase 0 concluida y fase 1 iniciada. NACHTFAHRT v1.0.2 fijado como baseline; compilación de aplicación/paquete pi32v2, suite host con 32 escenarios y pruebas WASM verificadas en CI. F1 sigue abierto por contratos y cierre reproducible. Todavía no hay firmware propio validado ni release.
+Estado: fases 0 y 1 concluidas. NACHTFAHRT v1.0.2 fijado como baseline, comando reproducible y contratos música/audio acordados. CI verifica firmware/paquete pi32v2,49 checks con32 escenarios y WASM, sin cambiar comportamiento upstream. Sigue el motor musical de F2; todavía no hay firmware propio validado ni release.
+
+Build: [instrucciones y límites](docs/BUILD.md). Comando único: python3 tools/baseline.py all, con Docker Linux amd64 y submódulo inicializado. [Evidencia F1](docs/research/f1-validation.md).
 
 Consultar [estado y siguiente acción](docs/STATUS.md), [auditorías](docs/research/README.md) y [decisión de base](docs/decisions/0001-base-y-limites-de-reutilizacion.md). Hardware objetivo identificado previamente por el propietario: UC25HQ80, JEDEC 0xB36014, 1 MiB; capacidad total y espacio utilizable se documentan por separado.
 

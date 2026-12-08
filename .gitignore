@@ -1,3 +1,4 @@
 .audit/
 .local/
+.baseline/
 __pycache__/
