@@ -1,0 +1,46 @@
+Ejecución GitHub Actions 48041885948, job 147393032792, RED de audio, resultado success.
+Fragmento de ejecución en ubuntu-24.04, con prefijos de consola retirados.
+
++ git rev-parse HEAD
+52476fc2d5ad2ff889b042bfa63b98683cbd9342
++ cc --version
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
++ case "$MODULE" in
++ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Isrc/audio src/audio/pcm_source.c src/audio/sample_cursor.c tests/audio/test_audio.c -lm -o test_red
++ expected='ss_pcm_source_init(&s, pcm, 3, 22050) == SS_AUDIO_OK'
++ status=0
++ ./test_red
++ status=1
++ cat red.log
+FAIL tests/audio/test_audio.c:32: ss_pcm_source_init(&s, pcm, 3, 22050) == SS_AUDIO_OK
+FAIL source_samples
+FAIL tests/audio/test_audio.c:54: ss_pcm_source_init(&s, pcm, (uint64_t)(SIZE_MAX / sizeof(int16_t)) + 1, 44100) == SS_AUDIO_RANGE
+FAIL tests/audio/test_audio.c:58: ss_pcm_source_init(&s, pcm, 1, 44100) == SS_AUDIO_OK
+FAIL source_rejects_invalid
+FAIL tests/audio/test_audio.c:70: ss_sample_step(44100, 44100, &p, &step) == SS_AUDIO_OK
+FAIL pitch_values
+FAIL tests/audio/test_audio.c:117: ss_sample_step(1, 65, &p, &step) == SS_AUDIO_RANGE && step == 0.0
+FAIL tests/audio/test_audio.c:118: ss_sample_step(5, 1, &p, &step) == SS_AUDIO_RANGE
+FAIL tests/audio/test_audio.c:119: ss_sample_step(1, 64, &p, &step) == SS_AUDIO_OK && step == 1.0 / 64.0
+FAIL tests/audio/test_audio.c:120: ss_sample_step(4, 1, &p, &step) == SS_AUDIO_OK && step == 4.0
+FAIL pitch_rejects_invalid
+FAIL tests/audio/test_audio.c:131: ss_pcm_source_init(&s, pcm, 2, 22050) == SS_AUDIO_OK
+FAIL render_interpolation_and_end
++ test 1 -eq 1
+FAIL tests/audio/test_audio.c:152: ss_pcm_source_init(&s, pcm, 1, 22050) == SS_AUDIO_OK
++ grep -F 'ss_pcm_source_init(&s, pcm, 3, 22050) == SS_AUDIO_OK' red.log
+FAIL render_single_and_skip
+FAIL tests/audio/test_audio.c:175: ss_pcm_source_init(&s, pcm, 2, 44100) == SS_AUDIO_OK
+FAIL invalid_cursor_silence
+FAIL tests/audio/test_audio.c:240: ss_pcm_source_init(&s, tone_pcm, 22050, 22050) == SS_AUDIO_OK
+FAIL tones_quantitative
+FAIL tests/audio/test_audio.c:274: ss_pcm_source_init(&s, tone_pcm, 22050, 22050) == SS_AUDIO_OK
+FAIL split_blocks_identical
+FAIL tests/audio/test_audio.c:298: ss_pcm_source_init(&s, pcm, 8, 44100) == SS_AUDIO_OK
+FAIL six_shared_cursors
+audio: groups=10 assertions=35 failures=14
+FAIL tests/audio/test_audio.c:32: ss_pcm_source_init(&s, pcm, 3, 22050) == SS_AUDIO_OK

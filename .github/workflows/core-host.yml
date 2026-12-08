@@ -1,0 +1,36 @@
+name: Motor y sampler en host
+on:
+  push:
+    branches: ["codex/f2-core", "develop"]
+    paths: ["src/music/**", "src/audio/**", "tests/music/**", "tests/audio/**", "tests/host/**", ".github/workflows/core-host.yml"]
+  pull_request:
+    paths: ["src/music/**", "src/audio/**", "tests/music/**", "tests/audio/**", "tests/host/**", ".github/workflows/core-host.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: core-host-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: gcc
+            option: ''
+          - compiler: clang
+            option: --sanitize
+    name: C11 en ${{ matrix.compiler }}
+    steps:
+      - name: Obtener fuentes del proyecto
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compilar y comprobar los dos módulos
+        env:
+          CC: ${{ matrix.compiler }}
+          HOST_TEST_OPTION: ${{ matrix.option }}
+        run: bash tests/host/run.sh ${HOST_TEST_OPTION:+"$HOST_TEST_OPTION"}

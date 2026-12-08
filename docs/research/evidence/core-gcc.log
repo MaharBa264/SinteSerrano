@@ -1,0 +1,47 @@
+Ejecución GitHub Actions 48041793655, job 147392714056, C11 en gcc, resultado success.
+Fragmento de ejecución en ubuntu-24.04, con prefijos de consola retirados.
+
+8f4e0e6493f2dd713390d12c029d6cd9200248b4
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+bash tests/host/run.sh ${HOST_TEST_OPTION:+"$HOST_TEST_OPTION"}
+shell: /usr/bin/bash -e {0}
+env:
+  CC: gcc
+  HOST_TEST_OPTION: 
+8f4e0e6493f2dd713390d12c029d6cd9200248b4
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
++ music=(src/music/ss_music_clock.c src/music/ss_music_scale.c)
++ audio=(src/audio/pcm_source.c src/audio/sample_cursor.c)
++ gcc -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O2 -Isrc/music src/music/ss_music_clock.c src/music/ss_music_scale.c tests/music/test_music.c -o /tmp/tmp.Lo0zgFdP6h/test_music
++ /tmp/tmp.Lo0zgFdP6h/test_music
+music: PASS (1626354 checks)
++ gcc -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O2 -Isrc/audio src/audio/pcm_source.c src/audio/sample_cursor.c tests/audio/test_audio.c -lm -o /tmp/tmp.Lo0zgFdP6h/test_audio
++ /tmp/tmp.Lo0zgFdP6h/test_audio
+PASS source_samples
+PASS source_rejects_invalid
+PASS pitch_values
+PASS pitch_rejects_invalid
+PASS render_interpolation_and_end
+PASS render_single_and_skip
+PASS invalid_cursor_silence
+tone midi=69 measured_hz=440.000012 expected_hz=440.000000 frames=44100
+tone midi=81 measured_hz=880.000023 expected_hz=880.000000 frames=22050
+tone midi=57 measured_hz=220.000006 expected_hz=220.000000 frames=88200
+PASS tones_quantitative
+PASS split_blocks_identical
+PASS six_shared_cursors
+audio: groups=10 assertions=215 failures=0
++ gcc -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O2 -Isrc/music -Isrc/audio src/music/ss_music_clock.c src/music/ss_music_scale.c src/audio/pcm_source.c src/audio/sample_cursor.c tests/host/test_core.c -lm -o /tmp/tmp.Lo0zgFdP6h/test_core
++ /tmp/tmp.Lo0zgFdP6h/test_core
+core: acentos de 3/4 y 6/8, mapeo por grado y PCM 24->48 kHz correctos
++ rm -f -- /tmp/tmp.Lo0zgFdP6h/test_music /tmp/tmp.Lo0zgFdP6h/test_audio /tmp/tmp.Lo0zgFdP6h/test_core
++ rmdir -- /tmp/tmp.Lo0zgFdP6h
