@@ -4,6 +4,8 @@ Firmware de folklore ambiental generativo para M-VAVE FM-1. Música autónoma, i
 
 Fases 0 y 1 concluidas con NACHTFAHRT v1.0.2 como baseline reproducible. F2 y F3 ya verifican en host reloj musical, escalas, cambios de tempo, respuesta a un motivo y reproducción PCM con bucle. El primer WAV está disponible desde la evidencia de CI. [Estado del desarrollo](docs/STATUS.md).
 
+La aplicación web incluye teclado Web MIDI, preparación de WAV y exportación local de composiciones. [Cómo abrirla y alcance de la conexión](docs/COMPANION.md).
+
 Build: [instrucciones y límites](docs/BUILD.md). Comando único: python3 tools/baseline.py all, con Docker Linux amd64 y submódulo inicializado. [Evidencia F1](docs/research/f1-validation.md).
 
 Consultar [estado y siguiente acción](docs/STATUS.md), [auditorías](docs/research/README.md) y [decisión de base](docs/decisions/0001-base-y-limites-de-reutilizacion.md). Hardware objetivo identificado previamente por el propietario: UC25HQ80, JEDEC 0xB36014, 1 MiB; capacidad total y espacio utilizable se documentan por separado.

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>SinteSerrano · Aplicación para FM‑1</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <span class="device">M‑VAVE FM‑1</span>
+      <h1>SinteSerrano</h1>
+    </header>
+    <section class="panel" aria-labelledby="play-title">
+      <div class="panel-heading">
+        <h2 id="play-title">Tocar el FM‑1</h2>
+        <button id="enable-midi" type="button" class="primary">Habilitar MIDI</button>
+      </div>
+      <div class="routing">
+        <label>Salida MIDI
+          <select id="midi-output" disabled><option value="">Elegí una salida</option></select>
+        </label>
+        <label>Canal
+          <select id="midi-channel" disabled></select>
+        </label>
+        <button id="release" type="button" disabled>Soltar notas</button>
+      </div>
+      <p id="midi-status" class="status" role="status">Conectá el FM‑1 por USB o emparejá BLE MIDI en el sistema.</p>
+      <div id="keyboard" class="keyboard" role="group" aria-label="Teclado cromático" tabindex="0"></div>
+      <p id="key-help" class="hint">Tocá con el mouse, la pantalla o las letras indicadas. El sonido sale del instrumento.</p>
+    </section>
+    <div class="library">
+      <section class="panel" aria-labelledby="sample-title">
+        <h2 id="sample-title">Samples</h2>
+        <label class="file-label">Abrir WAV PCM16
+          <input id="wave-file" type="file" accept=".wav,audio/wav,audio/x-wav">
+        </label>
+        <p class="hint">Podés preparar un WAV mono. El envío al FM‑1 requiere soporte en el firmware.</p>
+        <p id="wave-status" class="status" role="status"></p>
+        <button id="wave-download" type="button" disabled>Descargar WAV mono</button>
+      </section>
+      <section class="panel" aria-labelledby="composition-title">
+        <h2 id="composition-title">Composiciones</h2>
+        <label class="file-label">Abrir composición SinteSerrano
+          <input id="song-file" type="file" accept=".json,application/json">
+        </label>
+        <p class="hint">Exportá un archivo local o el ejemplo. La lectura desde el FM‑1 requiere soporte en el firmware.</p>
+        <p id="song-status" class="status" role="status"></p>
+        <div class="actions">
+          <button id="song-demo" type="button">Cargar ejemplo</button>
+          <button id="song-json" type="button" disabled>Descargar JSON</button>
+          <button id="song-midi" type="button" disabled>Descargar MIDI</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
