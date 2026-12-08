@@ -1,0 +1,48 @@
+name: Dependencia tipografica F1
+on:
+  push:
+    branches: ["codex/f1-baseline"]
+    paths: [".github/workflows/f1-native.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Diagnosticar RAQM sin instalar paquetes
+        shell: bash
+        run: |
+          mkdir -p .baseline/evidence
+          cp requirements/baseline.txt .baseline/requirements.txt
+          image=emscripten/emsdk@sha256:fb7864e398acfda863dfcea78b8bc8adad359fa60c6a0bbeb845931de64aa68a
+          docker pull --platform linux/amd64 "$image"
+          docker run --rm --platform linux/amd64 -v "$PWD/.baseline:/work" -w /work "$image" bash -c '
+            set -e
+            python3 -m pip download --only-binary=:all: --no-deps --require-hashes -r /work/requirements.txt -d /work/wheels
+            sha256sum /work/wheels/*.whl
+            python3 -m zipfile -e /work/wheels/*.whl /work/python
+            PYTHONPATH=/work/python python3 -c "from PIL import features; print(features.get_supported_features()); print(features.check_feature(\"raqm\"))" | tee /work/evidence/raqm-before.txt
+            ldd /work/python/PIL/_imagingft*.so | tee /work/evidence/pillow-ldd.txt
+            apt-get update -qq
+            mkdir -p /work/native-debs
+            cd /work/native-debs
+            apt-get --print-uris download libfribidi0 | tee /work/evidence/native-url.txt
+            apt-get download libfribidi0
+            sha256sum *.deb | tee /work/evidence/native.sha256
+            dpkg-deb --info *.deb | tee /work/evidence/native-info.txt
+            dpkg-deb --extract *.deb /work/native
+            cp /work/native/usr/share/doc/libfribidi0/copyright /work/evidence/native-copyright.txt
+            LD_LIBRARY_PATH=/work/native/usr/lib/x86_64-linux-gnu PYTHONPATH=/work/python python3 -c "from PIL import features; print(features.check_feature(\"raqm\")); assert features.check_feature(\"raqm\")" | tee /work/evidence/raqm-after.txt
+          '
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: f1-native-inventory
+          path: .baseline/evidence
+          include-hidden-files: true
+          retention-days: 14
