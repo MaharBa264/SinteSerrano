@@ -17,8 +17,8 @@ Estéreo se mezcla como `Math.trunc((L+R)/2)`: promedio con acumulador Number ex
 
 1. [x] Definir API y tests con fixtures RIFF independientes, antes de implementación.
 2. [x] Ejecutar Node rojo real con stubs; conservar SHA/salida.
-3. [ ] Implementar parser acotado y encoder puro; ejecutar suite verde.
-4. [ ] Revisar tipos/rangos/copia, publicar sólo tres rutas propias y entregar SHA/evidencia.
+3. [x] Implementar parser acotado y encoder puro; ejecutar suite verde.
+4. [x] Revisar tipos/rangos/copia; paquete de tres rutas propias para rama de entrega. Integración UI a cargo del coordinador.
 
 Casos: mono/extremos/endianness, downmix incluyendo sumas impares negativas, vistas con offset y copia, chunks desconocidos/paridad/orden, todos los prefijos truncados, cabeceras y tamaños corruptos, chunks duplicados/ausentes, codecs/bits/canales/rates/align/byterate, data vacío/incompleto, tipos/memoria compartida, límites de bytes/frames/chunks, vector de encoding literal y roundtrip, tasa sin cambios. Fixtures sintéticos, sin audio privado.
 
@@ -28,7 +28,7 @@ Casos: mono/extremos/endianness, downmix incluyendo sumas impares negativas, vis
 node --test tests/web/wave.test.mjs
 ~~~
 
-Entorno local observado: Windows/PowerShell, Node v24.19.0. Rojo observado con tests/stubs previos: comando anterior, exit1, tests23/pass2/fail21/skipped0; fallos por WaveError NOT_IMPLEMENTED en parseWave/encodeWave, por ejemplo el primer caso mono. Es fallo funcional esperado, no infraestructura. Verde pendiente. No hay conexión de red/dispositivo en el módulo ni tests. Resultados y commits se reportan tras ejecutar; ningún resultado se inventa.
+Entorno local observado: Windows/PowerShell, Node v24.19.0. Rojo observado con tests/stubs previos: comando anterior, exit1, tests23/pass2/fail21/skipped0; fallos por WaveError NOT_IMPLEMENTED en parseWave/encodeWave, por ejemplo el primer caso mono. Es fallo funcional esperado, no infraestructura. Commit previo preservado: 9173b24efce1571dc7c1cc9e5e310889beb992c8. Tras implementar, el mismo comando y tests sin cambios dieron exit0, tests23/pass23/fail0/skipped0. El SHA final se entrega al coordinador, sin referencia autorreferente inventada aquí. No hay conexión de red/dispositivo en el módulo ni tests. Resultados y commits se reportan tras ejecutar; ningún resultado se inventa.
 
 ## Alcance pendiente
 
