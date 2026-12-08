@@ -1,0 +1,51 @@
+GitHub Actions 48051803093, job 147427137597, Ubuntu 24.04.
+Fragmento del paso de pruebas, sin prefijos UTC ni secuencias de terminal.
+
+bd9f5e869ad0cc7c64dc7d2a1c95734a4459732b
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+bash tests/host/run.sh ${HOST_TEST_OPTION:+"$HOST_TEST_OPTION"}
+shell: /usr/bin/bash -e {0}
+env:
+  CC: gcc
+  HOST_TEST_OPTION: 
+bd9f5e869ad0cc7c64dc7d2a1c95734a4459732b
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
++ music=(src/music/ss_music_clock.c src/music/ss_music_scale.c)
++ audio=(src/audio/pcm_source.c src/audio/sample_cursor.c)
++ gcc -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O2 -Isrc/music src/music/ss_music_clock.c src/music/ss_music_scale.c tests/music/test_music.c -o /tmp/tmp.AdFUJ5E5P7/test_music
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
++ /tmp/tmp.AdFUJ5E5P7/test_music
+music: PASS (1626354 checks)
++ gcc -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O2 -Isrc/audio src/audio/pcm_source.c src/audio/sample_cursor.c tests/audio/test_audio.c -lm -o /tmp/tmp.AdFUJ5E5P7/test_audio
++ /tmp/tmp.AdFUJ5E5P7/test_audio
+PASS source_samples
+PASS source_rejects_invalid
+PASS pitch_values
+PASS pitch_rejects_invalid
+PASS render_interpolation_and_end
+PASS render_single_and_skip
+PASS invalid_cursor_silence
+tone midi=69 measured_hz=440.000012 expected_hz=440.000000 frames=44100
+tone midi=81 measured_hz=880.000023 expected_hz=880.000000 frames=22050
+tone midi=57 measured_hz=220.000006 expected_hz=220.000000 frames=88200
+PASS tones_quantitative
+PASS split_blocks_identical
+PASS six_shared_cursors
+audio: groups=10 assertions=215 failures=0
++ gcc -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O2 -Isrc/music -Isrc/audio src/music/ss_music_clock.c src/music/ss_music_scale.c src/audio/pcm_source.c src/audio/sample_cursor.c tests/host/test_core.c -lm -o /tmp/tmp.AdFUJ5E5P7/test_core
++ /tmp/tmp.AdFUJ5E5P7/test_core
++ gcc -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O2 -Isrc/music -Isrc/bridge src/music/ss_music_clock.c src/bridge/ss_bridge.c tests/bridge/test_bridge.c -o /tmp/tmp.AdFUJ5E5P7/test_bridge
+core: acentos de 3/4 y 6/8, mapeo por grado y PCM 24->48 kHz correctos
++ /tmp/tmp.AdFUJ5E5P7/test_bridge
+tests/bridge/test_bridge.c:16: ss_bridge_init(&bridge, tempo, 10, 9, 1) == SS_BRIDGE_OK
++ rm -f -- /tmp/tmp.AdFUJ5E5P7/test_music /tmp/tmp.AdFUJ5E5P7/test_audio /tmp/tmp.AdFUJ5E5P7/test_core /tmp/tmp.AdFUJ5E5P7/test_bridge
++ rmdir -- /tmp/tmp.AdFUJ5E5P7
+##[error]Process completed with exit code 1.

@@ -1,8 +1,8 @@
 # Estado — 2026-12-08
 
 ## Resultado
-**Fases 0 y 1 concluidas. Primer tramo de F2 y F3 verificado en host.**
-NACHTFAHRT v1.0.2 permanece como baseline fijado en `5c3d69c4a04421cf4d06390e31eed0bf1271cf92`. El código propio ya aporta reloj de tempo constante, métricas, escalas y reproducción PCM16 afinada fuera del dispositivo. El adaptador de firmware y la aceptación de las fases 2 y 3 siguen pendientes.
+**Fases 0 y 1 concluidas. Puente, motivo y voz con bucle verificados en host.**
+El código conserva fase al cambiar tempo, retima apagados pendientes, genera una respuesta semillada y reproduce una voz PCM16 con fundido de bucle y release. La CI generó el primer WAV de motivo y respuesta. El adaptador de firmware y la aceptación de F2 y F3 siguen pendientes. [Resultados, límites y WAV](research/phrase-voice-validation.md).
 [ADR-0001](decisions/0001-base-y-limites-de-reutilizacion.md), [auditorías](research/README.md), [baseline F1](BASELINE.md), [validación](research/validation.md).
 
 ## Equipo y entorno
@@ -37,8 +37,10 @@ PCB pendiente no bloquea. No se repitió identificación hoy; no hubo escritura 
 | A05 base y ADR | completada | ADR-0001; elección reversible basada en evidencia |
 | A06 baseline/build/tests | completada para F1 | tools/baseline.py, lock schema2, BUILD.md; CI47961116091 |
 | A07 contratos y mapa de extracción | completada para F1 | docs/contracts; extracción funcional incremental en F2/F3, sin refactor prematuro |
-| A08 reloj, escalas y perfiles | reloj de tempo fijo y escalas verificados. Perfiles y retiming pendientes | `codex/a08-music` en `0e27939e1081ad40cd98681abffffcf6d4db283f` |
-| A09 sampler offline y afinación | primer tramo PCM16 verificado. Envolvente, loops y antialias pendientes | `codex/a09-audio` en `1b7a238b88eb05f0f322e9f114a6deaf078b86e7` |
+| A08 reloj, escalas y perfiles | reloj, escalas, retiming y respuesta verificados. Perfiles y UI pendientes | `codex/a08-music` y `codex/f2-phrase` |
+| A09 sampler offline y afinación | PCM16, ataque, release y fundido de bucle verificados. Antialias e importador pendientes | `codex/a09-audio` y `codex/f3-voice` |
+
+Continuación A08/A09 en `codex/f23-phrase-voice`. Música entregó motivo y respuesta en `8ef239588f56822db2cc8d0619340b5dba629a2c` y audio la voz con bucle en `f6129248b5d16bac77997d98f232be80de40c46d`. El puente pasó por separado en `acaa926e4355c13068b812824340278ed2042df6`. La [CI 48053064069](https://github.com/MaharBa264/SinteSerrano/actions/runs/48053064069) validó la integración `a13dc39aea2c2e00bf7a89aa9777e33cbcd08801` con GCC y con Clang bajo sanitizadores. El cierre documental conserva los archivos de ejecución probados.
 
 Coordinación: primer commit e20853bce67d6e84c91f00f830fddaef03d21890; consolidación 47b0645047d06b79e63b5883db32a67772acf07b en codex/f0-coordination / develop. Verificados 48 cambios sin borrados, gitlink exacto, 14 blobs de especialistas y 21 documentos sin enlaces locales rotos. [PR borrador #1](https://github.com/MaharBa264/SinteSerrano/pull/1). El cierre documental posterior conserva fuentes/workflows; SHA final en esas refs, sin commit local ni SHA autorreferente inventado.
 
@@ -52,4 +54,4 @@ Se excluyen arte/grabaciones de permiso ambiguo de la identidad de producto. Có
 Dependencias de userspace fijadas; no se afirma hermeticidad del kernel/daemon/red. El submódulo se inicializó y verificó en CI; inicialización local sigue bloqueada por protección de .git. Contratos semánticos acordados; ABI/puente y protocolo físico requieren implementación y pruebas posteriores. CPU/stack/underruns en unidad real requieren medición humana antes de aumentar carga. No declarar1.0 sin pruebas físicas y aprobación musical.
 
 ## Siguiente acción concreta
-Continuar F2 con el puente tick/frame por segmentos de tempo y un ledger de notas. Probar primero que un cambio conserva la fase y retima los apagados pendientes sin duplicar los eventos comprometidos. Eso habilita la primera frase con pausa y respuesta y su render. En paralelo, continuar F3 con envolvente y pruebas del loop acotado. Antes de conectar al firmware, agregar fixtures de proyectos con máscaras de escala personalizadas y medir el coste en pi32v2. Ver [MUSIC.md](MUSIC.md), [SAMPLER.md](SAMPLER.md) y los [contratos](contracts/README.md).
+Continuar F2 con entrada manual, snapshot por frase y cierre tras pausa. Probar tecla sostenida, cambio de escala pendiente y liberación de una voz automática antes de conectar la UI base. En paralelo, continuar F3 con un importador WAV acotado y pruebas de rechazo antes de preparar la fuente PCM16. El adaptador necesita fixtures de máscaras personalizadas, compactación de segmentos y medidas en pi32v2. [Música](MUSIC.md), [sampler](SAMPLER.md) y [contratos](contracts/README.md).

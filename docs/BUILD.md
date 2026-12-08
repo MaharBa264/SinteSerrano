@@ -51,7 +51,7 @@ Siguen fuera del gate software: paquetes stock V15/V16 y sus pins/retorno, voz o
 
 Cada invocación crea .baseline/evidence/<UTC-id> con comandos, cwd, stdout/stderr y exit codes. summary.json pertenece al contenedor; invocation.json al host, para no sobrescribir archivos de dueño distinto. Reportes sólo en un destino validado bajo .baseline/evidence; rutas rechazadas no crean ni pisan archivos.
 El reporte conserva commit del proyecto/upstream, hash del lock, imagen, hashes de artefactos, checks y omisiones. Ante error devuelve código no cero e imprime el final del log relevante. No continuar una integración usando sólo un log parcial.
-La CI sube únicamente evidencia; no distribuye firmware, SDK, dependencias ni audio. Antes de caducar los artefactos se conservan en Git los logs/resúmenes necesarios para la decisión de fase. Los binarios de build quedan en el directorio generado del submódulo.
+La CI del baseline sube evidencia de compilación. Antes de caducar los artefactos se conservan en Git los logs y resúmenes necesarios. Los binarios de build quedan en el directorio generado del submódulo.
 
 ## Pruebas de música y sampler en host
 
@@ -63,5 +63,7 @@ CC=clang bash tests/host/run.sh --sanitize
 ~~~
 
 El script compila y ejecuta las pruebas C11 de reloj, escala y PCM, informa la revisión Git y la versión del compilador y usa un directorio temporal para los ejecutables. El segundo comando activa AddressSanitizer y UndefinedBehaviorSanitizer. El flujo `core-host.yml` ejecuta los dos perfiles. Para inferir compatibilidad con el firmware, aún se necesita un adaptador y una compilación pi32v2 con medición de memoria y audio.
+
+Para conservar el render sintético de motivo y respuesta, pasá una ruta de salida con `SS_PHRASE_WAV=frase-y-respuesta.wav CC=gcc bash tests/host/run.sh`. El comando escribe el WAV en esa ruta. La CI publica una copia generada. [Evidencia y descarga](research/phrase-voice-validation.md).
 
 Ver [validación F1](research/f1-validation.md), [baseline](BASELINE.md) y [contratos v1](contracts/README.md).
