@@ -131,3 +131,19 @@ Comandos upstream a ejecutar en entorno local reproducible y autorizado, con rep
 
 Pendientes inmediatos del especialista para F1/F3: medir ELF y stack; acordar source/manifest con raíz/cents/loops; definir transacción de reemplazo que mantenga el sample anterior sin tocar regiones no auditadas; probar codec/seek con fixtures generados y límites; prototipo offline de afinación y loop antes de USB. La integración/selección de base y STATUS quedan al coordinador.
 
+
+## Auditoría delta A09 de referencias (2026-12-09)
+
+Clones temporales fuera del repo (WSL `~/upstream-audit/`), sin ejecutar scripts ni builds upstream y sin copiar código. Comandos: `git clone`, `git log 005c76d..HEAD`, `git diff --stat`, `git diff` de archivos tocados, `git rev-parse HEAD:<ruta>`, `git ls-remote --tags`.
+
+**ECHOFIELD** ([repo](https://github.com/Philip-Bos/echofield-fm1)): lock `005c76dad3ad19ce49c11f5e5d708f17d2d9565e` (2026-11-17) → `main` `5ad3e187d47e012c4b947c89f769103f5edf5359` (2026-12-08). Delta: **un commit**, "MIDI: Bank Select (CC 0) changes nothing; the oracle follows a MIDI clock". 9 archivos, +112/−7: `CHANGELOG.md`, `app/app.c` (CC 0 deja de mapear parámetros sin CC propio; `app_expect` acepta `p.KEY`), `app/dsp/ef_dsp.h` (`meter.oracle_moves`), `app/dsp/engine.c` (el oráculo cuenta negras del clock MIDI externo y cae en compás desde 4 tiempos), tests `dsp_test.c`, `midi_cc.txt`, `recording_test.mjs`, `companion/manual.js`, `tools/run_tests.sh`. **Sin cambios** en transferencia ni almacenamiento (`app/proto.c` blob `2be2e8e25f0015aab5d83fe69d938e81359361db`, `companion/lib/efproto.js` blob `5d1a7a6b9275dc939cfd48866e63dcf43f511716`, último cambio en `27feb2d` 0.2.10), banco, codec ni granular; submódulo `base` sigue en `35a034849a5551be08e5c7de45295295fb6abb74`. `LICENSE` (MIT, Philip Bos) y `LICENSING.md` sin diff.
+
+Reutilizable para F3/F4: nada nuevo de código de transferencia. Como ideas de diseño (no código): que CC 0 no toque parámetros es una regla útil para el mapeo MIDI de SinteSerrano (#8 upstream), y el oráculo cuantizado a negras/compases del clock externo es antecedente para que capas generativas sigan un clock entrante (compete a music_engine/coordinador). El código es MIT, compatible con GPL-3.0-only conservando aviso de copyright y permiso; no se importó nada. La lectura previa de `proto.c`/`efproto.js` (UPLOAD por pull de 512 B, checksum de suma por trama, sin CANCEL, invalidación antes de publicar) sigue vigente y motivó las diferencias de SSXF ([f3-transfer](f3-transfer.md)): CRC32 por marco y bloque, CANCEL explícito, reemplazo A/B que conserva la anterior.
+
+**Felucca** ([repo](https://github.com/hugelton/Felucca)): sin tag nuevo. Tag más reciente `v1.8.4` (objeto `814e1bd5e57bc7e712f6dea42288f0d256a14916`) → commit `a099e112dafc1654127ad5c9e560257dd0d31159` (2026-11-27), que es también la punta de `main`. Delta nulo; licencia GPL-3.0 sin cambios.
+
+Propuesta al coordinador para `upstreams.lock.json` (no aplicada): ECHOFIELD puede quedar en `005c76d…` porque el delta no afecta audio/transferencia; si se actualiza, usar `5ad3e187d47e012c4b947c89f769103f5edf5359` con nota "delta MIDI CC0/oráculo, sin cambios de transferencia". Felucca: el campo `ref` dice `1.8.4` pero el tag real es `v1.8.4`; corregir a `"ref": "v1.8.4"` manteniendo el commit.
+
+## F3 transferencia SSXF v1.0 (A09-transfer)
+
+Protocolo, receptor C, emisor web, vectores dorados, evidencia y riesgos en [f3-transfer.md](f3-transfer.md). Resultado host: `transfer: groups=14 checks=813 failures=0` normal y con ASan/UBSan; fuzz 100k marcos sin respuestas malformadas; Node 14/14 en transfer y 58/58 en la suite web. No hay prueba física ni transporte USB/SysEx real.
