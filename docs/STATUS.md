@@ -1,7 +1,15 @@
 # Estado — 2026-12-09
 
 ## Resultado
-**Fases 0 y 1 concluidas. Captura manual y recuperación de muestras verificadas en host.**
+**Fases 0 y 1 concluidas. Tramo 4 de F2/F3 integrado en `ss/f23-continue`: perfiles rítmicos, teclado→sesión manual, ALL_OFF/ACK y transferencia SSXF verificados en host.**
+
+Integración del tramo 4, verificada por el coordinador. La suite host completa pasa en WSL Ubuntu 24.04 con GCC 13.3.0, en modo normal y con ASan/UBSan, y las 58 pruebas web pasan en Node 24.19.0 sobre Windows. El render de frase conserva el hash `529474d2…f84ed`, de modo que no hay regresión de audio.
+- **Coordinador.** Agregó el mailbox ALL_OFF/ACK y el anillo de eventos con recuperación por overflow (M12, 931 checks) en `05450ab`. Conectó la cola de UI con KEY_UP reservado (blancas a escala, negras a efectos), el pánico y la escala diferida (M07, 1232 checks) en `543c62d`. [Evidencia](research/f2-control-safety.md).
+- **music_engine.** Entregó seis perfiles: zamba, chacarera, vidala, baguala, huayno y libre. Tienen acentos cruzados M04, modo libre M05, humanización M14 independiente de la partición y 777 556 checks. Entrega `8285d81`, integrada en `8cbebc2`. Todos los patrones esperan escucha humana. [Perfiles](research/f2-profiles.md) y [ADR-0003](decisions/0003-perfiles-ritmicos-prng-y-huayno.md).
+- **sample_audio.** Entregó SSXF v1.0: receptor C sobre el almacén, emisor JS y vectores dorados idénticos en C y JS. Suma 813 checks y 100 000 marcos de fuzz, y ante un corte en cualquier etapa recupera una generación íntegra. Entrega `d88b383`, integrada en `e12ede9`. [Protocolo](research/f3-transfer.md) y [ADR-0004](decisions/0004-protocolo-ssxf-f3.md).
+- **Auditoría delta de upstreams.** NACHTFAHRT sólo cambió el README; AISLING v1.8.2, la UI; ECHOFIELD, MIDI y clock. Ninguno cambia ritmo, transferencia ni licencia. El lock se mantiene; sólo se corrigió el `ref` de Felucca a `v1.8.4`.
+
+Antecedentes:
 El código conserva fase al cambiar tempo, retima apagados pendientes, genera una respuesta semillada y reproduce una voz PCM16 con fundido de bucle y release. La CI generó el primer WAV de motivo y respuesta. El adaptador de firmware y la aceptación de F2 y F3 siguen pendientes. [Resultados, límites y WAV](research/phrase-voice-validation.md).
 
 F2 conserva la escala hasta cerrar la frase y entrega el lead al teclado. F3 publica muestras verificadas en un almacén simulado de dos bancos y conserva la generación que usa cada voz. La integración `fb5158a36d8f937210d56203b9ad3993e4427710` pasó con GCC y Clang con sanitizadores. Música entregó en `46604daaac04918c266d53a7705d91641fbd8fe8` y audio en `4bafcb4a4676d39da54e4825bcde21a8d0f0db5d`. [Prueba conjunta y recuperación](research/f23-capture-store-validation.md).
@@ -14,6 +22,8 @@ La integración web `aa67b3811c60b331154c8f180b4ae929ca010b0b` pasó 41 pruebas 
 [ADR-0001](decisions/0001-base-y-limites-de-reutilizacion.md), [auditorías](research/README.md), [baseline F1](BASELINE.md), [validación](research/validation.md).
 
 ## Equipo y entorno
+Tramo 4 (2026-12-09): esta sesión tiene worktrees de Git, WSL Ubuntu 24.04 con GCC y push a GitHub; Docker sigue sin motor activo. Queda levantada la excepción operativa anterior. El coordinador trabaja en el worktree `SinteSerrano-wt/coord` (`ss/f23-continue`). music_engine trabajó en `SinteSerrano-wt/music` (`ss/f23-music`) y sample_audio en `SinteSerrano-wt/audio` (`ss/f23-audio`), ambos subagentes reales en paralelo sobre la base `e5332cc`. El checkout principal (main local `ea492ac` con copia sin commitear de develop) no se tocó. Hallazgo: `wsl -- bash -lc` expande `$?` en el shell externo y muestra códigos de salida falsos, así que se usa `wsl -e bash -c`. CI ahora también corre en ramas `ss/**`.
+
 Dos especialistas implementaron en carpetas aisladas bajo `.local` y publicaron en ramas propias. El coordinador revisó sus cambios, agregó la prueba conjunta y verificó los doce blobs de las entregas al copiarlos a la raíz local. Detalles, comandos, resultados y límites en [verificación A08/A09](research/core-validation.md).
 
 F1: rama codex/f1-baseline desde ec752d6. Orquestador tools/baseline.py y CI unificada verificados; contratos compartidos revisados por music_engine y sample_audio en carpetas aisladas. Los límites de uso interrumpieron entregas; tras restablecerse se reanudaron sin rehacer auditorías. Imagen Emsdk/Python/Pillow y FriBidi fijados por digest/hash; preparación con red y build sin red. CI47961116091 ejecutó beafa4935977ef164c4cdb3295cc8b8fff0c4c2f:24 pruebas Linux sin skips y49 checks requeridos, incluidos32 escenarios. Tres binarios repetidos idénticos; cinco hashes iguales a F0. Evidencia extraída y ZIP verificado en47963307788. Fallos iniciales y correcciones conservados. [Comando único](BUILD.md), [contratos](contracts/README.md), [ADR-0002](decisions/0002-build-y-contratos-f1.md), [evidencia F1](research/f1-validation.md).
@@ -47,6 +57,9 @@ PCB pendiente no bloquea. No se repitió identificación hoy; no hubo escritura 
 | A07 contratos y mapa de extracción | completada para F1 | docs/contracts; extracción funcional incremental en F2/F3, sin refactor prematuro |
 | A08 reloj, escalas y perfiles | captura manual, prioridad, cambio diferido y respuesta en host. Perfiles y UI pendientes | `codex/f2-live`, `codex/f23-capture-store` |
 | A09 sampler offline y afinación | PCM16 afinado, bucle y archivo WAV. Reemplazo y recuperación en RAM simulada. Backend físico, antialias y otras opciones de importación pendientes | `codex/f3-voice`, `codex/f3-store` |
+| A08-perfiles | seis perfiles deterministas, M04/M05/M14; escucha y 2/4 pendientes | `ss/f23-music` `8285d81` |
+| A09-transfer | SSXF v1.0 host C/JS, cortes y fuzz; persistencia del manifest y transporte físico pendientes | `ss/f23-audio` `d88b383` |
+| A10a control y seguridad | ALL_OFF/ACK, anillo, cola UI, pánico; adaptador de teclado físico pendiente | `ss/f23-continue` `543c62d` |
 | A11 aplicación web y conexión | teclado, WAV y exportación local. Protocolo de archivos y validación física pendientes | `codex/web-companion` |
 
 Continuación A08/A09 en `codex/f23-phrase-voice`. Música entregó motivo y respuesta en `8ef239588f56822db2cc8d0619340b5dba629a2c` y audio la voz con bucle en `f6129248b5d16bac77997d98f232be80de40c46d`. El puente pasó por separado en `acaa926e4355c13068b812824340278ed2042df6`. La [CI 48053064069](https://github.com/MaharBa264/SinteSerrano/actions/runs/48053064069) validó la integración `a13dc39aea2c2e00bf7a89aa9777e33cbcd08801` con GCC y con Clang bajo sanitizadores. El cierre documental conserva los archivos de ejecución probados.
@@ -63,6 +76,9 @@ Se excluyen arte y grabaciones de permiso ambiguo. El código derivado conserva 
 Dependencias de userspace fijadas; no se afirma hermeticidad del kernel/daemon/red. El submódulo se inicializó y verificó en CI; inicialización local sigue bloqueada por protección de .git. Contratos semánticos acordados; ABI/puente y protocolo físico requieren implementación y pruebas posteriores. CPU/stack/underruns en unidad real requieren medición humana antes de aumentar carga. No declarar1.0 sin pruebas físicas y aprobación musical.
 
 ## Siguiente acción concreta
-Durante el paso visual, los agentes alcanzaron su límite de uso antes de entregar el mailbox ALL_OFF/ACK y el registro de publicación. Sus borradores aislados se conservan para reanudar la revisión. El cierre de la animación incluye sólo los cambios verificados.
+Rama de integración `ss/f23-continue`, a fusionar en `develop` tras la CI verde (PR borrador, sin force push). Tareas del tramo 5, independientes entre sí:
+1. **Coordinador.** Llevar SSXF a la UI web: progreso, cancelación y transporte simulado hasta que exista el endpoint. Agregar `SS_MUSIC_2_4` si la pantalla debe mostrar el compás del huayno.
+2. **music_engine.** Integrar los perfiles con bridge y voces y renderizar 2–5 minutos por perfil (M15) para escucha humana. Agregar variación por frase y humanización de velocity.
+3. **sample_audio.** Llevar el registro del almacén al schema v2, con manifest persistido (asset_id, nombre, raíz, cents y loop) y prueba de corte. Proponer el mapeo SysEx de 7 bits o USB y su presupuesto.
 
-Continuar F2 conectando la sesión manual a la entrada de UI y modelar ALL_OFF/ACK y reanudación tras overflow. Para F3, definir operaciones de lectura y publicación del backend que correspondan al modelo validado, comprobar su presupuesto y preparar la transacción USB de muestras. La integración requiere fixtures de escalas personalizadas, compactación de segmentos y medidas en pi32v2. [Música](MUSIC.md) · [sampler](SAMPLER.md) · [aplicación web](COMPANION.md).
+Bloqueos humanos, sin flasheo automático: escuchar los perfiles y el WAV de frase; medir CPU, stack y underruns en el FM‑1; auditar la región de flash para muestras antes de cualquier backend físico.
