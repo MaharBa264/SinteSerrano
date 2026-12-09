@@ -26,7 +26,7 @@
     {
       "name": "Felucca",
       "repository": "https://github.com/hugelton/Felucca",
-      "ref": "1.8.4",
+      "ref": "v1.8.4",
       "commit": "a099e112dafc1654127ad5c9e560257dd0d31159",
       "imported": false
     }
