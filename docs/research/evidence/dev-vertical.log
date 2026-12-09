@@ -1,0 +1,40 @@
+Commit 82ab4e20965308d511aa67ff734ca6a2ea561e4c.
+Linux Ubuntu 24.04. Extractos de la ejecución, sin prefijos de consola.
+
+Job 148320444132: overlay (success)
+82ab4e20965308d511aa67ff734ca6a2ea561e4c
+82ab4e20965308d511aa67ff734ca6a2ea561e4c
+CHECK VERTICAL: .ram_text: 1000 insns, no calls
+CHECK VERTICAL: no soft-double routines (single-precision FPU only)
+CHECK VERTICAL: image 380332 B; RAM .data+.bss 54068 B of 98304; pool 157328 B of 344064
+  "failures": [],
+  "baseline_sha256": "22ecdc8398adb324d2d3551cf4b39ea4d535e827c619a468f9a9bc185d073a81",
+  "baseline_bytes": 429508,
+  "inert_sha256": "22ecdc8398adb324d2d3551cf4b39ea4d535e827c619a468f9a9bc185d073a81",
+  "inert_identical": true,
+    "bytes": 380332,
+    "sha256": "8ec0418b58afd4454a49d83eceaccb09b3cb1395484ae2ffdce882f3868603f0",
+    "missing_hooks": [],
+    "errors": []
+CHECK: .ram_text: 1000 insns, no calls
+CHECK: no soft-double routines (single-precision FPU only)
+CHECK: image 449872 B; RAM .data+.bss 80052 B of 98304; pool 289264 B of 344064
+
+Job 148320444638: wasm (success)
+82ab4e20965308d511aa67ff734ca6a2ea561e4c
+emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a)
+DEV WASM: Do 261.27 Hz y Re 292.85 Hz, apagados a cero, blits 35
+
+Job 148320445240: host (clang, -O1 -fsanitize=address,undefined -fno-sanitize-recover=all) (success)
+82ab4e20965308d511aa67ff734ca6a2ea561e4c
+Ubuntu clang version 18.1.3 (1ubuntu1)
+dev_voice: groups=9 checks=5797 failures=0
+vertical DEV: ataque, identidad, apagado, pánico y overflow de UI; estado host 8216 B
+
+Job 148320445291: host (gcc, -O2) (success)
+82ab4e20965308d511aa67ff734ca6a2ea561e4c
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+dev_voice: groups=9 checks=5797 failures=0
+vertical DEV: ataque, identidad, apagado, pánico y overflow de UI; estado host 8216 B
+
+Las 58 pruebas web también pasaron en el checkout aislado (Node 24.19.0, Windows).

@@ -1,8 +1,10 @@
 name: Overlay de enlace en la imagen DEV
 on:
   push:
-    branches: ["ss/**", "develop"]
-    paths: ["src/**", "tools/firmware_overlay.py", ".github/workflows/firmware-overlay.yml"]
+    branches: ["ss/**", "codex/dev-vertical", "develop"]
+    paths: ["src/**", "firmware/**", "tools/firmware_overlay.py", "tools/dev_vertical.py", ".github/workflows/firmware-overlay.yml"]
+  pull_request:
+    paths: ["src/**", "firmware/**", "tools/firmware_overlay.py", "tools/dev_vertical.py", ".github/workflows/firmware-overlay.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,7 +36,7 @@ jobs:
           printf 'JIELI_TOOLCHAIN=%s\n' "${compiler%/pi32v2/bin/clang}" >> "$GITHUB_ENV"
           python3 -m venv .overlay/venv
           .overlay/venv/bin/python -m pip install Pillow==12.0.0 > /dev/null
-      - name: Enlazar baseline, imagen inerte e imagen retenida
+      - name: Enlazar baseline, controles y recorrido DEV
         id: overlay
         # Gate informativo mientras audio/almacén dependan de libc.
         env:
@@ -43,8 +45,35 @@ jobs:
         run: |
           export PATH="$GITHUB_WORKSPACE/.overlay/venv/bin:$PATH"
           git rev-parse HEAD
-          python3 tools/firmware_overlay.py --upstream third_party/nachtfahrt --out .overlay/out
+          python3 tools/firmware_overlay.py --upstream third_party/nachtfahrt --out .overlay/out --vertical
           git -C third_party/nachtfahrt diff --exit-code
+      - name: Verificar el paquete V15 publicado por M-VAVE sin instalarlo
+        shell: bash
+        run: |
+          package="$(mktemp "$RUNNER_TEMP/fm1-v15.XXXXXX")"
+          trap 'rm -f -- "$package"' EXIT
+          curl --fail --location --retry 1 --connect-timeout 20 --max-time 90 \
+            https://raw.githubusercontent.com/m-vave/fm1_open/4c7496daac04a95ff10d1afdcc8f9ead2dbabc41/sdk/firmware/FM-1_015.fwsc \
+            -o "$package"
+          python3 - "$package" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import sys
+
+          sys.path.insert(0, 'third_party/nachtfahrt/tools')
+          from fm1_rescue import STOCK, package_flash_image
+
+          raw = Path(sys.argv[1]).read_bytes()
+          digest = hashlib.sha256(raw).hexdigest()
+          if STOCK.get(digest) != ("V15", 0x93000):
+              raise SystemExit(f"El paquete descargado no coincide con el V15 fijado: {digest}")
+          image = package_flash_image(raw)
+          if len(image) != 0x93000:
+              raise SystemExit(f"Tamaño inesperado de la imagen V15: {len(image):#x}")
+          head = hashlib.sha256(image[:0x4000]).hexdigest()
+          print(f"V15 oficial: {len(raw)} B, sha256 {digest}")
+          print(f"V15 entrada flash: {len(image)} B, CRC válido, sha256 cabecera protegida {head}")
+          PY
       - name: Anotaciones públicas
         if: always()
         shell: bash
@@ -60,6 +89,8 @@ jobs:
                   f"no disponibles: {', '.join(r.get('keep_missing', []))}"]
           rows += [f"{m}: {s}" for m, s in r.get('modules', {}).items() if s != 'compilado']
           rows += [f"CHECK {c}" for c in r.get('kept_checks', [])]
+          if 'vertical' in r:
+              rows += [f"vertical {r['vertical']['bytes']} B, delta {r['vertical']['delta_bytes']} B"]
           print('::notice title=Overlay DEV::' + '%0A'.join(rows))
           for f in r.get('failures', [])[:9]:
               print('::error title=Overlay DEV::' + f.replace('\n', '%0A'))

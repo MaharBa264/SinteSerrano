@@ -67,3 +67,15 @@ El script compila y ejecuta las pruebas C11 de reloj, escala y PCM, informa la r
 Para conservar el render sintético de motivo y respuesta, pasá una ruta de salida con `SS_PHRASE_WAV=frase-y-respuesta.wav CC=gcc bash tests/host/run.sh`. El comando escribe el WAV en esa ruta. La CI publica una copia generada. [Evidencia y descarga](research/phrase-voice-validation.md).
 
 Ver [validación F1](research/f1-validation.md), [baseline](BASELINE.md) y [contratos v1](contracts/README.md).
+
+## Imagen DEV de teclado y voz
+
+Con Linux, el submódulo inicializado y el toolchain preparado como en el [workflow del overlay](../.github/workflows/firmware-overlay.yml):
+
+~~~sh
+python3 tools/firmware_overlay.py --upstream third_party/nachtfahrt --out .overlay/out --vertical
+~~~
+
+El comando verifica el baseline, el overlay inerte, los módulos retenidos y el enlace de la aplicación DEV. Las fuentes adaptadas se generan bajo el directorio de build del submódulo. La salida es para validación de enlace, con los hashes, tamaños y verificadores en el resumen. El flujo termina antes de producir un paquete instalable.
+
+El [workflow de host y WASM](../.github/workflows/dev-vertical.yml) contiene las invocaciones de GCC, Clang con sanitizadores, emcc y Node. El test WASM usa `web_keys` del tablero simulado y mide la salida estéreo. [Resultados y alcance](research/f5-dev-vertical.md).

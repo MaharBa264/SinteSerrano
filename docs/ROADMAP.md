@@ -16,6 +16,9 @@ A01 coordinador: comprobar herramientas Windows/WSL, permisos y Git; A02 música
 F0 concluida: A01–A05 y verificación software A06 con evidencias en [research/validation.md](research/validation.md). Baseline NACHTFAHRT v1.0.2 fijado por [ADR-0001](decisions/0001-base-y-limites-de-reutilizacion.md). Host/32 escenarios, firmware/paquete de referencia, modelos de actualización y WASM pasan en CI; sin flasheo ni aceptación física.
 F1 concluido: [BASELINE.md](BASELINE.md), [BUILD.md](BUILD.md) y [contratos v1](contracts/README.md). Comando único/lock por digest/hash, fuente intacta,24 tests Linux y49 checks requeridos con32 escenarios pasan en [CI47961116091](https://github.com/MaharBa264/SinteSerrano/actions/runs/47961116091). A07 semántica/propiedad acordadas; extracción/adaptadores por etapas F2/F3. Siguiente A08 reloj y escalas; A09 fuente/pitch offline puede avanzar en paralelo bajo contratos. [STATUS](STATUS.md) mantiene commits, riesgos y acción concreta.
 ## Pruebas y aceptación
+
+El banco DEV de integración pasó una hora simulada de teclado, voz PCM, liberación y recuperación tras pánico. La aplicación enlaza para pi32v2 y la prueba física sigue pendiente. [Estabilidad y diagnóstico del banco](research/f5-dev-stability.md).
+
 Cuarto tramo F2/F3 verificado en host el 9 de diciembre de 2026. Incluye seis perfiles rítmicos con acentos cruzados y modo libre, entrada de teclado a la sesión manual, ALL_OFF/ACK ante overflow y transferencia SSXF con recuperación tras cortes. Pendiente para F2: escucha de perfiles, renders de escena y el adaptador del teclado físico. Pendiente para F3: persistir el manifest, el transporte USB/SysEx y el backend de flash auditado. [Estado](STATUS.md).
 
 La UI cuenta con una primera escena animada de identidad serrana y folclórica. Se verificaron la vista previa web y el modelo de movimiento en host. La pantalla del instrumento forma parte de la integración física. [Pañuelo serrano](research/panuelo-serrano.md).

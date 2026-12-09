@@ -1,7 +1,12 @@
 # Estado — 2026-12-09
 
 ## Resultado
-**Tramo 5: camino al firmware (en curso).** Los módulos de música, bridge y UI **ya enlazan en la imagen DEV de NACHTFAHRT** y pasan sus verificadores. La imagen ocupa 440 892 B, 11 384 B más que el baseline. Sin referencias a nuestro código, la imagen es idéntica byte a byte al baseline (429 508 B). Con el audio en punto fijo, **los 15 módulos compilan en pi32v2 y enlazan los 15 símbolos públicos**: la imagen pesa 449 872 B, 20 364 B más, y ocupa el 13 % del margen. Desde `aaf51cd`, la sonda y el overlay son gates bloqueantes de CI. Detalle en [sonda y overlay](research/f5-firmware-probe.md) y [ADR-0005](decisions/0005-restricciones-pi32v2-y-articulacion.md).
+
+**Tramo 5 en curso.** El banco DEV verificó una hora simulada de teclado, con 4 043 ráfagas y 127 reataques tras pánico. Soltar Do mientras Re sigue presionado conserva la segunda nota. El código generado para pi32v2 accede al estado de las teclas con una palabra de 32 bits alineada. La aplicación DEV sigue enlazando con los verificadores de NACHTFAHRT y el overlay inerte conserva el baseline. La prueba física sigue pendiente. [Estabilidad, mediciones pendientes y regreso a firmware conocido](research/f5-dev-stability.md).
+
+El paquete V15 publicado por M-VAVE pasó la verificación de SHA-256 y CRC en CI. La coincidencia de la cabecera protegida de ese paquete con la de la UC25HQ80 se comprobará en la unidad. [Verificación del paquete](https://github.com/MaharBa264/SinteSerrano/actions/runs/48430051466).
+
+La sonda anterior de los 15 módulos enlazados se conserva como referencia de integración. [Sonda y overlay](research/f5-firmware-probe.md) y [ADR-0005](decisions/0005-restricciones-pi32v2-y-articulacion.md).
 - **Coordinador:**
   - CI pi32v2 con el toolchain real: sonda por objeto y overlay de enlace.
   - `ss_mem.h` y `ss_div64.h`, porque la imagen no trae libc ni runtime de división. Bridge, reloj y escalas ya no usan división nativa de 64 bits (4,2 M checks).
@@ -81,7 +86,8 @@ PCB pendiente no bloquea. No se repitió identificación hoy; no hubo escritura 
 | A09 sampler offline y afinación | PCM16 afinado, bucle y archivo WAV. Reemplazo y recuperación en RAM simulada. Backend físico, antialias y otras opciones de importación pendientes | `codex/f3-voice`, `codex/f3-store` |
 | A08-perfiles | seis perfiles deterministas, M04/M05/M14; escucha y 2/4 pendientes | `ss/f23-music` `8285d81` |
 | A09-transfer | SSXF v1.0 host C/JS, cortes y fuzz; persistencia del manifest y transporte físico pendientes | `ss/f23-audio` `d88b383` |
-| A10a control y seguridad | ALL_OFF/ACK, anillo, cola UI, pánico; adaptador de teclado físico pendiente | `ss/f23-continue` `543c62d` |
+| A10a control y seguridad | Una hora WASM con pánico y reataque, y accesos de palabra revisados en pi32v2. Verificación física pendiente | `codex/dev-vertical` `b334a6b`, `488df47` |
+| A10b diagnóstico y regreso | V15 del fabricante verificado fuera del equipo. Identificadas telemetría y límites de I2S, USB y stacks. Captura física pendiente | `codex/dev-vertical` `d1439b2` |
 | A11 aplicación web y conexión | teclado, WAV y exportación local. Protocolo de archivos y validación física pendientes | `codex/web-companion` |
 
 Continuación A08/A09 en `codex/f23-phrase-voice`. Música entregó motivo y respuesta en `8ef239588f56822db2cc8d0619340b5dba629a2c` y audio la voz con bucle en `f6129248b5d16bac77997d98f232be80de40c46d`. El puente pasó por separado en `acaa926e4355c13068b812824340278ed2042df6`. La [CI 48053064069](https://github.com/MaharBa264/SinteSerrano/actions/runs/48053064069) validó la integración `a13dc39aea2c2e00bf7a89aa9777e33cbcd08801` con GCC y con Clang bajo sanitizadores. El cierre documental conserva los archivos de ejecución probados.
@@ -98,9 +104,7 @@ Se excluyen arte y grabaciones de permiso ambiguo. El código derivado conserva 
 Dependencias de userspace fijadas; no se afirma hermeticidad del kernel/daemon/red. El submódulo se inicializó y verificó en CI; inicialización local sigue bloqueada por protección de .git. Contratos semánticos acordados; ABI/puente y protocolo físico requieren implementación y pruebas posteriores. CPU/stack/underruns en unidad real requieren medición humana antes de aumentar carga. No declarar1.0 sin pruebas físicas y aprobación musical.
 
 ## Siguiente acción concreta
-Rama de integración `ss/f23-continue`, a fusionar en `develop` tras la CI verde (PR borrador, sin force push). Tareas del tramo 5, independientes entre sí:
-1. **Coordinador.** Llevar SSXF a la UI web: progreso, cancelación y transporte simulado hasta que exista el endpoint. Agregar `SS_MUSIC_2_4` si la pantalla debe mostrar el compás del huayno.
-2. **music_engine.** Integrar los perfiles con bridge y voces y renderizar 2–5 minutos por perfil (M15) para escucha humana. Agregar variación por frase y humanización de velocity.
-3. **sample_audio.** Llevar el registro del almacén al schema v2, con manifest persistido (asset_id, nombre, raíz, cents y loop) y prueba de corte. Proponer el mapeo SysEx de 7 bits o USB y su presupuesto.
 
-Bloqueos humanos, sin flasheo automático: escuchar los perfiles y el WAV de frase; medir CPU, stack y underruns en el FM‑1; auditar la región de flash para muestras antes de cualquier backend físico.
+Preparar una lectura acotada de los diagnósticos de aplicación y la medición del máximo de uso de ambos stacks. Para el primer banco físico, comparar tiempo máximo por bloque y diferencias de los contadores I2S y USB con la referencia. Sigue pendiente verificar la coincidencia de la cabecera protegida de la unidad UC25HQ80 con la del paquete de regreso antes de proponer una instalación manual.
+
+En paralelo quedan pendientes la escucha de perfiles y de motivo-respuesta, el transporte físico de la app web y la auditoría de la región de flash para muestras. El soporte Bluetooth sigue sujeto a validación del transporte en el equipo.

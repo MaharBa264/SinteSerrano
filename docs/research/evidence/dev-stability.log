@@ -1,0 +1,49 @@
+Commit d1439b2faa51028947be7ad6a41f6b8d552376d5.
+Ubuntu 24.04. Extractos de las ejecuciones, sin prefijos de consola.
+
+Run 48430051466, job 148753917519. Overlay pi32v2 y paquete V15 (success).
+python3 tools/firmware_overlay.py --upstream third_party/nachtfahrt --out .overlay/out --vertical
+CHECK VERTICAL: snapshot pi32v2
+01c1381c l       .bss		 00000004 ss_dev_input
+
+0200cb98 g     F .text		 0000001e en_lead_key
+ 200cb9e:    c2 ff f0 37 c1 01 	r2 = 29439984 <mac_sent : 1c137f0 >
+ 200cba4:    24 6b             	r4 = [r2+44]
+ 200cbb2:    a0 6b             	[r2+44] = r0
+
+0200c55e g     F .text		 00000036 en_panic
+ 200c560:    c0 ff f0 37 c1 01 	r0 = 29439984 <mac_sent : 1c137f0 >
+ 200c566:    8b eb 80 0b       	[r0+44] += 0x10000
+
+020179a8 g     F .text		 00000032 en_render
+ 20179b6:    c0 ff f0 37 c1 01 	r0 = 29439984 <mac_sent : 1c137f0 >
+ 20179be:    00 6b             		 r0 = [r0+44]
+CHECK VERTICAL: .ram_text: 1000 insns, no calls
+CHECK VERTICAL: no soft-double routines (single-precision FPU only)
+CHECK VERTICAL: image 380332 B; RAM .data+.bss 54068 B of 98304; pool 157328 B of 344064
+  "baseline_sha256": "22ecdc8398adb324d2d3551cf4b39ea4d535e827c619a468f9a9bc185d073a81",
+  "inert_identical": true,
+    "sha256": "8ec0418b58afd4454a49d83eceaccb09b3cb1395484ae2ffdce882f3868603f0",
+V15 oficial: 699956 B, sha256 db1642b2b6fa5c2cccb11ffd13878068bb28601678d3644049f99dc40e7edb8a
+V15 entrada flash: 602112 B, CRC válido, sha256 cabecera protegida d9f43191777656de01c7bed4f9e9ba2e34e94832c5d2ed02c3fc7ab7a6d9bd67
+
+Run 48430060319, job 148753947668. Emulador WASM (success).
+node tests/firmware/dev_wasm.test.mjs build/ss_vertical/amb.wasm
+emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a)
+DEV WASM: Do 261.27 Hz y Re 292.85 Hz, apagados a cero, blits 35
+DEV WASM sostenido: 3600788 ms simulados, 4043 ráfagas, 127 reataques tras pánico
+
+Run 48430060319, jobs 148753947968 (Clang con ASan/UBSan) y 148753948093 (GCC), success.
+Ubuntu clang version 18.1.3 (1ubuntu1)
+dev_voice: groups=9 checks=5797 failures=0
+vertical DEV: ataque, identidad, apagado, pánico y overflow de UI; estado host 8216 B
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+dev_voice: groups=9 checks=5797 failures=0
+vertical DEV: ataque, identidad, apagado, pánico y overflow de UI; estado host 8216 B
+
+Windows, Node 24.19.0, node --test tests/web/*.test.mjs: 58 pasaron.
+Windows, Python 3.12, python -m unittest discover -s tests -p 'test_baseline.py': 24 casos, 22 pasaron y 2 omitidos.
+
+Run 48430060393, job 148754110048. Baseline completo (success).
+python3 -m unittest discover -s tests -p test_baseline.py -v: Ran 24 tests, OK.
+python3 tools/baseline.py all: {"result": "pass"}.
