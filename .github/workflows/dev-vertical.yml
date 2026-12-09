@@ -74,6 +74,7 @@ jobs:
             -Ifirmware/src -Ifirmware/src/dsp -Ibuild/gen -I"$root/firmware" \
             -I"$root/src/platform" -I"$root/src/music" -I"$root/src/bridge" -I"$root/src/ui" -I"$root/src/audio" \
             --no-entry -sSTANDALONE_WASM -sSTACK_SIZE=1048576 -sINITIAL_MEMORY=33554432 -sFILESYSTEM=0 \
+            -sEXPORTED_FUNCTIONS=_en_panic \
             -o build/ss_vertical/amb.wasm web/emu/amb_web.c "$patched" "${units[@]}"
           node "$root/tests/firmware/dev_wasm.test.mjs" build/ss_vertical/amb.wasm
           git diff --exit-code
