@@ -27,6 +27,19 @@ No hay `.data` ni `.bss`: los módulos no tienen estado global, y el integrador 
 
 **No compilan todavía** (`pcm_source.c`, `sample_cursor.c`, `sample_voice.c`, `ss_sample_store.c`, `ss_sample_transfer.c`). El entorno pi32v2 es freestanding: no existen `<math.h>` ni `<string.h>`. Además, el audio usa `double`, y la FPU del AC79 es de precisión simple. sample_audio lo corrige en `ss/f5-audio` con punto fijo y `src/platform/ss_mem.h`, utilidades de memoria sin libc agregadas por el coordinador.
 
+## Overlay de enlace en la imagen DEV (run [48295800661](https://github.com/MaharBa264/SinteSerrano/actions/runs/48295800661), commit `85f6c5c`)
+`tools/firmware_overlay.py` importa `tools/build.py` del submódulo, copia `src/` a `build/ss_src` (que el upstream ignora), compila con las banderas de la aplicación y agrega los objetos al enlace. El submódulo queda sin cambios (`git diff --exit-code`).
+
+| Imagen | Bytes | Resultado |
+|---|---|---|
+| Baseline `build_app()` | 429 508 | sha256 `22ecdc8398adb324…`, igual a la medición de F0 |
+| Inerte (objetos sin referencias, `--gc-sections`) | 429 508 | **idéntica byte a byte** al baseline |
+| Retenida (`--undefined` de 12 símbolos públicos) | 440 892 | **+11 384 B**; verificadores upstream: `.ram_text` 1000 instrucciones sin llamadas, sin soft-double, RAM `.data+.bss` 80 052 de 98 304 B, pool 289 264 de 344 064 B |
+
+El primer intento de enlace retenido falló con `__udivdi3`: la imagen no enlaza el runtime del compilador. Se corrigió con `ss_div64.h` ([ADR-0005](../decisions/0005-restricciones-pi32v2-y-articulacion.md)). Quedan fuera por ahora `ss_sample_store_mount`, `ss_sample_transfer_process` y `ss_sample_voice_render`, porque sus módulos todavía no compilan para pi32v2.
+
+Alcance: en la imagen retenida nadie llama a nuestras funciones. No se instala, no cambia el comportamiento ni demuestra tiempos de CPU. La RAM de estado de los módulos (bridge, anillo, control) todavía no está reservada en el firmware; se medirá al conectar los enganches.
+
 ## Lectura de presupuesto
 El margen de imagen medido en F0 es de 152 056 B ([budget.md](budget.md)). Lo compilado ocupa unos 12,6 KB antes de enlazar, con `-ffunction-sections`; el enlazador podrá descartar funciones no usadas. Esto no es la medida de la imagen final. Falta medir enlace, stack, tiempo por bloque y RAM de estado (`sizeof` en pi32v2) dentro del firmware real.
 
@@ -34,7 +47,7 @@ Los helpers de división de 64 bits son aceptables en código de control (bridge
 
 ## Camino al firmware (siguientes gates)
 1. **Audio sin libc ni double.** Que la sonda compile los 15 módulos sin fallas y retirar `continue-on-error`.
-2. **Overlay de aplicación.** Crear `firmware/` con un adaptador que se enlace junto al `main.c` de NACHTFAHRT, compilado en CI con su `build.py`, sin modificar el submódulo, el loader ni las particiones. Primera meta: la imagen DEV enlaza, pasa los verificadores upstream (soft-double, `.ram_text`, MMIO, límites) y conserva el comportamiento del baseline con los módulos sin usar.
+2. **Overlay de aplicación** (enlace verificado; falta el adaptador). Crear `firmware/` con un adaptador que se enlace junto al `main.c` de NACHTFAHRT, compilado en CI con su `build.py`, sin modificar el submódulo, el loader ni las particiones. Primera meta: la imagen DEV enlaza, pasa los verificadores upstream (soft-double, `.ram_text`, MMIO, límites) y conserva el comportamiento del baseline con los módulos sin usar.
 3. **Puntos de enganche.** Conectar el teclado del baseline a `ss_control`, el reloj de bloque a `ss_bridge_publish` y una capa de audio a `ss_safety_take` con `sample_voice`. Medir el peor tiempo de bloque con el contador del upstream.
 4. **Emulador WASM** del upstream con los mismos módulos, para escuchar y para la paridad R14 antes de tocar el hardware.
 5. **Prueba física humana.** El propietario instala la imagen DEV con el procedimiento upstream. No hay flasheo automático.
