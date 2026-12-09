@@ -32,16 +32,18 @@ ss_music_result_t ss_music_scale_init(ss_music_scale_snapshot_t *out,
 ss_music_result_t ss_music_scale_map_white(const ss_music_scale_snapshot_t *scale,
                                           int32_t index, uint8_t *pitch)
 {
-    int64_t octave, degree, value, count;
+    int32_t octave, degree, count;
+    int64_t value;
     ss_music_result_t status;
     if (!pitch) return SS_MUSIC_INVALID;
     status = scale_valid(scale);
     if (status != SS_MUSIC_OK) return status;
     count = cardinalities[scale->scale_id];
-    octave = (int64_t)index / count;
-    degree = (int64_t)index % count;
+    /* Aritmética de 32 bits: pi32v2 no enlaza helpers de división de 64. */
+    octave = index / count;
+    degree = index % count;
     if (degree < 0) { degree += count; --octave; }
-    value = (int64_t)scale->root_midi + 12 * octave + intervals[scale->scale_id][degree];
+    value = (int64_t)scale->root_midi + 12 * (int64_t)octave + intervals[scale->scale_id][degree];
     if (value < 0 || value > 127) return SS_MUSIC_RANGE;
     *pitch = (uint8_t)value;
     return SS_MUSIC_OK;

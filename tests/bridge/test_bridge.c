@@ -27,9 +27,9 @@ static void retime_and_order(void)
 {
     ss_bridge_t bridge;
     const ss_music_tempo_t tempo = {48000, 120000, SS_MUSIC_QUARTER};
-    const ss_bridge_note_t first = {0, 4, SS_BRIDGE_AUTO, 4, 60, 90};
-    const ss_bridge_note_t auto_next = {4, 5, SS_BRIDGE_AUTO, 4, 60, 80};
-    const ss_bridge_note_t manual_next = {4, 5, SS_BRIDGE_MANUAL, 4, 60, 100};
+    const ss_bridge_note_t first = {0, 4, SS_BRIDGE_AUTO, 4, 60, 90, 0};
+    const ss_bridge_note_t auto_next = {4, 5, SS_BRIDGE_AUTO, 4, 60, 80, 0};
+    const ss_bridge_note_t manual_next = {4, 5, SS_BRIDGE_MANUAL, 4, 60, 100, 0};
     ss_bridge_event_t events[8];
     size_t written = 123;
     uint64_t ids[3];
@@ -89,7 +89,7 @@ static void limits(void)
 {
     ss_bridge_t bridge;
     ss_music_tempo_t tempo = {48000, 120000, SS_MUSIC_QUARTER};
-    ss_bridge_note_t note = {0, 1, SS_BRIDGE_AUTO, 0, 60, 1};
+    ss_bridge_note_t note = {0, 1, SS_BRIDGE_AUTO, 0, 60, 1, 0};
     size_t written = 17;
     uint64_t id = 55;
     CHECK(ss_bridge_init(&bridge, tempo, 0, UINT64_MAX - 300, 1) == SS_BRIDGE_OK);
@@ -121,8 +121,8 @@ static void collect(uint32_t block, ss_bridge_event_t events[4])
 {
     ss_bridge_t bridge;
     const ss_music_tempo_t tempo = {44100, 123457, SS_MUSIC_QUARTER};
-    const ss_bridge_note_t a = {0, 12, SS_BRIDGE_AUTO, 0, 61, 50};
-    const ss_bridge_note_t b = {12, 13, SS_BRIDGE_MANUAL, 5, 61, 90};
+    const ss_bridge_note_t a = {0, 12, SS_BRIDGE_AUTO, 0, 61, 50, 0};
+    const ss_bridge_note_t b = {12, 13, SS_BRIDGE_MANUAL, 5, 61, 90, 0};
     uint64_t id;
     size_t total = 0;
     CHECK(ss_bridge_init(&bridge, tempo, 0, 0, 3) == SS_BRIDGE_OK);
@@ -154,7 +154,7 @@ static void manual_lead(void)
 {
     ss_bridge_t bridge;
     ss_music_tempo_t tempo = {48000, 120000, SS_MUSIC_QUARTER};
-    ss_bridge_note_t automatic = {0, 10, SS_BRIDGE_AUTO, 4, 60, 80};
+    ss_bridge_note_t automatic = {0, 10, SS_BRIDGE_AUTO, 4, 60, 80, 0};
     ss_bridge_event_t events[8];
     size_t written;
     uint64_t lead, drone, discarded, first, second;
@@ -196,7 +196,7 @@ static void manual_tap_and_admission(void)
 {
     ss_bridge_t bridge;
     ss_music_tempo_t tempo = {48000, 120000, SS_MUSIC_QUARTER};
-    ss_bridge_note_t scheduled = {0, 4, SS_BRIDGE_AUTO, 4, 60, 80};
+    ss_bridge_note_t scheduled = {0, 4, SS_BRIDGE_AUTO, 4, 60, 80, 0};
     ss_bridge_event_t events[SS_BRIDGE_NOTES];
     size_t written;
     uint64_t id = 0;

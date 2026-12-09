@@ -25,7 +25,7 @@ static size_t step_until(ss_bridge_t *bridge, uint64_t tick, ss_bridge_event_t *
 static void capture_and_respond(void)
 {
     const ss_music_tempo_t tempo = {24000, 120000, SS_MUSIC_QUARTER};
-    const ss_bridge_note_t auto_lead = {0, 192, SS_BRIDGE_AUTO, SS_BRIDGE_LEAD, 62, 85};
+    const ss_bridge_note_t auto_lead = {0, 192, SS_BRIDGE_AUTO, SS_BRIDGE_LEAD, 62, 85, 0};
     ss_music_scale_snapshot_t c_major, d_major;
     ss_manual_session_t session;
     ss_bridge_t bridge;
@@ -80,7 +80,7 @@ static void capture_and_respond(void)
         const ss_music_phrase_note_t *note = &response.notes[i];
         const uint64_t start = 272 + note->offset_ticks;
         ss_bridge_note_t scheduled = {start, start + note->gate_ticks, SS_BRIDGE_AUTO,
-                                      SS_BRIDGE_LEAD, note->pitch_midi, note->velocity};
+                                      SS_BRIDGE_LEAD, note->pitch_midi, note->velocity, 0};
         uint64_t id;
         CHECK(ss_bridge_submit(&bridge, scheduled, &id) == SS_BRIDGE_OK);
     }
@@ -92,7 +92,7 @@ static void capture_and_respond(void)
 static void refused_input_is_not_captured(void)
 {
     const ss_music_tempo_t tempo = {24000, 120000, SS_MUSIC_QUARTER};
-    ss_bridge_note_t drone = {0, 1, SS_BRIDGE_AUTO, 0, 50, 40};
+    ss_bridge_note_t drone = {0, 1, SS_BRIDGE_AUTO, 0, 50, 40, 0};
     ss_bridge_t bridge;
     ss_manual_session_t session;
     ss_music_scale_snapshot_t scale;

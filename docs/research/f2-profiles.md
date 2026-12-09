@@ -67,3 +67,5 @@ Render textual: `render_profiles [humanize] [seed]` emite CSV de 8 compases/vent
 3. Decidir `SS_MUSIC_2_4` para huayno y la derivación por contador del PRNG.
 4. Velocity sin humanizar; rel_pitch sólo en bajo (raíz/quinta abajo); armonía real la resuelve el generador con snapshot de acorde.
 5. Variación por frase (fills, silencios, cierres) fuera de alcance v1.
+
+> **Actualización 2026-12-09.** El huayno usa `SS_MUSIC_2_4` (192 ticks) desde `e8280c2`. Las menciones anteriores a «4/4 (dos compases de 2/4)» y al 2/4 como pendiente quedan superadas. Ver [ADR-0003](../decisions/0003-perfiles-ritmicos-prng-y-huayno.md) y [render M15](f2-render.md).

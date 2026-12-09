@@ -35,6 +35,7 @@ typedef struct {
     uint8_t layer_id;
     uint8_t pitch_midi;
     uint8_t velocity;
+    uint8_t articulation; /* Rol del generador (p.ej. ss_music_role_t); 0 = ninguno. */
 } ss_bridge_note_t;
 
 typedef struct {
@@ -48,6 +49,7 @@ typedef struct {
     uint8_t layer_id;
     uint8_t pitch_midi;
     uint8_t velocity;
+    uint8_t articulation; /* Copia de la nota; el audio elige timbre sin tablas laterales. */
 } ss_bridge_event_t;
 
 /* Memoria del prototipo C11, no serializar. Sólo accede el dueño del bridge. */

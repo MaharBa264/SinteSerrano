@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "ss_music_clock.h"
+#include "ss_div64.h"
 
 static ss_music_result_t tempo_valid(const ss_music_tempo_t *tempo)
 {
@@ -21,7 +22,7 @@ static int checked_add(uint64_t a, uint64_t b, uint64_t *out)
 
 static int checked_mul(uint64_t a, uint64_t b, uint64_t *out)
 {
-    if (b != 0u && a > UINT64_MAX / b) return 0;
+    if (b != 0u && a > ss_udiv64(UINT64_MAX, b)) return 0;
     *out = a * b;
     return 1;
 }
@@ -46,6 +47,7 @@ ss_music_result_t ss_music_clock_frame_at(const ss_music_clock_t *clock, uint64_
                                          uint64_t *frame)
 {
     uint64_t numerator, denominator, dt, whole, remainder, product, frames, extra;
+    uint64_t dt_rest, product_rest;
     ss_music_result_t status;
     if (!clock || !frame) return SS_MUSIC_INVALID;
     status = tempo_valid(&clock->tempo);
@@ -55,18 +57,17 @@ ss_music_result_t ss_music_clock_frame_at(const ss_music_clock_t *clock, uint64_
     numerator = (uint64_t)clock->tempo.sample_rate_hz * UINT64_C(60000);
     denominator = (uint64_t)clock->tempo.bpm_milli * (uint32_t)clock->tempo.pulse;
     dt = tick - clock->anchor_tick;
-    whole = numerator / denominator;
-    remainder = numerator % denominator;
+    whole = ss_udivmod64(numerator, denominator, &remainder);
 
     /* dt*N/D = dt*whole + (dt/D)*remainder + (dt%D)*remainder/D.
      * No producto dt*N, ni redondeo incremental por bloque. */
     if (!checked_mul(dt, whole, &frames) ||
-        !checked_mul(dt / denominator, remainder, &extra) ||
+        !checked_mul(ss_udivmod64(dt, denominator, &dt_rest), remainder, &extra) ||
         !checked_add(frames, extra, &frames) ||
-        !checked_mul(dt % denominator, remainder, &product))
+        !checked_mul(dt_rest, remainder, &product))
         return SS_MUSIC_OVERFLOW;
-    extra = product / denominator;
-    if (product % denominator != 0u) ++extra; /* Techo, nunca antes del ideal. */
+    extra = ss_udivmod64(product, denominator, &product_rest);
+    if (product_rest != 0u) ++extra; /* Techo, nunca antes del ideal. */
     if (!checked_add(frames, extra, &frames) ||
         !checked_add(clock->anchor_frame, frames, &frames))
         return SS_MUSIC_OVERFLOW;
@@ -93,7 +94,7 @@ ss_music_result_t ss_music_metric_at(ss_music_meter_t meter, uint64_t anchor, ui
 {
     ss_music_metric_position_t value = {0};
     uint32_t bar_ticks, beat_ticks;
-    uint64_t elapsed;
+    uint64_t elapsed, in_bar;
     if (!out) return SS_MUSIC_INVALID;
     switch (meter) {
     case SS_MUSIC_FREE: bar_ticks = 0u; beat_ticks = 0u; break;
@@ -106,8 +107,8 @@ ss_music_result_t ss_music_metric_at(ss_music_meter_t meter, uint64_t anchor, ui
     if (tick < anchor) return SS_MUSIC_RANGE;
     if (meter != SS_MUSIC_FREE) {
         elapsed = tick - anchor;
-        value.bar_index = elapsed / bar_ticks;
-        value.tick_in_bar = (uint16_t)(elapsed % bar_ticks);
+        value.bar_index = ss_udivmod64(elapsed, bar_ticks, &in_bar);
+        value.tick_in_bar = (uint16_t)in_bar;
         value.eighth_index = (uint8_t)(value.tick_in_bar / 48u);
         value.is_bar = (uint8_t)(value.tick_in_bar == 0u);
         value.is_beat = (uint8_t)(value.tick_in_bar % beat_ticks == 0u);

@@ -82,7 +82,7 @@ static void audio_block(rig_t *rig, uint32_t frames)
 static uint64_t note(rig_t *rig, uint64_t on, uint64_t off, uint8_t layer)
 {
     uint64_t id = 0;
-    ss_bridge_note_t n = {on, off, SS_BRIDGE_AUTO, layer, (uint8_t)(48 + layer), 90};
+    ss_bridge_note_t n = {on, off, SS_BRIDGE_AUTO, layer, (uint8_t)(48 + layer), 90, 0};
     EXPECT(ss_bridge_submit(&rig->bridge, n, &id) == SS_BRIDGE_OK && id != 0);
     return id;
 }
@@ -133,7 +133,7 @@ static void overflow_recovery(void)
     {
         /* El ledger sigue lleno: SUBMIT devuelve CAPACITY sin perder nada. */
         uint64_t id = 0;
-        ss_bridge_note_t extra = {96, 97, SS_BRIDGE_AUTO, 5, 70, 80};
+        ss_bridge_note_t extra = {96, 97, SS_BRIDGE_AUTO, 5, 70, 80, 0};
         EXPECT(ss_bridge_submit(&rig.bridge, extra, &id) == SS_BRIDGE_CAPACITY && id == 0);
     }
     /* Ocupar 1 lugar más del anillo desde un bloque intermedio. */
@@ -151,7 +151,7 @@ static void overflow_recovery(void)
     EXPECT(rig.bridge.next_frame == frame_before + 200000);
     /* Publicaciones normales detenidas mientras el ACK no llega. */
     uint64_t id = 0;
-    ss_bridge_note_t later = {2000, 2100, SS_BRIDGE_AUTO, 3, 40, 100};
+    ss_bridge_note_t later = {2000, 2100, SS_BRIDGE_AUTO, 3, 40, 100, 0};
     EXPECT(ss_bridge_submit(&rig.bridge, later, &id) == SS_BRIDGE_BUSY && id == 0);
     EXPECT(ss_bridge_manual_on(&rig.bridge, 64, 100, &id) == SS_BRIDGE_BUSY && id == 0);
     /* ACK tardío: varios bloques del productor sin publicar ni repetir pedido. */
@@ -275,8 +275,26 @@ static void epoch_exhausted(void)
     EXPECT(ss_bridge_request_all_off(NULL, &rig.mailbox) == SS_BRIDGE_INVALID);
 }
 
+/* La articulación viaja con la nota hasta el audio, en ON y OFF. */
+static void articulation_travels(void)
+{
+    rig_t rig;
+    size_t published = 0;
+    uint64_t id = 0;
+    ss_bridge_event_t out[4];
+    rig_init(&rig, 1);
+    ss_bridge_note_t n = {0, 1, SS_BRIDGE_AUTO, 3, 36, 110, 5};
+    EXPECT(ss_bridge_submit(&rig.bridge, n, &id) == SS_BRIDGE_OK);
+    EXPECT(ss_bridge_publish(&rig.bridge, 1000, &rig.ring, &rig.mailbox, &published) ==
+           SS_BRIDGE_OK && published == 2);
+    EXPECT(ss_safety_take(&rig.consumer, &rig.ring, 1000, out, 4) == 2);
+    EXPECT(out[0].articulation == 5 && out[1].articulation == 5);
+    EXPECT(out[0].kind == SS_BRIDGE_ON && out[1].kind == SS_BRIDGE_OFF);
+}
+
 int main(void)
 {
+    articulation_travels();
     ring_basics();
     overflow_recovery();
     old_epoch_after_ack();

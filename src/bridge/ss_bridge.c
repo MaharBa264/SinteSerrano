@@ -295,6 +295,7 @@ static ss_bridge_event_t event_for(const ss_bridge_slot_t *slot, uint32_t epoch,
         .audio_frame = frame, .note_id = slot->id, .epoch = epoch,
         .kind = kind, .origin = slot->note.origin, .layer_id = slot->note.layer_id,
         .pitch_midi = slot->note.pitch_midi,
+        .articulation = slot->note.articulation,
         .velocity = kind == SS_BRIDGE_ON ? slot->note.velocity : 0
     };
 }
