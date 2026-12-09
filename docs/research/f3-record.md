@@ -39,8 +39,8 @@ print(staged.hex())
 ~~~
 
 1. [x] API y ocho grupos de tests escritos antes de implementación, con stubs seguros.
-2. [ ] Conservar commit previo y ejecutar rojo C en CI; cc local no disponible en tramos anteriores.
-3. [ ] Implementar codec, conservar inmutabilidad en errores y ejecutar estricto/sanitizers.
+2. [x] Conservar commit previo834364220e4cb0a9b00e81066f06a999dc78d427; rojo C pendiente CI. Intento local: cc no reconocido, exit1 de infraestructura.
+3. [x] Implementar codec y conservar inmutabilidad en errores; ejecución estricto/sanitizers pendiente CI.
 4. [ ] Coordinador revisa/adapta el modelo antes de integrar; no se modifica store actual.
 
 Cobertura: vector dorado independiente y endian, buffers desalineados, longitudes0..47/>48, bits individuales en los48 bytes, campos/reservados inválidos con CRC recalculado, publicación sólo tras prefijo completo, cada prefijo de marcador e invalidación1..4 bytes, imposibilidad de republicar sin borrado simulado, límites uint64/rate/CRC y punteros inválidos. Fixtures propios, sin muestras privadas.
