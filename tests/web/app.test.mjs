@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { encodeWave, parseWave } from '../../web/editor/wave.mjs';
+import { TYPE, decodeFrame } from '../../web/editor/transfer.mjs';
+import { fakeDevice } from './ssxf-device.mjs';
 
 // Minimal surface for the app's DOM wiring, file picks, and fake MIDI output.
 class Element {
@@ -104,6 +106,33 @@ test('la app abre una salida MIDI y descarga WAV, JSON y MIDI desde sus controle
   await controls.get('wave-download').fire('click');
   const waveBlob = downloads.get('sample-mono.wav');
   assert.deepEqual(parseWave(await waveBlob.arrayBuffer()).pcm, pcm);
+
+  // Sin endpoint de firmware el envío queda deshabilitado y lo explica.
+  const sendButton = controls.get('sample-send');
+  assert.equal(sendButton.disabled, true);
+  assert.match(controls.get('sample-send-status').textContent, /firmware todavía no expone/);
+  // Con un equipo SSXF simulado, "guardada" aparece sólo tras el commit.
+  const device = fakeDevice({ maxChunkFrames: 2, generation: 4n });
+  setGlobal('sinteSerranoSampleTransport', async (bytes) => device.handle(bytes));
+  await waveFile.fire('change');
+  assert.equal(sendButton.disabled, false);
+  await sendButton.fire('click');
+  assert.match(controls.get('sample-send-status').textContent, /Guardada en el FM‑1 · generación 5/);
+  assert.deepEqual(device.active, pcm);
+  assert.equal(controls.get('sample-progress').value, 1);
+  assert.equal(controls.get('sample-cancel').disabled, true);
+  // Si otra fuente publicó entre STATUS y BEGIN, se informa error, no guardado.
+  const stale = fakeDevice({ generation: 9n });
+  const handle = stale.handle;
+  stale.handle = (bytes) => {
+    const reply = handle(bytes);
+    if (decodeFrame(bytes).type === TYPE.STATUS) stale.generation = 10n;
+    return reply;
+  };
+  setGlobal('sinteSerranoSampleTransport', async (bytes) => stale.handle(bytes));
+  await sendButton.fire('click');
+  assert.equal(controls.get('sample-send-status').dataset.error, 'true');
+  assert.equal(stale.active, null);
 
   await controls.get('song-demo').fire('click');
   await controls.get('song-json').fire('click');

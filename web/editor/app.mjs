@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { MidiNotes, keys, outputIsAvailable, playKey } from './midi.mjs';
 import { WAVE_LIMITS, encodeWave, parseWave } from './wave.mjs';
+import { TYPE, decodeFrame, decodeStatus, encodeFrame, sendSample } from './transfer.mjs';
 import {
   MAX_COMPOSITION_JSON_BYTES, compositionToJSON, compositionToMIDI,
   createDemoComposition, parseCompositionJSON,
@@ -242,8 +243,85 @@ waveFile.addEventListener('change', async () => {
     status('wave-status', `${seconds} s · ${wave.sampleRate.toLocaleString('es-AR')} Hz · PCM16 mono`);
   } catch (error) {
     if (request === waveRequest) status('wave-status', error.message, true);
+  } finally {
+    if (request === waveRequest) refreshSend();
   }
 });
+
+// Envío SSXF. El transporte lo aporta la conexión con el firmware; hasta que
+// exista el endpoint, globalThis.sinteSerranoSampleTransport queda vacío y el
+// envío permanece deshabilitado. Nunca se informa "guardado" sin ACK de FINISH.
+const sampleSend = find('sample-send');
+const sampleCancel = find('sample-cancel');
+const sampleProgress = find('sample-progress');
+let sending;
+
+function sampleTransport() {
+  const transport = globalThis.sinteSerranoSampleTransport;
+  return typeof transport === 'function' ? transport : undefined;
+}
+
+function refreshSend() {
+  sampleSend.disabled = !wave || !!sending || !sampleTransport();
+  sampleCancel.disabled = !sending;
+  if (wave && !sending && !sampleTransport()) {
+    status('sample-send-status', 'El firmware todavía no expone la transferencia de muestras.');
+  }
+}
+
+// El mismo nombre identifica el mismo asset: reenviarlo lo reemplaza.
+async function assetIdFor(name) {
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(name));
+  return new Uint8Array(digest).slice(0, 16);
+}
+
+async function activeGeneration(transport) {
+  const session = globalThis.crypto.getRandomValues(new Uint32Array(1))[0] || 1;
+  return decodeStatus(decodeFrame(await transport(encodeFrame(TYPE.STATUS, session, 0)))).activeGeneration;
+}
+
+sampleSend.addEventListener('click', async () => {
+  const transport = sampleTransport();
+  if (!wave || sending || !transport) return;
+  const unpitched = find('sample-unpitched').checked;
+  const loop = find('sample-loop').checked;
+  const name = find('sample-name').value.trim() || 'muestra';
+  sending = new AbortController();
+  refreshSend();
+  sampleProgress.value = 0;
+  status('sample-send-status', 'Conectando…');
+  try {
+    const result = await sendSample({
+      transport,
+      wave,
+      signal: sending.signal,
+      meta: {
+        assetId: await assetIdFor(name),
+        expectedGeneration: await activeGeneration(transport),
+        tonalMode: unpitched ? 'unpitched' : 'pitched',
+        rootMidi: unpitched ? null : Number(find('sample-root').value),
+        rootCents: 0,
+        loopMode: loop ? 'forward' : 'off',
+        loopStart: 0n,
+        loopEnd: loop ? BigInt(wave.pcm.length) : 0n,
+        name,
+      },
+      onProgress({ sent, total }) {
+        sampleProgress.value = total ? sent / total : 0;
+        status('sample-send-status', `Enviando… ${Math.round(100 * sampleProgress.value)} %`);
+      },
+    });
+    sampleProgress.value = 1;
+    status('sample-send-status', `Guardada en el FM‑1 · generación ${result.generation}`);
+  } catch (error) {
+    status('sample-send-status', error.message, true);
+  } finally {
+    sending = undefined;
+    refreshSend();
+  }
+});
+sampleCancel.addEventListener('click', () => sending?.abort());
+
 waveDownload.addEventListener('click', () => {
   if (!wave) return;
   try {

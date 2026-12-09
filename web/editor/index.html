@@ -68,6 +68,19 @@
         <p class="hint">Podés preparar un WAV mono. El envío al FM‑1 requiere soporte en el firmware.</p>
         <p id="wave-status" class="status" role="status"></p>
         <button id="wave-download" type="button" disabled>Descargar WAV mono</button>
+        <fieldset class="send">
+          <legend>Enviar al FM‑1</legend>
+          <label>Nombre <input id="sample-name" type="text" maxlength="32" value="muestra"></label>
+          <label>Nota raíz MIDI <input id="sample-root" type="number" min="0" max="127" value="60"></label>
+          <label><input id="sample-unpitched" type="checkbox"> Sin tono (percusión o ruido)</label>
+          <label><input id="sample-loop" type="checkbox"> Repetir la muestra completa (drone)</label>
+          <progress id="sample-progress" max="1" value="0"></progress>
+          <div class="actions">
+            <button id="sample-send" type="button" disabled>Enviar</button>
+            <button id="sample-cancel" type="button" disabled>Cancelar</button>
+          </div>
+          <p id="sample-send-status" class="status" role="status"></p>
+        </fieldset>
       </section>
       <section class="panel" aria-labelledby="composition-title">
         <h2 id="composition-title">Composiciones</h2>
