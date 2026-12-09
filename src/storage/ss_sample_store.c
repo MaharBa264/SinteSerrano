@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "ss_sample_store.h"
-#include <string.h>
+#include "ss_mem.h"
 
 #define STORE_MAGIC UINT32_C(0x53535431)
 #define PUBLISHED_MARK UINT32_C(0x50434D31)
@@ -40,15 +40,91 @@ ss_store_result_t ss_sample_store_crc_pcm16(const int16_t *pcm,uint64_t frames,u
     *out=crc^UINT32_MAX;
     return SS_STORE_OK;
 }
-static uint32_t record_crc(const ss_sample_store_record_t *r)
+static void put_u32(uint8_t *p,uint32_t v)
+{
+    unsigned i;
+    for(i=0;i<4;++i) p[i]=(uint8_t)(v>>(i*8));
+}
+static void put_u64(uint8_t *p,uint64_t v)
+{
+    unsigned i;
+    for(i=0;i<8;++i) p[i]=(uint8_t)(v>>(i*8));
+}
+/* Layout v2 (offsets): 0 schema u32, 4 generation u64, 12 previous u64,
+ * 20 frames u64, 28 rate u32, 32 payload_crc u32, 36 manifest_present u8,
+ * 37 format, 38 tonal, 39 loop_mode, 40 root_midi, 41 name_len (u8),
+ * 42 root_cents i16, 44 asset_id[16], 60 loop_start u64, 68 loop_end u64,
+ * 76 name[32], 108 record_crc u32 (CRC-32/ISO-HDLC de bytes 0..107). */
+void ss_sample_store_record_encode(const ss_sample_store_record_t *r,
+    uint8_t out[SS_STORE_RECORD_V2_BYTES])
+{
+    const ss_sample_store_manifest_t *m=&r->manifest;
+    put_u32(out,r->schema_version);
+    put_u64(out+4,r->generation);
+    put_u64(out+12,r->previous_generation);
+    put_u64(out+20,r->frame_count);
+    put_u32(out+28,r->sample_rate_hz);
+    put_u32(out+32,r->payload_crc32);
+    out[36]=(uint8_t)r->manifest_present;
+    out[37]=m->format;
+    out[38]=m->tonal_mode;
+    out[39]=m->loop_mode;
+    out[40]=m->root_midi;
+    out[41]=m->name_len;
+    out[42]=(uint8_t)(uint16_t)m->root_cents;
+    out[43]=(uint8_t)((uint16_t)m->root_cents>>8);
+    ss_mem_copy(out+44,m->asset_id,sizeof m->asset_id);
+    put_u64(out+60,m->loop_start);
+    put_u64(out+68,m->loop_end);
+    ss_mem_copy(out+76,m->name,sizeof m->name);
+    put_u32(out+SS_STORE_RECORD_V2_CRC_BYTES,r->record_crc32);
+}
+uint32_t ss_sample_store_record_crc(const ss_sample_store_record_t *r)
 {
     uint32_t crc=UINT32_MAX;
-    crc=crc_u32(crc,r->schema_version);
-    crc=crc_u64(crc,r->generation);
-    crc=crc_u64(crc,r->frame_count);
-    crc=crc_u32(crc,r->sample_rate_hz);
-    crc=crc_u32(crc,r->payload_crc32);
+    if(r->schema_version==SS_STORE_SCHEMA_V1) {
+        crc=crc_u32(crc,r->schema_version);
+        crc=crc_u64(crc,r->generation);
+        crc=crc_u64(crc,r->frame_count);
+        crc=crc_u32(crc,r->sample_rate_hz);
+        crc=crc_u32(crc,r->payload_crc32);
+    } else {
+        uint8_t bytes[SS_STORE_RECORD_V2_BYTES];
+        unsigned i;
+        ss_sample_store_record_encode(r,bytes);
+        for(i=0;i<SS_STORE_RECORD_V2_CRC_BYTES;++i) crc=crc_byte(crc,bytes[i]);
+    }
     return crc^UINT32_MAX;
+}
+static int manifest_zero(const ss_sample_store_manifest_t *m)
+{
+    static const ss_sample_store_manifest_t zero;
+    return m->loop_start==0 && m->loop_end==0 && m->root_cents==0 &&
+        m->format==0 && m->tonal_mode==0 && m->loop_mode==0 &&
+        m->root_midi==0 && m->name_len==0 &&
+        ss_mem_compare(m->asset_id,zero.asset_id,sizeof m->asset_id)==0 &&
+        ss_mem_compare(m->name,zero.name,sizeof m->name)==0;
+}
+ss_store_result_t ss_sample_store_manifest_check(const ss_sample_store_manifest_t *m,
+    uint64_t frames)
+{
+    unsigned i;
+    if(!m || m->format!=SS_STORE_FORMAT_PCM16_MONO) return SS_STORE_INVALID;
+    if(m->tonal_mode==0) {
+        if(m->root_midi>127u || m->root_cents< -99 || m->root_cents>99) return SS_STORE_INVALID;
+    } else if(m->tonal_mode==1) {
+        if(m->root_midi!=SS_STORE_UNPITCHED_ROOT || m->root_cents!=0) return SS_STORE_INVALID;
+    } else return SS_STORE_INVALID;
+    if(m->name_len==0 || m->name_len>SS_STORE_NAME_MAX_BYTES) return SS_STORE_INVALID;
+    for(i=0;i<SS_STORE_NAME_MAX_BYTES;++i)
+        if((i<m->name_len)!=(m->name[i]!=0)) return SS_STORE_INVALID;
+    if(m->loop_mode==0) {
+        if(m->loop_start!=0 || m->loop_end!=0) return SS_STORE_INVALID;
+    } else if(m->loop_mode==1) {
+        if(m->loop_end>frames || m->loop_start>=m->loop_end ||
+           m->loop_end-m->loop_start<2u) return SS_STORE_RANGE;
+    } else return SS_STORE_INVALID;
+    return SS_STORE_OK;
 }
 
 /* Sólo rangos RAM del host. No mapa físico ni autorización de escritura. */
@@ -114,10 +190,18 @@ static ss_store_result_t ready(const ss_sample_store_t *s)
 static int header_valid(const ss_sample_store_t *s,unsigned bank)
 {
     const ss_sample_store_record_t *r=&s->persist->records[bank];
-    return r->schema_version==1 && r->generation!=0 && r->frame_count!=0 &&
-        r->frame_count<=s->backend.capacity_frames[bank] &&
-        r->sample_rate_hz>=8000 && r->sample_rate_hz<=192000 &&
-        r->record_crc32==record_crc(r);
+    if(r->generation==0 || r->frame_count==0 ||
+       r->frame_count>s->backend.capacity_frames[bank] ||
+       r->sample_rate_hz<8000 || r->sample_rate_hz>192000) return 0;
+    if(r->schema_version==SS_STORE_SCHEMA_V1)
+        return r->record_crc32==ss_sample_store_record_crc(r);
+    if(r->schema_version!=SS_STORE_SCHEMA_V2 ||
+       r->record_crc32!=ss_sample_store_record_crc(r) ||
+       r->previous_generation>=r->generation) return 0;
+    /* CRC correcto no basta: límites del manifest se revalidan al leer. */
+    if(r->manifest_present==1)
+        return ss_sample_store_manifest_check(&r->manifest,r->frame_count)==SS_STORE_OK;
+    return r->manifest_present==0 && manifest_zero(&r->manifest);
 }
 static int published_valid(const ss_sample_store_t *s,unsigned bank)
 {
@@ -208,6 +292,11 @@ static ss_store_result_t checkpoint(ss_sample_store_t *s,ss_store_cut_point_t po
 ss_store_result_t ss_sample_store_begin(ss_sample_store_t *s,uint64_t expected,
     uint64_t frames,uint32_t rate,uint32_t crc)
 {
+    return ss_sample_store_begin_manifest(s,expected,frames,rate,crc,NULL);
+}
+ss_store_result_t ss_sample_store_begin_manifest(ss_sample_store_t *s,uint64_t expected,
+    uint64_t frames,uint32_t rate,uint32_t crc,const ss_sample_store_manifest_t *manifest)
+{
     uint64_t generation;
     int bank;
     ss_store_result_t result=ready(s);
@@ -219,6 +308,10 @@ ss_store_result_t ss_sample_store_begin(ss_sample_store_t *s,uint64_t expected,
     if(expected!=generation) return SS_STORE_CONFLICT;
     if(frames==0 || frames>SIZE_MAX/sizeof(int16_t) || rate<8000 || rate>192000)
         return SS_STORE_RANGE;
+    if(manifest) {
+        result=ss_sample_store_manifest_check(manifest,frames);
+        if(result!=SS_STORE_OK) return result;
+    }
     if(s->high_generation==UINT64_MAX) return SS_STORE_OVERFLOW;
     bank=s->active_bank<0?0:1-s->active_bank;
     if(s->active_bank<0 &&
@@ -235,8 +328,22 @@ ss_store_result_t ss_sample_store_begin(ss_sample_store_t *s,uint64_t expected,
     s->written_frames=0;
     s->candidate_rate_hz=rate;
     s->expected_crc32=crc;
+    s->candidate_has_manifest=manifest!=NULL;
+    if(manifest) s->candidate_manifest=*manifest;
+    else ss_mem_set(&s->candidate_manifest,0,sizeof s->candidate_manifest);
     s->phase=SS_STORE_RECEIVING;
     return checkpoint(s,SS_STORE_CUT_AFTER_BEGIN);
+}
+/* Sustituto de memmove sin libc: el bloque del llamador puede solapar el
+ * banco candidato, así que se elige la dirección de copia. */
+static void copy_pcm(int16_t *dst,const int16_t *src,uint32_t frames)
+{
+    uint32_t i;
+    if((uintptr_t)dst<=(uintptr_t)src) {
+        for(i=0;i<frames;++i) dst[i]=src[i];
+    } else {
+        for(i=frames;i>0;--i) dst[i-1]=src[i-1];
+    }
 }
 ss_store_result_t ss_sample_store_write(ss_sample_store_t *s,uint64_t offset,
     const int16_t *pcm,uint32_t frames,uint32_t expected_crc)
@@ -252,7 +359,7 @@ ss_store_result_t ss_sample_store_write(ss_sample_store_t *s,uint64_t offset,
     result=ss_sample_store_crc_pcm16(pcm,frames,&crc);
     if(result!=SS_STORE_OK) return result;
     if(crc!=expected_crc) return SS_STORE_CRC;
-    memmove(s->backend.pcm[s->candidate_bank]+(size_t)offset,pcm,frames*sizeof *pcm);
+    copy_pcm(s->backend.pcm[s->candidate_bank]+(size_t)offset,pcm,frames);
     s->written_frames+=frames;
     return checkpoint(s,SS_STORE_CUT_AFTER_WRITE);
 }
@@ -279,6 +386,8 @@ static void clear_candidate(ss_sample_store_t *s)
     s->written_frames=0;
     s->candidate_rate_hz=0;
     s->expected_crc32=0;
+    s->candidate_has_manifest=0;
+    ss_mem_set(&s->candidate_manifest,0,sizeof s->candidate_manifest);
 }
 ss_store_result_t ss_sample_store_commit(ss_sample_store_t *s)
 {
@@ -297,12 +406,19 @@ ss_store_result_t ss_sample_store_commit(ss_sample_store_t *s)
     result=ss_sample_store_crc_pcm16(s->backend.pcm[bank],s->candidate_frames,&crc);
     if(result!=SS_STORE_OK) return result;
     if(crc!=s->expected_crc32) return SS_STORE_CRC;
-    record.schema_version=1;
+    /* Revalidar el manifest copiado antes del primer byte del registro. */
+    if(s->candidate_has_manifest &&
+       ss_sample_store_manifest_check(&s->candidate_manifest,s->candidate_frames)!=SS_STORE_OK)
+        return SS_STORE_INVALID;
+    record.schema_version=SS_STORE_SCHEMA_V2;
     record.generation=s->candidate_generation;
+    record.previous_generation=s->expected_generation;
     record.frame_count=s->candidate_frames;
     record.sample_rate_hz=s->candidate_rate_hz;
     record.payload_crc32=crc;
-    record.record_crc32=record_crc(&record);
+    record.manifest_present=s->candidate_has_manifest?1u:0u;
+    if(s->candidate_has_manifest) record.manifest=s->candidate_manifest;
+    record.record_crc32=ss_sample_store_record_crc(&record);
     s->persist->records[bank]=record; /* committed0: todavía invisible. */
     s->high_generation=record.generation;
     result=checkpoint(s,SS_STORE_CUT_AFTER_RECORD);
@@ -327,6 +443,31 @@ ss_store_result_t ss_sample_store_abort(ss_sample_store_t *s)
     clear_candidate(s);
     s->phase=SS_STORE_ABORTED;
     return checkpoint(s,SS_STORE_CUT_AFTER_ABORT);
+}
+ss_store_result_t ss_sample_store_active_asset(const ss_sample_store_t *s,
+    ss_sample_store_asset_t *out)
+{
+    ss_sample_store_asset_t asset;
+    const ss_sample_store_record_t *r;
+    ss_store_result_t result=ready(s);
+    if(!out) return SS_STORE_INVALID;
+    if(result!=SS_STORE_OK) return result;
+    if(s->active_bank<0) return SS_STORE_EMPTY;
+    if(!published_valid(s,(unsigned)s->active_bank)) return SS_STORE_CORRUPT;
+    r=&s->persist->records[s->active_bank];
+    ss_mem_set(&asset,0,sizeof asset);
+    asset.generation=r->generation;
+    asset.frame_count=r->frame_count;
+    asset.sample_rate_hz=r->sample_rate_hz;
+    asset.payload_crc32=r->payload_crc32;
+    asset.schema_version=r->schema_version;
+    if(r->schema_version==SS_STORE_SCHEMA_V2) {
+        asset.previous_generation=r->previous_generation;
+        if(r->manifest_present) asset.manifest=r->manifest;
+    }
+    *out=asset;
+    return r->schema_version==SS_STORE_SCHEMA_V2 && r->manifest_present ?
+        SS_STORE_OK : SS_STORE_NO_MANIFEST;
 }
 static unsigned find_reader(const ss_sample_store_t *s,const ss_sample_store_reader_t *r)
 {

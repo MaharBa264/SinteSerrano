@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "pcm_source.h"
 
-#include <math.h>
+#define SS_PCM_SCALE (1.0f / 32768.0f)
+/* 2^-24: convierte los 24 bits altos de una fracción Q0.32 en float exacto. */
+#define SS_FRAC24_SCALE (1.0f / 16777216.0f)
 
 ss_audio_result_t ss_pcm_source_validate(const ss_pcm_source_t *source)
 {
@@ -41,32 +43,40 @@ ss_audio_result_t ss_pcm_read(const ss_pcm_source_t *source,
     result = ss_pcm_source_validate(source);
     if (result != SS_AUDIO_OK) return result;
     if (source_frame >= source->frame_count) return SS_AUDIO_END;
-    *out = (float)source->data[(size_t)source_frame] / 32768.0f;
+    *out = (float)source->data[(size_t)source_frame] * SS_PCM_SCALE;
     return SS_AUDIO_OK;
 }
 
+float ss_pcm_lerp(float first, float next, uint32_t fraction_q32)
+{
+    /* fraction>>8 < 2^24: la conversión int32->float es exacta. */
+    float t = (float)(int32_t)(fraction_q32 >> 8) * SS_FRAC24_SCALE;
+    return first + (next - first) * t;
+}
+
 ss_audio_result_t ss_pcm_linear(const ss_pcm_source_t *source,
-                                uint64_t source_frame, double fraction,
+                                uint64_t source_frame, uint32_t fraction_q32,
                                 float *out)
 {
     ss_audio_result_t result;
     uint64_t next;
-    double first_value, next_value;
     if (out == NULL) return SS_AUDIO_INVALID;
     *out = 0.0f;
-    if (!isfinite(fraction) || fraction < 0.0 || fraction >= 1.0) {
-        return SS_AUDIO_INVALID;
-    }
     result = ss_pcm_source_validate(source);
     if (result != SS_AUDIO_OK) return result;
     if (source_frame >= source->frame_count) return SS_AUDIO_END;
     /* source_frame < frame_count <= SIZE_MAX / sizeof(int16_t).
-     * Evitar sumar1 al contador antes de comprobar el extremo. */
+     * Evitar sumar 1 al contador antes de comprobar el extremo. */
     next = source_frame;
     if (source_frame < source->frame_count - 1) ++next;
-    first_value = source->data[(size_t)source_frame];
-    next_value = source->data[(size_t)next];
-    *out = (float)((first_value + (next_value - first_value) * fraction)
-                    / 32768.0);
+    *out = ss_pcm_lerp((float)source->data[(size_t)source_frame] * SS_PCM_SCALE,
+                       (float)source->data[(size_t)next] * SS_PCM_SCALE,
+                       fraction_q32);
     return SS_AUDIO_OK;
+}
+
+int ss_audio_block_fits(uint32_t out_frames)
+{
+    static const uint64_t max_frames = SIZE_MAX / sizeof(float);
+    return (uint64_t)out_frames <= max_frames;
 }

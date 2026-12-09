@@ -7,12 +7,25 @@
 
 #define SS_STORE_READER_LIMIT 8u
 #define SS_STORE_MAX_BLOCK_FRAMES 4096u
+/* Esquemas del registro lógico. v1: sólo PCM (lectura/migración). v2: PCM +
+ * manifest de asset. Toda publicación nueva escribe v2. */
+#define SS_STORE_SCHEMA_V1 1u
+#define SS_STORE_SCHEMA_V2 2u
+#define SS_STORE_NAME_MAX_BYTES 32u
+#define SS_STORE_FORMAT_PCM16_MONO 1u
+#define SS_STORE_UNPITCHED_ROOT 0xFFu
+/* Serialización canónica LE del registro v2 (docs/research/f3-manifest-v2.md):
+ * 108 bytes cubiertos por record_crc32 + 4 bytes de CRC. committed queda
+ * fuera: es el marcador final atómico del modelo. */
+#define SS_STORE_RECORD_V2_CRC_BYTES 108u
+#define SS_STORE_RECORD_V2_BYTES 112u
 
 typedef enum {
     SS_STORE_OK = 0, SS_STORE_INVALID, SS_STORE_RANGE, SS_STORE_NO_SPACE,
     SS_STORE_BUSY, SS_STORE_STATE, SS_STORE_CRC, SS_STORE_CORRUPT,
     SS_STORE_CONFLICT, SS_STORE_OVERFLOW, SS_STORE_STALE, SS_STORE_CUT,
-    SS_STORE_EMPTY, SS_STORE_ALREADY_COMMITTED
+    SS_STORE_EMPTY, SS_STORE_ALREADY_COMMITTED,
+    SS_STORE_NO_MANIFEST /* generación activa v1 o publicada sin manifest */
 } ss_store_result_t;
 
 typedef enum {
@@ -26,9 +39,29 @@ typedef enum {
     SS_STORE_CUT_AFTER_PUBLISH, SS_STORE_CUT_AFTER_ABORT
 } ss_store_cut_point_t;
 
-/* Metadata lógica persistente SIMULADA. Nunca volcar este struct a flash.
+/* Manifest de asset persistido en el registro v2 (antes sólo en RAM, ADR-0004).
+ * Límites (ss_sample_store_manifest_check): formato PCM16 mono; tonal_mode 0
+ * con root_midi 0..127 y root_cents -99..99, o 1 con root 0xFF y cents 0;
+ * loop_mode 0 con start=end=0, o 1 con start<end<=frame_count y end-start>=2;
+ * name_len 1..32 bytes sin NUL y relleno a cero (UTF-8 lo valida transfer). */
+typedef struct {
+    uint8_t asset_id[16];
+    uint64_t loop_start;
+    uint64_t loop_end;          /* exclusivo, frames fuente */
+    int16_t root_cents;         /* positivo = fuente aguda */
+    uint8_t format;
+    uint8_t tonal_mode;         /* 0 tonal, 1 sin tono */
+    uint8_t loop_mode;          /* 0 off, 1 forward */
+    uint8_t root_midi;
+    uint8_t name_len;
+    uint8_t name[SS_STORE_NAME_MAX_BYTES]; /* sin terminador */
+} ss_sample_store_manifest_t;
+
+/* Metadata lógica persistente SIMULADA. Nunca volcar este struct a flash:
+ * el formato persistido es ss_sample_store_record_encode (LE canónico).
  * committed es el marcador final atómico POR DEFINICIÓN DEL MODELO HOST.
- * record_crc32 cubre campos lógicos, no padding ni committed. */
+ * record_crc32 cubre campos lógicos según schema_version, no padding ni
+ * committed. v1 ignora previous_generation/manifest_present/manifest. */
 typedef struct {
     uint32_t schema_version;
     uint64_t generation;
@@ -37,7 +70,21 @@ typedef struct {
     uint32_t payload_crc32;
     uint32_t record_crc32;
     uint32_t committed;
+    uint64_t previous_generation; /* v2: generación esperada (CAS) al publicar */
+    uint32_t manifest_present;    /* v2: 0 o 1; 0 exige manifest a cero */
+    ss_sample_store_manifest_t manifest;
 } ss_sample_store_record_t;
+
+/* Asset activo leído del registro persistido (tras mount/reset). */
+typedef struct {
+    uint64_t generation;
+    uint64_t previous_generation; /* 0 si v1 */
+    uint64_t frame_count;
+    uint32_t sample_rate_hz;
+    uint32_t payload_crc32;
+    uint32_t schema_version;
+    ss_sample_store_manifest_t manifest;
+} ss_sample_store_asset_t;
 
 typedef struct {
     ss_sample_store_record_t records[2];
@@ -72,6 +119,8 @@ typedef struct ss_sample_store {
     uint64_t written_frames;
     uint32_t candidate_rate_hz;
     uint32_t expected_crc32;
+    uint32_t candidate_has_manifest;
+    ss_sample_store_manifest_t candidate_manifest;
     ss_store_phase_t phase;
     ss_store_cut_point_t cut_point;
     uint32_t cut_occurrence;
@@ -112,6 +161,28 @@ ss_store_result_t ss_sample_store_generation(const ss_sample_store_t *store,
 ss_store_result_t ss_sample_store_begin(ss_sample_store_t *store,
     uint64_t expected_generation, uint64_t frame_count,
     uint32_t sample_rate_hz, uint32_t payload_crc32);
+/* Igual que begin, con manifest validado contra frame_count ANTES de
+ * cualquier efecto persistente (INVALID/RANGE sin tocar el almacén). Se
+ * copia y se persiste en el registro v2 al publicar. manifest NULL equivale
+ * a begin (registro v2 sin manifest). */
+ss_store_result_t ss_sample_store_begin_manifest(ss_sample_store_t *store,
+    uint64_t expected_generation, uint64_t frame_count,
+    uint32_t sample_rate_hz, uint32_t payload_crc32,
+    const ss_sample_store_manifest_t *manifest);
+/* OK, INVALID (NULL/formato/tono/nombre) o RANGE (loop fuera de frames). */
+ss_store_result_t ss_sample_store_manifest_check(
+    const ss_sample_store_manifest_t *manifest, uint64_t frame_count);
+/* Lee la generación activa desde el registro persistido y revalida payload.
+ * EMPTY sin publicación; NO_MANIFEST si es v1 o v2 sin manifest (out
+ * igualmente completo con manifest a cero); CORRUPT si no verifica. */
+ss_store_result_t ss_sample_store_active_asset(const ss_sample_store_t *store,
+    ss_sample_store_asset_t *out);
+/* CRC del registro según su schema_version (v1: campos v1; otro: layout v2).
+ * Para herramientas/pruebas que forjan registros; no valida límites. */
+uint32_t ss_sample_store_record_crc(const ss_sample_store_record_t *record);
+/* Serialización canónica v2 (112 bytes LE, CRC incluido como se almacena). */
+void ss_sample_store_record_encode(const ss_sample_store_record_t *record,
+    uint8_t out[SS_STORE_RECORD_V2_BYTES]);
 ss_store_result_t ss_sample_store_write(ss_sample_store_t *store,
     uint64_t offset_frames, const int16_t *pcm, uint32_t frame_count,
     uint32_t block_crc32);
