@@ -1,0 +1,73 @@
+name: Overlay de enlace en la imagen DEV
+on:
+  push:
+    branches: ["ss/**", "develop"]
+    paths: ["src/**", "tools/firmware_overlay.py", ".github/workflows/firmware-overlay.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: firmware-overlay-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  overlay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          submodules: true
+          persist-credentials: false
+      - name: Verificar baseline fijado
+        shell: bash
+        run: test "$(git -C third_party/nachtfahrt rev-parse HEAD)" = 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+      - name: Obtener toolchain JieLi fijado por hash
+        shell: bash
+        run: |
+          mkdir -p .overlay/toolchain
+          curl --fail --location --retry 1 --connect-timeout 20 --max-time 180 \
+            https://pkgman.jieliapp.com/s/linux-toolchain -o .overlay/toolchain.tar.xz
+          echo 'a1545cddbc451a06bac43eb5cd96d831470c42a97c5c0b1f98879a20fc7647bd  .overlay/toolchain.tar.xz' | sha256sum --check -
+          tar --extract --xz --file .overlay/toolchain.tar.xz --no-same-owner --directory .overlay/toolchain
+          compiler="$(find -L "$GITHUB_WORKSPACE/.overlay/toolchain" -path '*/pi32v2/bin/clang' -type f -print -quit)"
+          test -n "$compiler"
+          printf 'JIELI_TOOLCHAIN=%s\n' "${compiler%/pi32v2/bin/clang}" >> "$GITHUB_ENV"
+          python3 -m venv .overlay/venv
+          .overlay/venv/bin/python -m pip install Pillow==12.0.0 > /dev/null
+      - name: Enlazar baseline, imagen inerte e imagen retenida
+        id: overlay
+        # Gate informativo mientras audio/almacén dependan de libc.
+        continue-on-error: true
+        env:
+          JIELI_DOCKER: "0"
+        shell: bash
+        run: |
+          export PATH="$GITHUB_WORKSPACE/.overlay/venv/bin:$PATH"
+          git rev-parse HEAD
+          python3 tools/firmware_overlay.py --upstream third_party/nachtfahrt --out .overlay/out
+          git -C third_party/nachtfahrt diff --exit-code
+      - name: Anotaciones públicas
+        if: always()
+        shell: bash
+        run: |
+          test -f .overlay/out/overlay.json || { echo '::error title=Overlay::sin informe'; exit 0; }
+          python3 - <<'PY'
+          import json
+          r = json.load(open('.overlay/out/overlay.json', encoding='utf-8'))
+          rows = [f"baseline {r.get('baseline_bytes')} B sha {r.get('baseline_sha256', '')[:16]}",
+                  f"inerte idéntica: {r.get('inert_identical')}",
+                  f"retenida {r.get('kept_bytes')} B, delta {r.get('kept_delta_bytes')} B",
+                  f"símbolos retenidos: {', '.join(r.get('keep_linked', []))}",
+                  f"no disponibles: {', '.join(r.get('keep_missing', []))}"]
+          rows += [f"{m}: {s}" for m, s in r.get('modules', {}).items() if s != 'compilado']
+          rows += [f"CHECK {c}" for c in r.get('kept_checks', [])]
+          print('::notice title=Overlay DEV::' + '%0A'.join(rows))
+          for f in r.get('failures', [])[:9]:
+              print('::error title=Overlay DEV::' + f.replace('\n', '%0A'))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: firmware-overlay
+          path: .overlay/out/
+          retention-days: 30
