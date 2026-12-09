@@ -1,7 +1,7 @@
 # Estado — 2026-12-09
 
 ## Resultado
-**Tramo 5: camino al firmware (en curso).** Los módulos de música, bridge y UI **ya enlazan en la imagen DEV de NACHTFAHRT** y pasan sus verificadores. La imagen ocupa 440 892 B, 11 384 B más que el baseline. Sin referencias a nuestro código, la imagen es idéntica byte a byte al baseline (429 508 B). Detalle en [sonda y overlay](research/f5-firmware-probe.md) y [ADR-0005](decisions/0005-restricciones-pi32v2-y-articulacion.md).
+**Tramo 5: camino al firmware (en curso).** Los módulos de música, bridge y UI **ya enlazan en la imagen DEV de NACHTFAHRT** y pasan sus verificadores. La imagen ocupa 440 892 B, 11 384 B más que el baseline. Sin referencias a nuestro código, la imagen es idéntica byte a byte al baseline (429 508 B). Con el audio en punto fijo, **los 15 módulos compilan en pi32v2 y enlazan los 15 símbolos públicos**: la imagen pesa 449 872 B, 20 364 B más, y ocupa el 13 % del margen. Desde `aaf51cd`, la sonda y el overlay son gates bloqueantes de CI. Detalle en [sonda y overlay](research/f5-firmware-probe.md) y [ADR-0005](decisions/0005-restricciones-pi32v2-y-articulacion.md).
 - **Coordinador:**
   - CI pi32v2 con el toolchain real: sonda por objeto y overlay de enlace.
   - `ss_mem.h` y `ss_div64.h`, porque la imagen no trae libc ni runtime de división. Bridge, reloj y escalas ya no usan división nativa de 64 bits (4,2 M checks).

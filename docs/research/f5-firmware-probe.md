@@ -40,13 +40,32 @@ El primer intento de enlace retenido falló con `__udivdi3`: la imagen no enlaza
 
 Alcance: en la imagen retenida nadie llama a nuestras funciones. No se instala, no cambia el comportamiento ni demuestra tiempos de CPU. La RAM de estado de los módulos (bridge, anillo, control) todavía no está reservada en el firmware; se medirá al conectar los enganches.
 
+## Los 15 módulos en pi32v2 (runs [48296641617](https://github.com/MaharBa264/SinteSerrano/actions/runs/48296641617) y [48296641674](https://github.com/MaharBa264/SinteSerrano/actions/runs/48296641674), commit `2840ece`)
+Con el audio en punto fijo y el manifest v2 de sample_audio (`78542a3`), la sonda compila los **15 módulos sin fallas**. Ninguno usa `double`, división de 64 bits ni libm, y no tienen `.data` ni `.bss`.
+
+| Módulo | .text | .rodata |
+|---|---:|---:|
+| audio/pcm_source.c | 402 | 0 |
+| audio/sample_cursor.c | 986 | 448 |
+| audio/sample_voice.c | 1 306 | 0 |
+| storage/ss_sample_store.c | 4 186 | 72 |
+| transfer/ss_sample_transfer.c | 4 462 | 28 |
+| bridge (3 módulos) | 5 094 | 0 |
+| music (5 módulos) | 5 422 | 1 240 |
+| ui (2 módulos) | 1 370 | 24 |
+| **Total** | **23 228** | **1 812** |
+
+Overlay: inerte idéntica al baseline. La imagen retenida, con **los 15 símbolos públicos**, pesa **449 872 B: +20 364 B** sobre 429 508 B. Se usa el 13 % del margen de imagen medido en F0 (152 056 B). Los verificadores upstream pasan: `.ram_text` sin llamadas, sin soft-double, RAM `.data+.bss` 80 052 de 98 304 B y pool 289 264 de 344 064 B.
+
+Desde `aaf51cd`, ambos workflows son **bloqueantes**: falla si un módulo no compila, si falta un símbolo, si la imagen inerte difiere o si falla un verificador upstream. La guardia de precisión simple de host (`check_single_precision.sh`) corre siempre con gcc, porque su aproximación `-m32 -msoft-float` no es equivalente con clang. La verificación definitiva es esta sonda.
+
 ## Lectura de presupuesto
 El margen de imagen medido en F0 es de 152 056 B ([budget.md](budget.md)). Lo compilado ocupa unos 12,6 KB antes de enlazar, con `-ffunction-sections`; el enlazador podrá descartar funciones no usadas. Esto no es la medida de la imagen final. Falta medir enlace, stack, tiempo por bloque y RAM de estado (`sizeof` en pi32v2) dentro del firmware real.
 
 La imagen no enlaza los helpers de división de 64 bits del compilador. Desde `85f6c5c`, bridge, reloj y escalas usan `ss_div64.h` (desplazamiento y resta, hasta 64 iteraciones). Es aceptable en código de control, que corre por evento o por bloque, y queda prohibido en el camino por muestra.
 
 ## Camino al firmware (siguientes gates)
-1. **Audio sin libc ni double.** Que la sonda compile los 15 módulos sin fallas y retirar `continue-on-error`.
+1. **Audio sin libc ni double** (cumplido en `2840ece`). Que la sonda compile los 15 módulos sin fallas y retirar `continue-on-error`.
 2. **Overlay de aplicación** (enlace verificado; falta el adaptador). Crear `firmware/` con un adaptador que se enlace junto al `main.c` de NACHTFAHRT, compilado en CI con su `build.py`, sin modificar el submódulo, el loader ni las particiones. Primera meta: la imagen DEV enlaza, pasa los verificadores upstream (soft-double, `.ram_text`, MMIO, límites) y conserva el comportamiento del baseline con los módulos sin usar.
 3. **Puntos de enganche.** Conectar el teclado del baseline a `ss_control`, el reloj de bloque a `ss_bridge_publish` y una capa de audio a `ss_safety_take` con `sample_voice`. Medir el peor tiempo de bloque con el contador del upstream.
 4. **Emulador WASM** del upstream con los mismos módulos, para escuchar y para la paridad R14 antes de tocar el hardware.
