@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 output=$(mktemp -d)
-trap 'rm -f -- "$output/test_music" "$output/test_audio" "$output/test_core" "$output/test_bridge" "$output/test_safety" "$output/test_control" "$output/test_phrase" "$output/test_voice" "$output/test_live" "$output/test_sample_store" "$output/test_f23" "$output/test_serrana" "$output/test_profile" "$output/render_phrase" "$output/phrase.wav"; rmdir -- "$output"' EXIT
+trap 'rm -f -- "$output/test_music" "$output/test_audio" "$output/test_core" "$output/test_bridge" "$output/test_safety" "$output/test_control" "$output/test_phrase" "$output/test_voice" "$output/test_live" "$output/test_sample_store" "$output/test_sample_transfer" "$output/test_f23" "$output/test_serrana" "$output/test_profile" "$output/render_phrase" "$output/phrase.wav"; rmdir -- "$output"' EXIT
 
 compiler=${CC:-cc}
 flags=(-std=c11 -g -Wall -Wextra -Wpedantic -Werror)
@@ -52,6 +52,9 @@ store=src/storage/ss_sample_store.c
 "$output/test_live"
 "$compiler" "${flags[@]}" -Isrc/storage "$store" tests/storage/test_sample_store.c -o "$output/test_sample_store"
 "$output/test_sample_store"
+"$compiler" "${flags[@]}" -Isrc/storage -Isrc/transfer "$store" src/transfer/ss_sample_transfer.c \
+    tests/transfer/test_sample_transfer.c -o "$output/test_sample_transfer"
+"$output/test_sample_transfer" tests/transfer/vectors.txt
 "$compiler" "${flags[@]}" -Isrc/music -Isrc/bridge -Isrc/audio -Isrc/storage \
     "${live[@]}" src/music/ss_music_clock.c src/bridge/ss_bridge.c src/bridge/ss_manual_session.c \
     "${audio[@]}" src/audio/sample_voice.c "$store" tests/host/test_f23.c -lm -o "$output/test_f23"
