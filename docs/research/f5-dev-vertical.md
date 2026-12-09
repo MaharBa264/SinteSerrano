@@ -22,6 +22,6 @@ La aplicación DEV enlazada mide **380 332 B**, con **54 068 de 98 304 B** de `.
 
 ## Antes del FM‑1
 
-Quedan por validar ráfagas y ejecución sostenida en emulador, y el acceso alineado a la palabra compartida en el binario pi32v2. Preparar la instrumentación para medir en la unidad tiempo máximo por bloque, stack y underruns. Para la primera instalación manual, revisar las comprobaciones e insumos de regreso a un firmware conocido para la unidad con UC25HQ80, JEDEC `0xB36014` y M-Bootloader 2.4-395e6cc. [Identificación y límites de flash](hardware.md).
+La prueba sostenida y el análisis de las instrucciones emitidas ya están documentados. Quedan la lectura de tiempo máximo por bloque, el máximo de stack, los underruns y la verificación física del regreso a firmware conocido para UC25HQ80. [Estabilidad y diagnóstico](f5-dev-stability.md). [Identificación y límites de flash](hardware.md).
 
 El overlay sólo compiló y enlazó la aplicación. El dispositivo físico, el bootloader, las particiones y el procedimiento de rescate quedaron intactos.
