@@ -1,6 +1,28 @@
 # Estado — 2026-12-09
 
 ## Resultado
+**Tramo 5: camino al firmware (en curso).** Los módulos de música, bridge y UI **ya enlazan en la imagen DEV de NACHTFAHRT** y pasan sus verificadores. La imagen ocupa 440 892 B, 11 384 B más que el baseline. Sin referencias a nuestro código, la imagen es idéntica byte a byte al baseline (429 508 B). Detalle en [sonda y overlay](research/f5-firmware-probe.md) y [ADR-0005](decisions/0005-restricciones-pi32v2-y-articulacion.md).
+- **Coordinador:**
+  - CI pi32v2 con el toolchain real: sonda por objeto y overlay de enlace.
+  - `ss_mem.h` y `ss_div64.h`, porque la imagen no trae libc ni runtime de división. Bridge, reloj y escalas ya no usan división nativa de 64 bits (4,2 M checks).
+  - Campo `articulation` en el bridge.
+  - Envío SSXF desde la app web: 58 pruebas.
+- **music_engine** (`e8280c2`):
+  - `SS_MUSIC_2_4` y huayno en 2/4.
+  - Render de escena M15.
+  - Continuidad de 60 min por perfil, con 0 notas huérfanas (2233 checks).
+  - Seis WAV de 2 min en `C:/Users/amedina/SinteSerrano-renders/`, fuera del repo. Ver [render](research/f2-render.md).
+- **sample_audio** (`78542a3`):
+  - Audio en punto fijo Q32.32 con float simple, sin `double`, libm ni libc. La guardia `check_single_precision.sh` corre en la suite.
+  - Error de afinación ≤ 0,0001 cents.
+  - Manifest v2 persistido en el almacén, que sobrevive al reinicio (store 1702 checks, transfer 845 checks).
+  - El hash del preview cambia a `985cc414…4855`: mismos frames y mismo pico, y 21 muestras difieren en 1 LSB. Ver [punto fijo](research/f3-fixed-point.md) y [manifest v2](research/f3-manifest-v2.md).
+- **Bloqueos humanos:**
+  - Escuchar los seis WAV de escena y el WAV de frase.
+  - Medir en el FM‑1 cuando exista una imagen con enganches.
+  - Auditar la región de flash para muestras.
+  - No hay flasheo automático.
+
 **Fases 0 y 1 concluidas. Tramo 4 de F2/F3 integrado en `ss/f23-continue`: perfiles rítmicos, teclado→sesión manual, ALL_OFF/ACK y transferencia SSXF verificados en host.**
 
 Integración del tramo 4, verificada por el coordinador. La suite host completa pasa en WSL Ubuntu 24.04 con GCC 13.3.0, en modo normal y con ASan/UBSan, y las 58 pruebas web pasan en Node 24.19.0 sobre Windows. El render de frase conserva el hash `529474d2…f84ed`, de modo que no hay regresión de audio.

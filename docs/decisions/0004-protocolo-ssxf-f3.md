@@ -14,3 +14,6 @@ El contrato F1 proponía un envelope de 40 B con un `transaction_id` de 16 B y d
 2. **Ids de sesión.** El id de sesión u32 puede repetirse después de un reset. Se acepta para un único host. Con varios hosts habrá que agregar un nonce de arranque.
 3. **Transporte físico.** El mapeo a SysEx de 7 bits o a USB, el throughput, la convivencia con XIP/flash y el impacto en el callback de audio se miden en el target. No hay escritura de flash fuera de regiones auditadas.
 4. **Lock de upstreams.** Se mantiene. ECHOFIELD avanzó sólo en MIDI (`5ad3e18`) y NACHTFAHRT sólo en README (`f2de0d6`). AISLING v1.8.2 cambia la UI, no la música. El `ref` de Felucca se corrige a `v1.8.4`, el tag real; el commit no cambia y `tools/baseline.py` no usa ese campo.
+
+## Actualización 2026-12-09
+El manifest ya se persiste. El registro del almacén v2 ocupa 112 B y tiene CRC; `mount` lo revalida, y `ss_sample_transfer_committed` lo lee del almacén después de un reinicio. Un registro v1 se monta como `SS_STORE_NO_MANIFEST`, sin perder el PCM. Ver [f3-manifest-v2.md](../research/f3-manifest-v2.md). Sigue pendiente el mapa físico de flash, que requiere auditoría humana.
