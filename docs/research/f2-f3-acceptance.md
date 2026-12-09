@@ -32,8 +32,9 @@ Los recuentos concretos de la última ejecución viven en [STATUS](../STATUS.md)
 | M11 | Pendiente | No hay mezclador con mute/solo por capa implementado; seis capas existen en perfiles y bridge, pero la máscara audible no está probada. |
 | M12 | Cubierto | `tests/bridge/test_safety.c` (y `tests/host/test_control.c` para la cola de UI) cubre ALL_OFF con anillo lleno, mailbox, ACK tardío, epoch viejo y teclas sostenidas sin reataque. |
 | M13 | Parcial | `tests/bridge/test_bridge.c` (`limits`, anclas cerca de `UINT64_MAX`), `tests/music/test_live.c` (`late_poll_and_uint64_boundaries`) y `tests/bridge/test_safety.c` cubren rechazo observable, capacidad de 16 entradas y ausencia de wrap. La configuración desalineada/memoria insuficiente no aplica a estos módulos sin heap y queda para el adaptador de firmware. |
-| M14 | Cubierto | `test_m14_humanize`: ±3 cents de velocity en seis perfiles × seis capas × 40 semillas, anclas fijas, orden estricto y gates válidos. |
+| M14 | Cubierto | `test_m14_humanize`: ±3 de humanización en seis perfiles × seis capas × 40 semillas, anclas fijas, orden estricto y gates válidos; con la entrega v3 se amplió con velocity (`test_m16_velocity`). |
 | M15 | Cubierto host / escucha pendiente | `tools/render_scene.c` genera seis WAV de 2 min fuera del repo y `tests/music/test_scene.c` verifica continuidad de 60 min por perfil sin huérfanas. Los WAV esperan escucha humana; no hay medición física de CPU/underruns. |
+| M16 | Cubierto host / escucha pendiente | `tests/music/test_profile.c` (`test_m16_velocity`) verifica la humanización de velocity v3 (±3, cota ±2·`humanize_ticks`, dominio propio sin correlación con el stream de ticks) en seis perfiles × seis capas × varias particiones y semillas; `ss_music_phrase_vary` cubre variación de frase con semilla. Requiere escucha humana y render audible (entregas `0963738` de music_engine en `ss/f2-variation`). |
 
 ## Familias F3
 

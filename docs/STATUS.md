@@ -7,15 +7,17 @@
   - `ss_mem.h` y `ss_div64.h`, porque la imagen no trae libc ni runtime de división. Bridge, reloj y escalas ya no usan división nativa de 64 bits (4,2 M checks).
   - Campo `articulation` en el bridge.
   - Envío SSXF desde la app web: 58 pruebas.
-- **music_engine** (`e8280c2`):
+- **music_engine** (`0963738` en `ss/f2-variation`):
   - `SS_MUSIC_2_4` y huayno en 2/4.
-  - Render de escena M15.
-  - Continuidad de 60 min por perfil, con 0 notas huérfanas (2233 checks).
-  - Seis WAV de 2 min en `C:/Users/amedina/SinteSerrano-renders/`, fuera del repo. Ver [render](research/f2-render.md).
-- **sample_audio** (`78542a3`):
+  - `SS_MUSIC_PROFILE_VERSION 3`: humanización de velocity (±3 sobre la tabla, cota `±2*humanize_ticks`, dominio propio sin correlación con el stream de ticks) y variación de frase (`ss_music_phrase_vary`: desplazamiento diatónico, ritmo acotado, adorno e inflexión de velocity).
+  - Render de escena M15 con capa de lead (pregunta, respuesta, variación).
+  - Continuidad de 60 min por perfil, con 0 notas huérfanas (2233 checks); suite completa verde con profile checks=1551155 failures=0 (v3).
+  - Seis WAV de 2 min en `C:/Users/amedina/SinteSerrano-renders/`, fuera del repo, regenerados con la v3 (semilla 7, humanize 2). Ver [render](research/f2-render.md).
+- **sample_audio** (`7271466` en `ss/f3-asset`):
   - Audio en punto fijo Q32.32 con float simple, sin `double`, libm ni libc. La guardia `check_single_precision.sh` corre en la suite.
   - Error de afinación ≤ 0,0001 cents.
-  - Manifest v2 persistido en el almacén, que sobrevive al reinicio (store 1702 checks, transfer 845 checks).
+  - Adaptador `ss_sample_asset` (manifest v2 persistido → pitch/loop/config/voz), 10 grupos y 173 checks en `tests/audio/test_asset.c`.
+  - SSXF v1.0 con empaquetado SysEx 7-en-8 C/JS (vectores dorados, fuzz, cortes) y fix de las pruebas web de `sysex.mjs` alineado a la semántica canónica del C; web completa en verde con 76 pruebas (6 de SysEx).
   - El hash del preview cambia a `985cc414…4855`: mismos frames y mismo pico, y 21 muestras difieren en 1 LSB. Ver [punto fijo](research/f3-fixed-point.md) y [manifest v2](research/f3-manifest-v2.md).
 - **Bloqueos humanos:**
   - Escuchar los seis WAV de escena y el WAV de frase.
@@ -23,7 +25,7 @@
   - Auditar la región de flash para muestras.
   - No hay flasheo automático.
 
-**Fases 0 y 1 concluidas. Tramo 4 de F2/F3 integrado en `ss/f23-continue`: perfiles rítmicos, teclado→sesión manual, ALL_OFF/ACK y transferencia SSXF verificados en host.**
+**Fases 0 y 1 concluidas. Tramo 4 de F2/F3 integrado en `ss/f23-continue`: perfiles rítmicos, teclado→sesión manual, ALL_OFF/ACK y transferencia SSXF verificados en host.** Tramo 5 de F2/F3 cerrado en host el 2026-12-09 en `ss/f23-continue`: perfiles v3 (velocity humanize + frase variada), renders de escena v3, adaptador de asset y SysEx verificados; suite host normal y con ASan/UBSan en verde y web en verde (76 pruebas). Pendiente: escucha humana, medición física y cierre R06/R13/R19.
 
 Integración del tramo 4, verificada por el coordinador. La suite host completa pasa en WSL Ubuntu 24.04 con GCC 13.3.0, en modo normal y con ASan/UBSan, y las 58 pruebas web pasan en Node 24.19.0 sobre Windows. El render de frase conserva el hash `529474d2…f84ed`, de modo que no hay regresión de audio.
 - **Coordinador.** Agregó el mailbox ALL_OFF/ACK y el anillo de eventos con recuperación por overflow (M12, 931 checks) en `05450ab`. Conectó la cola de UI con KEY_UP reservado (blancas a escala, negras a efectos), el pánico y la escala diferida (M07, 1232 checks) en `543c62d`. [Evidencia](research/f2-control-safety.md).
@@ -81,6 +83,8 @@ PCB pendiente no bloquea. No se repitió identificación hoy; no hubo escritura 
 | A09 sampler offline y afinación | PCM16 afinado, bucle y archivo WAV. Reemplazo y recuperación en RAM simulada. Backend físico, antialias y otras opciones de importación pendientes | `codex/f3-voice`, `codex/f3-store` |
 | A08-perfiles | seis perfiles deterministas, M04/M05/M14; escucha y 2/4 pendientes | `ss/f23-music` `8285d81` |
 | A09-transfer | SSXF v1.0 host C/JS, cortes y fuzz; persistencia del manifest y transporte físico pendientes | `ss/f23-audio` `d88b383` |
+| A08-perfiles-v3 | seis perfiles deterministas + humanización velocity v3 (M16) + variación de frase (`ss_music_phrase_vary`); escucha y renders M15 pendientes | `ss/f2-variation` `0963738` |
+| A09-transfer-v2 | SSXF v1.0 + adaptador `ss_sample_asset` (manifest v2) + SysEx 7-en-8 C/JS; backend físico y endpoint USB pendientes | `ss/f3-asset` `7271466` |
 | A10a control y seguridad | ALL_OFF/ACK, anillo, cola UI, pánico; adaptador de teclado físico pendiente | `ss/f23-continue` `543c62d` |
 | A11 aplicación web y conexión | teclado, WAV y exportación local. Protocolo de archivos y validación física pendientes | `codex/web-companion` |
 
@@ -98,9 +102,11 @@ Se excluyen arte y grabaciones de permiso ambiguo. El código derivado conserva 
 Dependencias de userspace fijadas; no se afirma hermeticidad del kernel/daemon/red. El submódulo se inicializó y verificó en CI; inicialización local sigue bloqueada por protección de .git. Contratos semánticos acordados; ABI/puente y protocolo físico requieren implementación y pruebas posteriores. CPU/stack/underruns en unidad real requieren medición humana antes de aumentar carga. No declarar1.0 sin pruebas físicas y aprobación musical.
 
 ## Siguiente acción concreta
-Rama de integración `ss/f23-continue`, a fusionar en `develop` tras la CI verde (PR borrador, sin force push). Tareas del tramo 5, independientes entre sí:
-1. **Coordinador.** Llevar SSXF a la UI web: progreso, cancelación y transporte simulado hasta que exista el endpoint. Agregar `SS_MUSIC_2_4` si la pantalla debe mostrar el compás del huayno.
-2. **music_engine.** Integrar los perfiles con bridge y voces y renderizar 2–5 minutos por perfil (M15) para escucha humana. Agregar variación por frase y humanización de velocity.
-3. **sample_audio.** Llevar el registro del almacén al schema v2, con manifest persistido (asset_id, nombre, raíz, cents y loop) y prueba de corte. Proponer el mapeo SysEx de 7 bits o USB y su presupuesto.
+Rama de integración `ss/f23-continue`, a fusionar en `develop` tras la CI verde (PR borrador, sin force push). Estado al cierre del tramo 5 (2026-12-09): entregas `0963738` (music_engine, perfiles v3) y `7271466` (sample_audio, asset + SysEx) integradas; suite host normal y con ASan/UBSan en verde y web en verde (76 pruebas). Tareas del tramo 5, independientes entre sí:
+1. **Coordinador.** Llevar SSXF a la UI web: progreso, cancelación y transporte simulado hasta que exista el endpoint. Agregar `SS_MUSIC_2_4` si la pantalla debe mostrar el compás del huayno. Hecho en `ss/f23-continue` con transporte USB serial y compás 2/4 en la escena serrana (`1ded866`).
+2. **music_engine.** Integrar los perfiles con bridge y voces y renderizar 2–5 minutos por perfil (M15) para escucha humana. Agregar variación por frase y humanización de velocity. **Entregado** en `0963738`: `SS_MUSIC_PROFILE_VERSION 3`, variación `ss_music_phrase_vary`, lead en la escena.
+3. **sample_audio.** Llevar el registro del almacén al schema v2, con manifest persistido (asset_id, nombre, raíz, cents y loop) y prueba de corte. Proponer el mapeo SysEx de 7 bits o USB y su presupuesto. **Entregado** en `7271466`: adaptador `ss_sample_asset` y empaquetado SysEx 7-en-8 C/JS con vectores dorados y fuzz. Pendiente: backend físico y endpoint USB.
+
+Siguiente acción concreta del coordinador: push de `ss/f23-continue` a origin y apertura/actualización del PR borrador hacia `develop`; ampliar `tests/host/test_f23.c` con el recorrido manifest v2 → `ss_sample_asset_voice_prepare` → render; y continuar F4 con los criterios A12–A16 del plan `docs/superpowers/plans/2026-12-09-fase-4.md`.
 
 Bloqueos humanos, sin flasheo automático: escuchar los perfiles y el WAV de frase; medir CPU, stack y underruns en el FM‑1; auditar la región de flash para muestras antes de cualquier backend físico.

@@ -53,14 +53,22 @@ Carpeta `C:\Users\amedina\SinteSerrano-renders\`. Comando por perfil: `render_sc
 
 | Archivo | Frames (escena + cola) | on = off | huérfanas | ALL_OFF / CAPACITY | pico | RMS min 0 / 1 | sha256 |
 |---|---|---:|---:|---|---:|---|---|
-| `m15-zamba-s7-h2-120s.wav` | 2882560 (2880000 + 2560) | 756 | 0 | 0 / 0 | 0,6195 | 0,0883 / 0,0883 | `e47db306259b806881b13b3e8af2d5f557a5b3e31a0bb9293a06f625aa699e10` |
-| `m15-chacarera-s7-h2-120s.wav` | 2882560 (2880000 + 2560) | 1120 | 0 | 0 / 0 | 0,6877 | 0,1001 / 0,1002 | `c5676e98949ee0f385e89f6a5a2261fe104525149782f9266f7203ede3eea567` |
-| `m15-vidala-s7-h2-120s.wav` | 2880000 (+ 0) | 308 | 0 | 0 / 0 | 0,4506 | 0,0479 / 0,0478 | `f425277d886b1dfebd388d7e5e7386fd8fafcd786432a0f65bd1524f5e0feb7c` |
-| `m15-baguala-s7-h2-120s.wav` | 2880000 (+ 0) | 120 | 0 | 0 / 0 | 0,3167 | 0,0277 / 0,0277 | `44e5dacc49754a9e43bfea94b995dd5d02eff7055e3f6ef19c618a78c025ca8f` |
-| `m15-huayno-s7-h2-120s.wav` | 2882816 (2880000 + 2816) | 1100 | 0 | 0 / 0 | 0,5861 | 0,0983 / 0,0985 | `40b851f777aace49622a49ce5d640d6e7ab07c4d2883dadcfc700cc540dc7720` |
-| `m15-libre-s7-h2-120s.wav` | 2880000 (+ 0) | 120 | 0 | 0 / 0 | 0,2738 | 0,0302 / 0,0300 | `bc6ac3c623c1e7cef6ceedf7d29639404a45847f7cfff97a67d40f83ae9e0da1` |
+| `m15-zamba-s7-h2-120s.wav` | 2882560 (2880000 + 2560) | 756 | 0 | 0 / 0 | 0,7116 | 0,0883 / 0,0883 | `8eb0b01621e828f19ba8573dfac24a82e6cd4e4297d6551b72acb70fc75bec8e` |
+| `m15-chacarera-s7-h2-120s.wav` | 2882560 (2880000 + 2560) | 1120 | 0 | 0 / 0 | 0,7070 | 0,1210 / 0,1215 | `4cd40d24b1142816bcd03da696f2650a9f164460276ea16f0d7cd051c8dca490` |
+| `m15-vidala-s7-h2-120s.wav` | 2880000 (+ 0) | 308 | 0 | 0 / 0 | 0,5352 | 0,0505 / 0,0503 | `be3839e95dc61240c7da94844843145c9f688942a4eb3b49c278d7b3b1b45b37` |
+| `m15-baguala-s7-h2-120s.wav` | 2880000 (+ 0) | 120 | 0 | 0 / 0 | 0,3289 | 0,0317 / 0,0315 | `db9d8d138b4a3289c46b50bc7d578beed41e5bf4d2dcac95349427a1330dbbc7` |
+| `m15-huayno-s7-h2-120s.wav` | 2882816 (2880000 + 2816) | 1100 | 0 | 0 / 0 | 0,6690 | 0,1168 / 0,1174 | `1b6c003c84bf3b47785be69acf9899e0f603a04d66af48e6754aa0e7cb9894d8` |
+| `m15-libre-s7-h2-120s.wav` | 2880000 (+ 0) | 120 | 0 | 0 / 0 | 0,2858 | 0,0302 / 0,0300 | `f673931aa44423869ce23253858c83dcad1926db21b5d5a1f846dbd5a534101e` |
 
 En todos los renders: `submit_capacity=0`, `submit_late=0`, `descartados=0`, `robos=0`, `clip=0` y regresiones 0. El ledger usó como máximo 3 de 16 notas y hubo como máximo 6 voces simultáneas (huayno).
+
+## Actualización 2026-12-09 — `SS_MUSIC_PROFILE_VERSION 3` y variación de frase
+
+- La entrega `0963738` de `music_engine` (`ss/f2-variation`) subió `SS_MUSIC_PROFILE_VERSION` a **3**: la humanización de **velocity** (±3 sobre la tabla, cota `±2*humanize_ticks`, dominio propio sin correlación con el stream de ticks) y la variación progresiva de frase (`ss_music_phrase_vary`: desplazamiento diatónico, ritmo acotado, adorno y inflexión de velocity).
+- El render de escena incorpora la capa de **lead** con pregunta, respuesta y variación (`SS_SCENE_LEAD`), ver `render_scene` v3.
+- Los renders de 2 minutos se regeneraron con la semilla 7 y humanize 2 (binario `-O2`): los picos, los conteos de on/off, los RMS por minuto y los **sha256 son distintos** respecto de la versión 2 (p. ej. zamba pico 0,6195 → 0,7116 y sha256 `e47db306…` → `8eb0b016…`). Esa es la evidencia audible de la versión 3.
+- Los renders de 60 minutos (`hash events` por perfil) también cambiaron respecto de la versión 2 en la entrega v3 (p. ej. zamba `349bf4e9027cac11` → `2080d334b5eed37c`).
+- El render de **frase** no se ve afectado por velocity humana (eso vive en el perfil de escena) y conserva el hash `985cc414…4855`.
 
 ## Límites conocidos (no ocultar)
 
