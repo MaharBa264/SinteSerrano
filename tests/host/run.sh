@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 output=$(mktemp -d)
-trap 'rm -f -- "$output/test_music" "$output/test_audio" "$output/test_core" "$output/test_bridge" "$output/test_phrase" "$output/test_voice" "$output/test_live" "$output/test_sample_store" "$output/test_f23" "$output/test_serrana" "$output/render_phrase" "$output/phrase.wav"; rmdir -- "$output"' EXIT
+trap 'rm -f -- "$output/test_music" "$output/test_audio" "$output/test_core" "$output/test_bridge" "$output/test_safety" "$output/test_phrase" "$output/test_voice" "$output/test_live" "$output/test_sample_store" "$output/test_f23" "$output/test_serrana" "$output/render_phrase" "$output/phrase.wav"; rmdir -- "$output"' EXIT
 
 compiler=${CC:-cc}
 flags=(-std=c11 -g -Wall -Wextra -Wpedantic -Werror)
@@ -15,7 +15,7 @@ case ${1:-} in
     *) printf 'Uso: bash tests/host/run.sh [--sanitize]\n' >&2; exit 2 ;;
 esac
 
-git rev-parse HEAD
+git rev-parse HEAD 2>/dev/null || printf 'HEAD no disponible en este checkout: %s\n' "${SS_SHA:-sin SHA}"
 "$compiler" --version
 set -x
 music=(src/music/ss_music_clock.c src/music/ss_music_scale.c)
@@ -32,6 +32,9 @@ audio=(src/audio/pcm_source.c src/audio/sample_cursor.c)
 "$compiler" "${flags[@]}" -Isrc/music -Isrc/bridge src/music/ss_music_clock.c \
     src/bridge/ss_bridge.c tests/bridge/test_bridge.c -o "$output/test_bridge"
 "$output/test_bridge"
+"$compiler" "${flags[@]}" -Isrc/music -Isrc/bridge src/music/ss_music_clock.c \
+    src/bridge/ss_bridge.c src/bridge/ss_safety.c tests/bridge/test_safety.c -o "$output/test_safety"
+"$output/test_safety"
 "$compiler" "${flags[@]}" -Isrc/music src/music/ss_music_scale.c \
     src/music/ss_music_phrase.c tests/music/test_phrase.c -o "$output/test_phrase"
 "$output/test_phrase"

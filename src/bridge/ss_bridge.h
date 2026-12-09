@@ -81,17 +81,19 @@ typedef struct {
     uint32_t epoch;
     uint32_t sample_rate_hz;
     size_t segment_count;
+    uint32_t pending_epoch; /* Epoch pedido por ALL_OFF; cero si no hay. */
     bool manual_lead;
 } ss_bridge_t;
 
 /* Sólo accede el dueño del bridge. En error se preservan estado y salidas.
- * Entradas y salidas no se solapan. Esta API de host no incluye ALL_OFF/ACK. */
+ * Entradas y salidas no se solapan. ALL_OFF/ACK vive en ss_safety.h. */
 ss_bridge_result_t ss_bridge_init(ss_bridge_t *bridge, ss_music_tempo_t tempo,
                                   uint64_t tick, uint64_t frame, uint32_t epoch);
 ss_bridge_result_t ss_bridge_frame(const ss_bridge_t *bridge, uint64_t tick,
                                    uint64_t *frame);
 ss_bridge_result_t ss_bridge_tempo(ss_bridge_t *bridge, uint64_t tick,
                                    uint32_t bpm_milli, ss_music_pulse_t pulse);
+/* Durante una recuperación ALL_OFF pendiente devuelven SS_BRIDGE_BUSY. */
 ss_bridge_result_t ss_bridge_submit(ss_bridge_t *bridge, ss_bridge_note_t note,
                                     uint64_t *note_id);
 /* La tecla manual reserva su identidad hasta OFF. Ataque/apagado entran

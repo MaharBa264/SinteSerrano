@@ -197,6 +197,7 @@ ss_bridge_result_t ss_bridge_submit(ss_bridge_t *bridge, ss_bridge_note_t note,
         note.pitch_midi > 127 || note.velocity == 0 || note.velocity > 127) {
         return SS_BRIDGE_RANGE;
     }
+    if (bridge->pending_epoch != 0) return SS_BRIDGE_BUSY;
     if (bridge->manual_lead && automatic_lead(note)) return SS_BRIDGE_SUPPRESSED;
     uint64_t frame;
     ss_bridge_result_t result = ss_bridge_frame(bridge, note.on_tick, &frame);
@@ -221,6 +222,7 @@ ss_bridge_result_t ss_bridge_manual_on(ss_bridge_t *bridge, uint8_t pitch_midi,
 {
     if (!initialized(bridge) || note_id == NULL) return SS_BRIDGE_INVALID;
     if (pitch_midi > 127 || velocity == 0 || velocity > 127) return SS_BRIDGE_RANGE;
+    if (bridge->pending_epoch != 0) return SS_BRIDGE_BUSY;
     /* Reservar un frame emitible también si la tecla se suelta inmediatamente. */
     if (bridge->last_id == UINT64_MAX || bridge->next_frame >= UINT64_MAX - 1) {
         return SS_BRIDGE_OVERFLOW;

@@ -1,7 +1,7 @@
 name: Aplicación web del FM-1
 on:
   push:
-    branches: ["codex/web-companion", "codex/panuelo-serrano", "develop"]
+    branches: ["codex/web-companion", "codex/panuelo-serrano", "ss/**", "develop"]
     paths: ["web/editor/**", "tests/web/**", ".github/workflows/companion-web.yml"]
   pull_request:
     paths: ["web/editor/**", "tests/web/**", ".github/workflows/companion-web.yml"]
