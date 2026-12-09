@@ -1,8 +1,10 @@
 name: Overlay de enlace en la imagen DEV
 on:
   push:
-    branches: ["ss/**", "develop"]
-    paths: ["src/**", "tools/firmware_overlay.py", ".github/workflows/firmware-overlay.yml"]
+    branches: ["ss/**", "codex/dev-vertical", "develop"]
+    paths: ["src/**", "firmware/**", "tools/firmware_overlay.py", "tools/dev_vertical.py", ".github/workflows/firmware-overlay.yml"]
+  pull_request:
+    paths: ["src/**", "firmware/**", "tools/firmware_overlay.py", "tools/dev_vertical.py", ".github/workflows/firmware-overlay.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,7 +36,7 @@ jobs:
           printf 'JIELI_TOOLCHAIN=%s\n' "${compiler%/pi32v2/bin/clang}" >> "$GITHUB_ENV"
           python3 -m venv .overlay/venv
           .overlay/venv/bin/python -m pip install Pillow==12.0.0 > /dev/null
-      - name: Enlazar baseline, imagen inerte e imagen retenida
+      - name: Enlazar baseline, controles y recorrido DEV
         id: overlay
         # Gate informativo mientras audio/almacén dependan de libc.
         env:
@@ -43,7 +45,7 @@ jobs:
         run: |
           export PATH="$GITHUB_WORKSPACE/.overlay/venv/bin:$PATH"
           git rev-parse HEAD
-          python3 tools/firmware_overlay.py --upstream third_party/nachtfahrt --out .overlay/out
+          python3 tools/firmware_overlay.py --upstream third_party/nachtfahrt --out .overlay/out --vertical
           git -C third_party/nachtfahrt diff --exit-code
       - name: Anotaciones públicas
         if: always()
@@ -60,6 +62,8 @@ jobs:
                   f"no disponibles: {', '.join(r.get('keep_missing', []))}"]
           rows += [f"{m}: {s}" for m, s in r.get('modules', {}).items() if s != 'compilado']
           rows += [f"CHECK {c}" for c in r.get('kept_checks', [])]
+          if 'vertical' in r:
+              rows += [f"vertical {r['vertical']['bytes']} B, delta {r['vertical']['delta_bytes']} B"]
           print('::notice title=Overlay DEV::' + '%0A'.join(rows))
           for f in r.get('failures', [])[:9]:
               print('::error title=Overlay DEV::' + f.replace('\n', '%0A'))

@@ -25,6 +25,7 @@ import re
 import shutil
 import sys
 from pathlib import Path
+from dev_vertical import AMB_PATH, prepare_amb
 
 ROOT = Path(__file__).resolve().parents[1]
 EXTRA = ["-std=c11", "-Wno-missing-braces"]
@@ -35,16 +36,67 @@ KEEP = [
     "ss_serrana_frame", "ss_sample_store_mount", "ss_sample_transfer_process",
     "ss_sample_voice_render",
 ]
+VERTICAL_UNITS = ("ss_dev_vertical", "ss_dev_voice")
 
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def vertical_build(build, upstream, objects, includes, flags, out, report):
+    """Una compilación adicional utiliza enganches reales en una copia exacta."""
+    patched = prepare_amb(upstream)
+    live_dir = patched.parent
+    live_inc = f"-I{live_dir.relative_to(build.SRC)}"
+    dsp_inc = f"-I{AMB_PATH.parent}"
+    for unit in VERTICAL_UNITS:
+        for extension in ("h", "c"):
+            name = f"{unit}.{extension}"
+            shutil.copyfile(ROOT / "firmware" / name, live_dir / name)
+    extra = []
+    for unit in VERTICAL_UNITS:
+        obj = live_dir / f"{unit}.o"
+        build.tc("cc", *flags, live_inc, "-c", live_dir / f"{unit}.c", "-o", obj)
+        extra.append(obj)
+
+    original_tc = build.tc
+    original_amb = build.FW / "src/dsp/amb.c"
+
+    def tc(tool, *args):
+        a = list(args)
+        if tool == "cc" and original_amb in a:
+            a[a.index(original_amb)] = patched
+            a = [*includes, live_inc, dsp_inc, *a]
+        if tool == "pi32v2/bin/ld":
+            at = a.index("-o")
+            a[at:at] = [*objects, *extra]
+        return original_tc(tool, *a)
+
+    build.tc = tc
+    try:
+        image, syms, dis, ram_text = build.build_app()
+        errors, notes = build.check(image, syms, dis, ram_text)
+        errors += build.mmio_check()
+    finally:
+        build.tc = original_tc
+    hooks = ["ss_dev_vertical_init", "ss_dev_vertical_render", "ss_dev_voice_render"]
+    missing = [name for name in hooks if not re.search(rf"\s{re.escape(name)}$", syms, re.M)]
+    report["vertical"] = {
+        "bytes": len(image), "sha256": sha(image),
+        "delta_bytes": len(image) - report["baseline_bytes"],
+        "missing_hooks": missing, "checks": notes, "errors": errors,
+    }
+    report["failures"] += [f"vertical: {e}" for e in errors + missing]
+    (out / "vertical.symbols.txt").write_text(syms, encoding="utf-8")
+    for note in notes:
+        print("CHECK VERTICAL:", note)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--vertical", action="store_true", help="probar además el enganche DEV")
     args = ap.parse_args()
     upstream = args.upstream.resolve()
     out = args.out.resolve()
@@ -142,6 +194,12 @@ def main():
                                   f"{', '.join(undefined) or '?'}; " + " | ".join(lines[:6]))
     finally:
         build.tc = original_tc
+
+    if args.vertical and not report["failures"]:
+        try:
+            vertical_build(build, upstream, objects, includes, flags, out, report)
+        except (OSError, ValueError, SystemExit) as error:
+            report["failures"].append(f"compilación vertical falló: {error}")
 
     (out / "overlay.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n",
                                       encoding="utf-8")
