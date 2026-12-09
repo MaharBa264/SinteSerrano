@@ -19,6 +19,7 @@ No empaqueta, no usa loader ni SDK y no flashea. Uso:
 """
 import argparse
 import hashlib
+import io
 import json
 import re
 import shutil
@@ -110,8 +111,14 @@ def main():
     report["keep_linked"] = keep
     report["keep_missing"] = [s for s in KEEP if s not in available]
     build.tc = link_with([f"--undefined={s}" for s in keep])
+    captured = io.StringIO()
+    real_stderr = sys.stderr
     try:
-        kept_img, syms, dis, ram_text = build.build_app()
+        sys.stderr = captured  # build.tc escribe allí la salida de la herramienta
+        try:
+            kept_img, syms, dis, ram_text = build.build_app()
+        finally:
+            sys.stderr = real_stderr
         errors, notes = build.check(kept_img, syms, dis, ram_text)
         errors += build.mmio_check()
         report["kept_sha256"] = sha(kept_img)
@@ -122,7 +129,12 @@ def main():
         report["failures"] += [f"verificador upstream: {e}" for e in errors]
         (out / "kept.symbols.txt").write_text(syms)
     except SystemExit as error:
-        report["failures"].append(f"enlace retenido falló: {error}")
+        lines = [l for l in captured.getvalue().splitlines() if l.strip()]
+        undefined = sorted(set(re.findall(r"undefined (?:symbol|reference to)[: `']+(\w+)",
+                                          captured.getvalue())))
+        report["kept_undefined"] = undefined
+        report["failures"].append(f"enlace retenido falló: {error}; símbolos indefinidos: "
+                                  f"{', '.join(undefined) or '?'}; " + " | ".join(lines[:6]))
     finally:
         build.tc = original_tc
 
