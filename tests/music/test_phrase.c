@@ -232,6 +232,166 @@ static void boundary_fallback_and_all_scales(void)
     }
 }
 
+static int same_variation(const ss_music_variation_t *a, const ss_music_variation_t *b)
+{
+    uint32_t i;
+    if (a->source_motif_id != b->source_motif_id || !same_scale(&a->scale, &b->scale) ||
+        a->seed != b->seed || a->variation_index != b->variation_index ||
+        a->algorithm_version != b->algorithm_version || a->count != b->count ||
+        a->duration_ticks != b->duration_ticks) return 0;
+    for (i = 0u; i < a->count; ++i) if (!same_note(&a->notes[i], &b->notes[i])) return 0;
+    return 1;
+}
+
+static int variation_notes_differ(const ss_music_variation_t *a, const ss_music_variation_t *b)
+{
+    uint32_t i, n;
+    if (a->count != b->count) return 1;
+    n = a->count;
+    for (i = 0u; i < n; ++i) if (!same_note(&a->notes[i], &b->notes[i])) return 1;
+    return 0;
+}
+
+/* Variación v2: determinismo, escala, límites y progresión por índice. */
+static void variation_is_deterministic_and_in_scale(void)
+{
+    ss_music_motif_t motif, before;
+    ss_music_variation_t a, again, other;
+    ss_music_scale_snapshot_t scale;
+    uint32_t index, i;
+    fixture(&motif);
+    before = motif;
+    for (index = 0u; index < 16u; ++index) {
+        CHECK(ss_music_phrase_vary(&a, &motif, 5u, index) == SS_MUSIC_OK);
+        CHECK(ss_music_variation_validate(&a) == SS_MUSIC_OK);
+        CHECK(ss_music_phrase_vary(&again, &motif, 5u, index) == SS_MUSIC_OK);
+        CHECK(same_variation(&a, &again));
+        CHECK(a.source_motif_id == motif.motif_id && same_scale(&a.scale, &motif.scale));
+        CHECK(a.seed == 5u && a.variation_index == index);
+        CHECK(a.algorithm_version == SS_MUSIC_VARIATION_VERSION);
+        CHECK(a.duration_ticks == motif.duration_ticks);
+        CHECK(a.count >= motif.count && a.count <= SS_MUSIC_MOTIF_MAX_NOTES);
+        for (i = 0u; i < a.count; ++i) {
+            uint8_t member = 0u;
+            CHECK(ss_music_scale_contains(&a.scale, a.notes[i].pitch_midi, &member) == SS_MUSIC_OK);
+            CHECK(member);
+            CHECK(a.notes[i].velocity >= 1u && a.notes[i].velocity <= 127u);
+            CHECK(a.notes[i].gate_ticks >= 1u);
+            CHECK(a.notes[i].offset_ticks + a.notes[i].gate_ticks <= a.duration_ticks);
+            if (i > 0u) CHECK(a.notes[i].offset_ticks >= a.notes[i - 1u].offset_ticks);
+        }
+        /* Otra semilla da otra variación con el mismo índice. */
+        CHECK(ss_music_phrase_vary(&other, &motif, 6u, index) == SS_MUSIC_OK);
+        if (index == 3u) CHECK(!same_variation(&a, &other));
+    }
+    CHECK(same_motif(&motif, &before)); /* No muta el motivo. */
+    /* Independencia de historial: pedir 7 directamente == pedir 0..7 seguidos. */
+    CHECK(ss_music_phrase_vary(&a, &motif, 9u, 7u) == SS_MUSIC_OK);
+    for (index = 0u; index < 8u; ++index)
+        CHECK(ss_music_phrase_vary(&other, &motif, 9u, index) == SS_MUSIC_OK);
+    CHECK(same_variation(&a, &other));
+    /* Rango MIDI extremo: 0/64/127 sigue dentro de escala y de 0..127. */
+    CHECK(ss_music_scale_init(&scale, SS_MUSIC_IONIAN, 60u, 1u) == SS_MUSIC_OK);
+    {
+        ss_music_phrase_note_t notes[] = {
+            {1u, 0u, 24u, 0u, 90u}, {2u, 48u, 24u, 64u, 90u}, {3u, 96u, 24u, 127u, 90u}
+        };
+        CHECK(ss_music_motif_capture(&motif, 1u, &scale, notes, 3u, 144u) == SS_MUSIC_OK);
+        for (index = 0u; index < 8u; ++index) {
+            CHECK(ss_music_phrase_vary(&a, &motif, index, index) == SS_MUSIC_OK);
+            CHECK(ss_music_variation_validate(&a) == SS_MUSIC_OK);
+            for (i = 0u; i < a.count; ++i) {
+                uint8_t member = 0u;
+                CHECK(a.notes[i].pitch_midi <= 127u);
+                CHECK(ss_music_scale_contains(&a.scale, a.notes[i].pitch_midi, &member) == SS_MUSIC_OK);
+                CHECK(member);
+            }
+        }
+    }
+}
+
+/* Progresión: variaciones consecutivas difieren; el adorno se mantiene en
+ * escala y los gates siguen válidos en todas las escalas/raíces. */
+static void variation_progresses_and_adorns(void)
+{
+    const uint16_t masks[9] = {0xAB5,0x6AD,0x5AB,0xAD5,0x6B5,0x5AD,0x295,0x4A9,0x9AD};
+    ss_music_scale_snapshot_t scale;
+    ss_music_motif_t motif;
+    ss_music_phrase_note_t notes[3];
+    ss_music_variation_t prev, cur;
+    unsigned mode, root, pitch, count, seed, index;
+    for (mode = 0u; mode < 9u; ++mode) for (root = 0u; root < 128u; ++root) {
+        CHECK(ss_music_scale_init(&scale, (ss_music_scale_id_t)mode, root, root) == SS_MUSIC_OK);
+        count = 0u;
+        for (pitch = 0u; pitch < 128u && count < 3u; ++pitch)
+            if ((masks[mode] >> ((pitch + 132u - root) % 12u)) & 1u) {
+                notes[count].input_id = count + 1u;
+                notes[count].offset_ticks = count * 48u;
+                notes[count].gate_ticks = 24u;
+                notes[count].pitch_midi = (uint8_t)pitch;
+                notes[count].velocity = 80u;
+                ++count;
+            }
+        CHECK(count == 3u);
+        CHECK(ss_music_motif_capture(&motif, 7u, &scale, notes, 3u, 192u) == SS_MUSIC_OK);
+        for (seed = 0u; seed < 3u; ++seed) {
+            CHECK(ss_music_phrase_vary(&prev, &motif, seed, 0u) == SS_MUSIC_OK);
+            for (index = 1u; index < 12u; ++index) {
+                CHECK(ss_music_phrase_vary(&cur, &motif, seed, index) == SS_MUSIC_OK);
+                CHECK(ss_music_variation_validate(&cur) == SS_MUSIC_OK);
+                CHECK(variation_notes_differ(&prev, &cur)); /* Varía al menos una nota. */
+                CHECK(cur.duration_ticks == motif.duration_ticks);
+                prev = cur;
+            }
+        }
+    }
+    /* Cota del desplazamiento rítmico cuando no hay adorno (mismo count). */
+    fixture(&motif);
+    for (index = 0u; index < 24u; ++index) {
+        uint32_t i;
+        CHECK(ss_music_phrase_vary(&cur, &motif, 1u, index) == SS_MUSIC_OK);
+        if (cur.count != motif.count) continue;
+        for (i = 0u; i < cur.count; ++i) {
+            int64_t d = (int64_t)cur.notes[i].offset_ticks - (int64_t)motif.notes[i].offset_ticks;
+            CHECK(d >= -(int64_t)SS_MUSIC_VARIATION_SHIFT_TICKS);
+            CHECK(d <= (int64_t)SS_MUSIC_VARIATION_SHIFT_TICKS);
+            CHECK(cur.notes[i].input_id == motif.notes[i].input_id);
+        }
+    }
+}
+
+static void variation_rejects_invalid_and_preserves_output(void)
+{
+    ss_music_motif_t motif, bad;
+    ss_music_variation_t out, before;
+    uint32_t i;
+    fixture(&motif);
+    CHECK(ss_music_phrase_vary(&out, &motif, 1u, 0u) == SS_MUSIC_OK);
+    before = out;
+    CHECK(ss_music_phrase_vary(NULL, &motif, 1u, 0u) == SS_MUSIC_INVALID);
+    CHECK(ss_music_phrase_vary(&out, NULL, 1u, 0u) == SS_MUSIC_INVALID);
+    CHECK(same_variation(&out, &before));
+    bad = motif;
+    bad.intervals[1] = 99;
+    CHECK(ss_music_phrase_vary(&out, &bad, 1u, 0u) == SS_MUSIC_INVALID);
+    CHECK(same_variation(&out, &before));
+    bad = motif;
+    bad.count = 17u;
+    CHECK(ss_music_phrase_vary(&out, &bad, 1u, 0u) == SS_MUSIC_RANGE);
+    CHECK(same_variation(&out, &before));
+    CHECK(ss_music_variation_validate(NULL) == SS_MUSIC_INVALID);
+    bad = motif;
+    CHECK(ss_music_phrase_vary(&out, &bad, UINT32_MAX, UINT32_MAX) == SS_MUSIC_OK);
+    CHECK(ss_music_variation_validate(&out) == SS_MUSIC_OK);
+    for (i = 0u; i < out.count; ++i) {
+        uint8_t member = 0u;
+        CHECK(ss_music_scale_contains(&out.scale, out.notes[i].pitch_midi, &member) == SS_MUSIC_OK && member);
+    }
+    before = out;
+    before.algorithm_version = 1u;
+    CHECK(ss_music_variation_validate(&before) == SS_MUSIC_INVALID);
+}
+
 int main(void)
 {
     capture_snapshot_intervals_and_manual_timing();
@@ -239,6 +399,9 @@ int main(void)
     invalid_capture_is_atomic_and_bounded();
     seeded_response_is_original_and_preserves_rhythm();
     boundary_fallback_and_all_scales();
+    variation_is_deterministic_and_in_scale();
+    variation_progresses_and_adorns();
+    variation_rejects_invalid_and_preserves_output();
     printf("phrase: PASS (%u checks)\n", checks);
     return EXIT_SUCCESS;
 }

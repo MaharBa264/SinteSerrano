@@ -7,6 +7,10 @@
 #define SS_MUSIC_MOTIF_MAX_NOTES 16u
 #define SS_MUSIC_MOTIF_MAX_TICKS 1536u
 #define SS_MUSIC_RESPONSE_VERSION 1u
+/* Variación de frase: algoritmo v2 de la familia (respuesta = v1). */
+#define SS_MUSIC_VARIATION_VERSION 2u
+/* Desplazamiento rítmico máximo de una variación, en ticks (una semicorchea). */
+#define SS_MUSIC_VARIATION_SHIFT_TICKS 24u
 
 typedef struct {
     uint64_t input_id; /* Referencia de captura, NO note_id para audio. */
@@ -35,6 +39,20 @@ typedef struct {
     ss_music_phrase_note_t notes[SS_MUSIC_MOTIF_MAX_NOTES];
 } ss_music_response_t;
 
+/* Variación progresiva de una respuesta (algoritmo v2 de la familia).
+ * Conserva el snapshot de escala, el rango MIDI, la duración (<= límite del
+ * contrato), gates válidos y la pausa; no produce notas fuera de escala. */
+typedef struct {
+    uint64_t source_motif_id;
+    ss_music_scale_snapshot_t scale;
+    uint32_t seed;
+    uint32_t variation_index;   /* 0..: escalón de la progresión. */
+    uint32_t algorithm_version; /* SS_MUSIC_VARIATION_VERSION. */
+    uint32_t count;
+    uint32_t duration_ticks;
+    ss_music_phrase_note_t notes[SS_MUSIC_MOTIF_MAX_NOTES];
+} ss_music_variation_t;
+
 /* Preparación acotada, C11 sin heap/IO, un dueño. Salidas no solapan entradas.
  * En error no cambia ninguna salida ni el motivo anterior. INVALID: puntero,
  * ID cero/duplicado, orden, falta de pausa o metadata inconsistente.
@@ -54,5 +72,23 @@ ss_music_result_t ss_music_motif_validate(const ss_music_motif_t *motif);
  * Función pura de motivo y seed; no RNG global, audio ni tiempo de pared. */
 ss_music_result_t ss_music_phrase_respond(ss_music_response_t *out,
     const ss_music_motif_t *motif, uint32_t seed);
+
+/* Variación pura y versionada (v2) de la respuesta. Toma el motivo y el índice
+ * de variación; no lee ni escribe estado global, no usa tiempo de pared y es
+ * determinista por (motivo, semilla, índice). Transformaciones, todas
+ * sembradas: secuencia diatónica (desplazamiento de grado que cambia con el
+ * índice), desplazamiento rítmico acotado (|d| <= SS_MUSIC_VARIATION_SHIFT_TICKS
+ * por nota, sin reordenar), adorno ocasional (nota de gracia dentro de escala y
+ * pausa final >= 1 tick) e inflexión de velocity en una nota rotativa que
+ * garantiza que la variación i difiere de la i-1 para todo índice alcanzable.
+ * Conserva escala, duración y referencias input_id del motivo; los input_id
+ * sintéticos del adorno no son IDs de audio. No toca la prioridad manual: el
+ * integrador envía el resultado al lead automático (SS_BRIDGE_AUTO) y el bridge
+ * lo suprime mientras el teclado conserva el lead.
+ * INVALID: punteros nulos o motivo inválido (la salida no cambia).
+ * RANGE: el motivo o la variación no cumplen los límites del contrato. */
+ss_music_result_t ss_music_phrase_vary(ss_music_variation_t *out,
+    const ss_music_motif_t *motif, uint32_t seed, uint32_t variation_index);
+ss_music_result_t ss_music_variation_validate(const ss_music_variation_t *variation);
 
 #endif

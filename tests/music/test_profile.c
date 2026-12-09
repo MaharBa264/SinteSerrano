@@ -12,7 +12,7 @@ static unsigned checks;
 } } while (0)
 
 #define MAXEV 4096u
-static ss_music_profile_event_t buf[MAXEV], ref[MAXEV];
+static ss_music_profile_event_t buf[MAXEV], ref[MAXEV], base[MAXEV];
 
 static ss_music_profile_request_t req(ss_music_profile_id_t p, uint8_t layer, uint8_t h,
                                       uint32_t seed, uint64_t anchor)
@@ -286,7 +286,15 @@ static void test_m14_humanize(void)
                     if (d > 0 && ref[i].gate_ticks > (uint32_t)d)
                         CHECK(buf[i].tick + buf[i].gate_ticks == ref[i].tick + ref[i].gate_ticks);
                     if (d <= 0) CHECK(buf[i].gate_ticks == ref[i].gate_ticks);
-                    CHECK(buf[i].velocity == ref[i].velocity && buf[i].role == ref[i].role);
+                    /* Velocidad humanizada aparte del tick: cota +-2h y misma
+                     * base que la tabla (ref con h=0). */
+                    {
+                        int vel_d = (int)buf[i].velocity - (int)ref[i].velocity;
+                        CHECK(vel_d >= -(int)(2u * r.humanize_ticks) &&
+                              vel_d <= (int)(2u * r.humanize_ticks));
+                        CHECK(buf[i].velocity >= 1u && buf[i].velocity <= 127u);
+                    }
+                    CHECK(buf[i].role == ref[i].role);
                     if (i > 0u) CHECK(buf[i].tick > buf[i - 1u].tick);
                 }
             }
@@ -342,6 +350,80 @@ static void test_seeds(void)
     nb = emit_all(&c, 0u, 288u * 50u, ref, MAXEV);
     for (i = 0u; i < nb; ++i) CHECK(same(&ref[i], &buf[i]));
     (void)d;
+}
+
+/* M16: humanización de velocity v3, independiente de la partición. */
+static void test_m16_velocity(void)
+{
+    static const uint64_t blocks[] = {1u, 31u, 64u, 127u, 288u};
+    int p;
+    uint8_t layer;
+    for (p = SS_MUSIC_PROFILE_ZAMBA; p <= SS_MUSIC_PROFILE_LIBRE; ++p) {
+        for (layer = 1u; layer <= 3u; ++layer) {
+            const uint64_t from = 0u, to = 288u * 37u + 11u;
+            ss_music_profile_layer_info_t li;
+            ss_music_profile_request_t r = req((ss_music_profile_id_t)p, layer, 3u, 0xBEEFu, 0u);
+            ss_music_profile_request_t flat = r;
+            size_t n, nf, b, i;
+            unsigned moved_vel = 0u, moved_seed = 0u;
+            CHECK(ss_music_profile_layer((ss_music_profile_id_t)p, layer, &li) == SS_MUSIC_OK);
+            if (li.count == 0u) continue; /* Capa sin patrón en este perfil. */
+            flat.humanize_ticks = 0u;
+            n = emit_all(&r, from, to, ref, MAXEV);
+            nf = emit_all(&flat, from, to, base, MAXEV);
+            CHECK(n == nf && n > 0u); /* La humanización no pierde ni agrega ataques. */
+            for (i = 0u; i < n; ++i) {
+                int dv = (int)ref[i].velocity - (int)base[i].velocity;
+                CHECK(ref[i].nominal_tick == base[i].tick);
+                CHECK(ref[i].velocity >= 1u && ref[i].velocity <= 127u);
+                CHECK(dv >= -(int)SS_MUSIC_PROFILE_VELOCITY_HUMANIZE_MAX &&
+                      dv <= (int)SS_MUSIC_PROFILE_VELOCITY_HUMANIZE_MAX);
+                CHECK(ref[i].role == base[i].role && ref[i].accent == base[i].accent);
+                CHECK(ref[i].gate_ticks >= 1u); /* Todo ataque tiene off representable. */
+                if (dv != 0) ++moved_vel;
+                if (i > 0u) CHECK(ref[i].tick > ref[i - 1u].tick);
+            }
+            CHECK(moved_vel > 0u); /* La cota no deja la velocity sin humanizar. */
+            /* Independencia de partición con capacidad 5 y reanudación. */
+            for (b = 0u; b < sizeof blocks / sizeof blocks[0]; ++b) {
+                size_t total = 0u;
+                uint64_t t;
+                for (t = from; t < to; t += blocks[b]) {
+                    uint64_t end = t + blocks[b] < to ? t + blocks[b] : to;
+                    total += emit_all(&r, t, end, buf + total, 5u);
+                }
+                CHECK(total == n);
+                for (i = 0u; i < n; ++i) {
+                    CHECK(same(&buf[i], &ref[i]));
+                    CHECK(buf[i].nominal_tick == base[i].tick);
+                }
+            }
+            /* Otra semilla cambia al menos una velocity (con igual conjunto). */
+            r.seed = 0x51EEDu;
+            CHECK(emit_all(&r, from, to, buf, MAXEV) == n);
+            for (i = 0u; i < n; ++i)
+                if (buf[i].velocity != ref[i].velocity) ++moved_seed;
+            CHECK(moved_seed > 0u);
+        }
+    }
+    /* La prioridad de acento por capa se conserva con la humanización máxima. */
+    for (p = SS_MUSIC_PROFILE_ZAMBA; p <= SS_MUSIC_PROFILE_LIBRE; ++p) {
+        for (layer = 1u; layer <= 3u; ++layer) {
+            ss_music_profile_layer_info_t li;
+            ss_music_profile_request_t r = req((ss_music_profile_id_t)p, layer, 3u, 123u, 0u);
+            size_t n, i, cycle;
+            unsigned min_acc = 128u, max_plain = 0u;
+            CHECK(ss_music_profile_layer((ss_music_profile_id_t)p, layer, &li) == SS_MUSIC_OK);
+            if (li.count == 0u) continue;
+            cycle = li.cycle_ticks;
+            n = emit_all(&r, 0u, cycle * 3u, buf, MAXEV);
+            for (i = 0u; i < n; ++i) {
+                if (buf[i].accent) { if (buf[i].velocity < min_acc) min_acc = buf[i].velocity; }
+                else if (buf[i].velocity > max_plain) max_plain = buf[i].velocity;
+            }
+            CHECK(min_acc > max_plain);
+        }
+    }
 }
 
 static void test_capacity(void)
@@ -446,6 +528,7 @@ int main(void)
     test_m14_humanize();
     test_partitions();
     test_seeds();
+    test_m16_velocity();
     test_capacity();
     test_invalid();
     test_uint64_edge();
