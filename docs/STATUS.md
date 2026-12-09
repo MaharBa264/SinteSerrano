@@ -1,10 +1,12 @@
-# Estado — 2026-12-08
+# Estado — 2026-12-09
 
 ## Resultado
 **Fases 0 y 1 concluidas. Captura manual y recuperación de muestras verificadas en host.**
 El código conserva fase al cambiar tempo, retima apagados pendientes, genera una respuesta semillada y reproduce una voz PCM16 con fundido de bucle y release. La CI generó el primer WAV de motivo y respuesta. El adaptador de firmware y la aceptación de F2 y F3 siguen pendientes. [Resultados, límites y WAV](research/phrase-voice-validation.md).
 
 F2 conserva la escala hasta cerrar la frase y entrega el lead al teclado. F3 publica muestras verificadas en un almacén simulado de dos bancos y conserva la generación que usa cada voz. La integración `fb5158a36d8f937210d56203b9ad3993e4427710` pasó con GCC y Clang con sanitizadores. Música entregó en `46604daaac04918c266d53a7705d91641fbd8fe8` y audio en `4bafcb4a4676d39da54e4825bcde21a8d0f0db5d`. [Prueba conjunta y recuperación](research/f23-capture-store-validation.md).
+
+La animación **Pañuelo serrano** quedó integrada en la app web. Tiene vista previa de 3/4 y 6/8, pausa y movimiento reducido. La revisión `4de11c5112111c8d96d1e6dad56c60f416fa5a16` pasó 44 pruebas web y la CI C de host. La pantalla del FM‑1 queda pendiente de su adaptador visual. [Animación y comprobaciones](research/panuelo-serrano.md).
 
 La aplicación web de F4 tiene teclado Web MIDI, preparación WAV y exportación JSON/MIDI desde archivo local o ejemplo. R17–R19 registran la lectura de composiciones del FM‑1, el teclado remoto y la interpretación BLE MIDI. El prototipo aún depende de que el sistema exponga un puerto MIDI, y el firmware necesita endpoints para envío de samples y lectura de composiciones. [Aplicación y requisitos](COMPANION.md).
 
@@ -61,4 +63,6 @@ Se excluyen arte y grabaciones de permiso ambiguo. El código derivado conserva 
 Dependencias de userspace fijadas; no se afirma hermeticidad del kernel/daemon/red. El submódulo se inicializó y verificó en CI; inicialización local sigue bloqueada por protección de .git. Contratos semánticos acordados; ABI/puente y protocolo físico requieren implementación y pruebas posteriores. CPU/stack/underruns en unidad real requieren medición humana antes de aumentar carga. No declarar1.0 sin pruebas físicas y aprobación musical.
 
 ## Siguiente acción concreta
+Durante el paso visual, los agentes alcanzaron su límite de uso antes de entregar el mailbox ALL_OFF/ACK y el registro de publicación. Sus borradores aislados se conservan para reanudar la revisión. El cierre de la animación incluye sólo los cambios verificados.
+
 Continuar F2 conectando la sesión manual a la entrada de UI y modelar ALL_OFF/ACK y reanudación tras overflow. Para F3, definir operaciones de lectura y publicación del backend que correspondan al modelo validado, comprobar su presupuesto y preparar la transacción USB de muestras. La integración requiere fixtures de escalas personalizadas, compactación de segmentos y medidas en pi32v2. [Música](MUSIC.md) · [sampler](SAMPLER.md) · [aplicación web](COMPANION.md).

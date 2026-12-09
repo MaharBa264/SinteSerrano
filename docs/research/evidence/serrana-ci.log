@@ -1,0 +1,34 @@
+Commit probado: 4de11c5112111c8d96d1e6dad56c60f416fa5a16.
+Extractos de Ubuntu 24.04 sin prefijos de consola.
+
+Ejecución 48284081571, job 148233983538, C11 en clang, resultado success.
+4de11c5112111c8d96d1e6dad56c60f416fa5a16
+4de11c5112111c8d96d1e6dad56c60f416fa5a16
+Ubuntu clang version 18.1.3 (1ubuntu1)
+F2/F3: captura, prioridad manual, respuesta y voces por generación verificadas
+F2/F3: sesión manual 1968 B, almacén en control 336 B, metadatos 80 B (host)
++ clang -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/music -Isrc/ui src/music/ss_music_clock.c src/ui/ss_serrana.c tests/music/test_serrana.c -o /tmp/tmp.DCFKZEZBiH/test_serrana
+serrana: frase visual, acentos 3/4 y 6/8, fase y movimiento reducido verificados
+529474d202310b17aa3ccea141705238824dcea357e821a3920b0329dc0f84ed  phrase-preview.wav
+
+Ejecución 48284081571, job 148233983835, C11 en gcc, resultado success.
+4de11c5112111c8d96d1e6dad56c60f416fa5a16
+4de11c5112111c8d96d1e6dad56c60f416fa5a16
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+F2/F3: captura, prioridad manual, respuesta y voces por generación verificadas
++ gcc -std=c11 -g -Wall -Wextra -Wpedantic -Werror -O2 -Isrc/music -Isrc/ui src/music/ss_music_clock.c src/ui/ss_serrana.c tests/music/test_serrana.c -o /tmp/tmp.n8mleS2rXX/test_serrana
+F2/F3: sesión manual 1968 B, almacén en control 336 B, metadatos 80 B (host)
+serrana: frase visual, acentos 3/4 y 6/8, fase y movimiento reducido verificados
+529474d202310b17aa3ccea141705238824dcea357e821a3920b0329dc0f84ed  phrase-preview.wav
+
+Ejecución 48284081695, job 148233983357, offline, resultado success.
+4de11c5112111c8d96d1e6dad56c60f416fa5a16
+v24.19.0
+✔ la escena web inicia y se detiene, cambia métrica y respeta movimiento reducido (7.856389ms)
+ℹ tests 44
+ℹ pass 44
+ℹ fail 0
+ℹ skipped 0
+
+Edge 158.0.4370.61, Windows. Prueba real de DOM con escena, estilos y controlador en un HTML temporal.
+PASS Edge: animar, pausar, 3/4, 6/8 y movimiento reducido
