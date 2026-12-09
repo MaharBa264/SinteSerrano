@@ -100,6 +100,7 @@ ss_music_result_t ss_music_metric_at(ss_music_meter_t meter, uint64_t anchor, ui
     case SS_MUSIC_3_4: bar_ticks = 288u; beat_ticks = 96u; break;
     case SS_MUSIC_6_8: bar_ticks = 288u; beat_ticks = 144u; break;
     case SS_MUSIC_4_4: bar_ticks = 384u; beat_ticks = 96u; break;
+    case SS_MUSIC_2_4: bar_ticks = 192u; beat_ticks = 96u; break;
     default: return SS_MUSIC_INVALID;
     }
     if (tick < anchor) return SS_MUSIC_RANGE;

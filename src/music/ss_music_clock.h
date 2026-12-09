@@ -37,7 +37,8 @@ typedef enum {
     SS_MUSIC_FREE = 0,
     SS_MUSIC_3_4 = 1,
     SS_MUSIC_6_8 = 2,
-    SS_MUSIC_4_4 = 3
+    SS_MUSIC_4_4 = 3,
+    SS_MUSIC_2_4 = 4  /* 192 ticks; acentos en cada negra (0, 96). ADR-0003. */
 } ss_music_meter_t;
 
 typedef struct {
@@ -45,7 +46,7 @@ typedef struct {
     uint16_t tick_in_bar;
     uint8_t eighth_index;
     uint8_t is_bar;
-    uint8_t is_beat;        /* 3/4: negra; 6/8: negra con puntillo. */
+    uint8_t is_beat;        /* 3/4, 2/4, 4/4: negra; 6/8: negra con puntillo. */
     uint8_t is_subdivision; /* Exactamente sobre una corchea. */
     uint8_t is_accent;
 } ss_music_metric_position_t;
