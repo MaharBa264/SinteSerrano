@@ -43,6 +43,28 @@ jobs:
             echo "Resultado: ${{ steps.probe.outcome }}"
             cat .probe/out/probe.md 2>/dev/null || echo "sin informe"
           } >> "$GITHUB_STEP_SUMMARY"
+          # Las anotaciones se ven sin iniciar sesión; los logs no.
+          if [ -f .probe/out/probe.json ]; then
+            python3 - <<'PY'
+          import json
+          r = json.load(open('.probe/out/probe.json', encoding='utf-8'))
+          rows = []
+          for m in r['modules']:
+              s = m.get('sections', {})
+              rows.append(f"{m['source']}: {'ok' if m['compiled'] else 'NO COMPILA'} text={s.get('text','-')} "
+                          f"rodata={s.get('rodata','-')} data={s.get('data','-')} bss={s.get('bss','-')} "
+                          f"double={','.join(m.get('soft_double', [])) or '-'} "
+                          f"i64={','.join(m.get('int64_helpers', [])) or '-'} libm={','.join(m.get('libm', [])) or '-'}")
+          t = r['totals']
+          rows.append(f"TOTAL text={t['text']} rodata={t['rodata']} data={t['data']} bss={t['bss']}")
+          print('::notice title=Sonda pi32v2::' + '%0A'.join(rows))
+          for f in r['failures'][:8]:
+              print('::error title=Sonda pi32v2::' + f)
+          for m in r['modules']:
+              if 'error' in m:
+                  print('::error title=' + m['source'] + '::' + m['error'][-900:].replace('\n', '%0A'))
+          PY
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
