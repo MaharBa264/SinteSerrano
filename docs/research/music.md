@@ -171,3 +171,15 @@ Commit/rama de entrega: se informan al coordinador tras publicación por API, si
 
 Siguiente acción concreta: coordinador consolida A02 con A03/A04 y elige baseline por ADR; revisa la CI host Linux en curso, compila el SHA exacto en un entorno reproducible permitido (local o CI), ejecuta tests web/firmware y mide RAM/pool/tiempo de bloque antes de congelar Clock/Music/Audio. Incorporar las pruebas físicas históricas aportadas por el usuario con procedencia y fecha, separadas de la validación de nuevos cambios. Mantener F1 bloqueado hasta la evidencia necesaria; no implementar firmware ni flashear.
 
+
+## A08-perfiles — Auditoría delta de upstreams y perfiles F2 (2026-12-09)
+
+Clones en WSL `~/upstream-audit/` (fuera del repo); sólo `git log/diff/show/grep`, ningún script ejecutado.
+
+**NACHTFAHRT** (lock `v1.0.2` = `5c3d69c4a04421cf4d06390e31eed0bf1271cf92`) → `main` `f2de0d6f884d02ef29be58c010056224ef5dd98d`: 2 commits (`d3ce2dd` y `f2de0d6`, 2026-11-15), sólo `README.md` (+2 líneas, botón Ko-fi). Sin tag nuevo (último `v1.0.2`). `LICENSE` idéntico (sha256 `3972dc97…6986`, GPL-3.0 texto) y `LICENSING.md` declara GPL-3.0-only. Nada funcional: **no se propone mover el lock**.
+
+**AISLING** (lock `93d5fe802a39735eff2aede6e5bab54177b97ff7` = `v1.8-26-g93d5fe8`) → `v1.8.2` `43b5ff9d89c44bce369a339c5a5a265836ccdadd` (2 commits: `8be8337` "AISLING 1.8.2: the screen is a harp" + merge). 40 archivos, +396/−116: `firmware/src/app/ui.c` (dibujo de pantalla), `host/amb_host.c`, `tools/make_pages.py`, `fmhub.json` e imágenes. El mensaje declara que sonido, piezas y guardado son los de 1.8; el diff de `ui.c` no toca ritmo/métrica/generación (sólo `draw_meters` gráfico). Tras `v1.8.2`, `main` = `c3f12f1` (+4 commits: tarjeta del hub, `fmhub.json`, `docs/hub-card.png`). `LICENSE` idéntico (mismo sha256) en lock, `v1.8.2` y `main`; `LICENSING.md` GPL-3.0-only, con "AISLING's changes … Copyright (C) 2026 Stephen Cummins, GPL-3.0-only". Compatible con SinteSerrano GPL-3.0-only conservando avisos. **Propuesta**: mantener el lock (delta sólo de UI/identidad visual); si el coordinador quiere seguir tags, actualizar a `v1.8.2` es inocuo para música.
+
+**Reutilizable para ternario/folklore**: ambos tienen `en_euclid` (Bjorklund, cita a Toussaint) sobre rejilla binaria de semicorcheas y `swing` en `firmware/src/dsp/amb.c` (AISLING `v1.8.2` líneas ~377 y ~4621; NACHTFAHRT `main` ~366 y ~4106). Rejilla binaria de 16/32 pasos, no ternaria; el contrato excluye tablas creativas de AISLING como identidad argentina. No se copió código ni tablas; los perfiles F2 no usan Euclides. Idea eventualmente útil (no aplicada): ritmo euclidiano sobre 6 o 12 corcheas para variaciones de percusión, implementable desde el algoritmo publicado sin código upstream.
+
+**Perfiles F2**: ver `docs/research/f2-profiles.md` (diseño, tablas, fuentes, evidencia y pendientes). Resultado: `profile: checks=777556 failures=0` normal y con ASan/UBSan; suite completa (con el workaround del coordinador para `git rev-parse` en worktree) sin fallos en ambos modos (`store: groups=12 checks=437 failures=0`, `preview: 106334 frames…`, wav sha256 `529474d2…84ed`).
