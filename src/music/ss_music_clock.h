@@ -10,7 +10,8 @@ typedef enum {
     SS_MUSIC_OK = 0,
     SS_MUSIC_INVALID = 1,
     SS_MUSIC_RANGE = 2,
-    SS_MUSIC_OVERFLOW = 3
+    SS_MUSIC_OVERFLOW = 3,
+    SS_MUSIC_CAPACITY = 4 /* Buffer de salida lleno; ver contrato de cada función. */
 } ss_music_result_t;
 
 typedef enum {
