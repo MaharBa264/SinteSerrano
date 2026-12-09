@@ -64,9 +64,6 @@ El margen de imagen medido en F0 es de 152 056 B ([budget.md](budget.md)). Lo co
 
 La imagen no enlaza los helpers de división de 64 bits del compilador. Desde `85f6c5c`, bridge, reloj y escalas usan `ss_div64.h` (desplazamiento y resta, hasta 64 iteraciones). Es aceptable en código de control, que corre por evento o por bloque, y queda prohibido en el camino por muestra.
 
-## Camino al firmware (siguientes gates)
-1. **Audio sin libc ni double** (cumplido en `2840ece`). Que la sonda compile los 15 módulos sin fallas y retirar `continue-on-error`.
-2. **Overlay de aplicación** (enlace verificado; falta el adaptador). Crear `firmware/` con un adaptador que se enlace junto al `main.c` de NACHTFAHRT, compilado en CI con su `build.py`, sin modificar el submódulo, el loader ni las particiones. Primera meta: la imagen DEV enlaza, pasa los verificadores upstream (soft-double, `.ram_text`, MMIO, límites) y conserva el comportamiento del baseline con los módulos sin usar.
-3. **Puntos de enganche.** Conectar el teclado del baseline a `ss_control`, el reloj de bloque a `ss_bridge_publish` y una capa de audio a `ss_safety_take` con `sample_voice`. Medir el peor tiempo de bloque con el contador del upstream.
-4. **Emulador WASM** del upstream con los mismos módulos, para escuchar y para la paridad R14 antes de tocar el hardware.
-5. **Prueba física humana.** El propietario instala la imagen DEV con el procedimiento upstream. No hay flasheo automático.
+## Continuación
+
+El recorrido de teclado y voz se incorporó en `82ab4e2`. La compilación pi32v2 enlazó el adaptador y conservó la imagen inerte byte a byte. El emulador WASM verificó ataque, afinación aproximada y silencio tras soltar. Faltan la prueba sostenida, la validación física de CPU, stack y underruns, y la revisión del regreso al firmware conocido para la UC25HQ80. [Recorrido DEV y evidencia](f5-dev-vertical.md).
