@@ -110,6 +110,11 @@ def main():
     keep = [s for s in KEEP if s in available]
     report["keep_linked"] = keep
     report["keep_missing"] = [s for s in KEEP if s not in available]
+    # Gate bloqueante (ADR-0005): todo módulo compila y todo símbolo público enlaza.
+    report["failures"] += [f"{rel}: {state}" for rel, state in report["modules"].items()
+                           if state != "compilado"]
+    if report["keep_missing"]:
+        report["failures"].append("símbolos no disponibles: " + ", ".join(report["keep_missing"]))
     build.tc = link_with([f"--undefined={s}" for s in keep])
     captured = io.StringIO()
     real_stderr = sys.stderr

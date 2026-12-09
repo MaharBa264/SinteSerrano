@@ -37,7 +37,6 @@ jobs:
       - name: Enlazar baseline, imagen inerte e imagen retenida
         id: overlay
         # Gate informativo mientras audio/almacén dependan de libc.
-        continue-on-error: true
         env:
           JIELI_DOCKER: "0"
         shell: bash
