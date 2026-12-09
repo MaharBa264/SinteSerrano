@@ -43,7 +43,7 @@ Alcance: en la imagen retenida nadie llama a nuestras funciones. No se instala, 
 ## Lectura de presupuesto
 El margen de imagen medido en F0 es de 152 056 B ([budget.md](budget.md)). Lo compilado ocupa unos 12,6 KB antes de enlazar, con `-ffunction-sections`; el enlazador podrá descartar funciones no usadas. Esto no es la medida de la imagen final. Falta medir enlace, stack, tiempo por bloque y RAM de estado (`sizeof` en pi32v2) dentro del firmware real.
 
-Los helpers de división de 64 bits son aceptables en código de control (bridge, clock), que corre una vez por bloque. Quedan prohibidos en el camino por muestra.
+La imagen no enlaza los helpers de división de 64 bits del compilador. Desde `85f6c5c`, bridge, reloj y escalas usan `ss_div64.h` (desplazamiento y resta, hasta 64 iteraciones). Es aceptable en código de control, que corre por evento o por bloque, y queda prohibido en el camino por muestra.
 
 ## Camino al firmware (siguientes gates)
 1. **Audio sin libc ni double.** Que la sonda compile los 15 módulos sin fallas y retirar `continue-on-error`.
