@@ -37,10 +37,34 @@ KEEP = [
     "ss_sample_voice_render",
 ]
 VERTICAL_UNITS = ("ss_dev_vertical", "ss_dev_voice")
+SNAPSHOT_HOOKS = ("en_lead_key", "en_panic", "en_render")
 
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def snapshot_listing(symbols, disassembly):
+    """Extrae símbolo y código de los accesos al snapshot para auditar pi32v2."""
+    entry = re.search(r"^([0-9a-f]+)[ \t]+[^\n]*\b([0-9a-f]+)[ \t]+ss_dev_input$", symbols, re.M)
+    if not entry:
+        raise ValueError("falta ss_dev_input en la tabla de símbolos")
+    address, size = (int(value, 16) for value in entry.groups())
+    if address % 4 or size != 4:
+        raise ValueError(f"snapshot en {address:#x} con tamaño {size}: se espera una palabra alineada")
+
+    listing = [entry.group()]
+    headers = list(re.finditer(r"^[0-9a-f]+ <([^>]+)>:[ \t]*$", disassembly, re.M))
+    blocks = {
+        header.group(1): disassembly[header.start():end].rstrip()
+        for header, end in zip(headers, [h.start() for h in headers[1:]] + [len(disassembly)])
+        if header.group(1) in SNAPSHOT_HOOKS
+    }
+    for hook in SNAPSHOT_HOOKS:
+        if hook not in blocks:
+            raise ValueError(f"falta {hook} en el desensamblado pi32v2")
+        listing.append(blocks[hook])
+    return "\n\n".join(listing) + "\n"
 
 
 def vertical_build(build, upstream, objects, includes, flags, out, report):
@@ -81,6 +105,14 @@ def vertical_build(build, upstream, objects, includes, flags, out, report):
         build.tc = original_tc
     hooks = ["ss_dev_vertical_init", "ss_dev_vertical_render", "ss_dev_voice_render"]
     missing = [name for name in hooks if not re.search(rf"\s{re.escape(name)}$", syms, re.M)]
+    try:
+        snapshot = snapshot_listing(syms, dis)
+    except ValueError as exc:
+        errors.append(str(exc))
+    else:
+        (out / "vertical.snapshot.txt").write_text(snapshot, encoding="utf-8")
+        print("CHECK VERTICAL: snapshot pi32v2")
+        print(snapshot, end="")
     report["vertical"] = {
         "bytes": len(image), "sha256": sha(image),
         "delta_bytes": len(image) - report["baseline_bytes"],
