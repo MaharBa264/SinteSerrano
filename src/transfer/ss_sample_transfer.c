@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "ss_sample_transfer.h"
-#include <string.h>
+#include "ss_mem.h"
 
 #define XFER_MAGIC UINT32_C(0x58464552)
 
@@ -55,7 +55,7 @@ ss_xfer_result_t ss_xfer_encode_frame(uint8_t type, uint32_t session, uint32_t s
     put32(out + 8, seq);
     put16(out + 12, payload_len);
     put16(out + 14, 0);
-    if (payload_len) memcpy(out + SS_XFER_HEADER_BYTES, payload, payload_len);
+    if (payload_len) ss_mem_copy(out + SS_XFER_HEADER_BYTES, payload, payload_len);
     put32(out + SS_XFER_HEADER_BYTES + payload_len,
           ss_xfer_crc32(out, (size_t)SS_XFER_HEADER_BYTES + payload_len));
     *out_len = total;
@@ -92,7 +92,7 @@ static void clear_session(ss_sample_transfer_t *rx)
     rx->last_chunk_frames = 0;
     rx->consecutive_failures = 0;
     rx->idle_ticks = 0;
-    memset(&rx->manifest, 0, sizeof rx->manifest);
+    ss_mem_set(&rx->manifest, 0, sizeof rx->manifest);
 }
 /* Aborta el candidato conservando la generación activa. */
 static ss_xfer_result_t abort_candidate(ss_sample_transfer_t *rx, ss_xfer_code_t code)
@@ -114,7 +114,7 @@ ss_xfer_result_t ss_sample_transfer_init(ss_sample_transfer_t *rx, ss_sample_sto
     uint64_t g;
     if (!rx || !store || !config_valid(config)) return SS_XFER_INVALID;
     if (ss_sample_store_generation(store, &g) == SS_STORE_INVALID) return SS_XFER_INVALID;
-    memset(rx, 0, sizeof *rx);
+    ss_mem_set(rx, 0, sizeof *rx);
     rx->store = store;
     rx->config = *config;
     rx->state = SS_XFER_STATE_IDLE;
@@ -140,10 +140,28 @@ ss_xfer_result_t ss_sample_transfer_status(const ss_sample_transfer_t *rx, ss_xf
 ss_xfer_result_t ss_sample_transfer_committed(const ss_sample_transfer_t *rx,
                                               ss_xfer_manifest_t *out, uint64_t *generation)
 {
+    ss_sample_store_asset_t asset;
+    ss_xfer_manifest_t m;
     if (!rx_valid(rx) || !out || !generation) return SS_XFER_INVALID;
-    if (!rx->has_committed) return SS_XFER_INVALID;
-    *out = rx->committed_manifest;
-    *generation = rx->committed_generation;
+    if (ss_sample_store_active_asset(rx->store, &asset) != SS_STORE_OK) return SS_XFER_INVALID;
+    ss_mem_set(&m, 0, sizeof m);
+    ss_mem_copy(m.asset_id, asset.manifest.asset_id, sizeof m.asset_id);
+    m.expected_generation = asset.previous_generation;
+    m.frame_count = asset.frame_count;
+    m.loop_start = asset.manifest.loop_start;
+    m.loop_end = asset.manifest.loop_end;
+    m.sample_rate_hz = asset.sample_rate_hz;
+    m.total_crc32 = asset.payload_crc32;
+    m.root_cents = asset.manifest.root_cents;
+    m.format = asset.manifest.format;
+    m.tonal_mode = asset.manifest.tonal_mode;
+    m.loop_mode = asset.manifest.loop_mode;
+    m.root_midi = asset.manifest.root_midi;
+    m.name_len = asset.manifest.name_len;
+    ss_mem_copy(m.name, asset.manifest.name, m.name_len);
+    m.name[m.name_len] = '\0';
+    *out = m;
+    *generation = asset.generation;
     return SS_XFER_OK;
 }
 
@@ -178,7 +196,6 @@ ss_xfer_result_t ss_sample_transfer_recover(ss_sample_transfer_t *rx)
     rx->committed_session = 0;
     rx->committed_seq = 0;
     rx->committed_generation = 0;
-    memset(&rx->committed_manifest, 0, sizeof rx->committed_manifest);
     rx->state = SS_XFER_STATE_IDLE;
     rx->last_code = SS_XFER_CODE_OK;
     return SS_XFER_OK;
@@ -257,8 +274,8 @@ static ss_xfer_code_t parse_begin(const ss_sample_transfer_t *rx, const frame_t 
     const ss_xfer_config_t *c = &rx->config;
     if (f->len < SS_XFER_BEGIN_FIXED_BYTES || f->len != SS_XFER_BEGIN_FIXED_BYTES + (unsigned)p[62])
         return SS_XFER_CODE_LENGTH;
-    memset(m, 0, sizeof *m);
-    memcpy(m->asset_id, p, 16);
+    ss_mem_set(m, 0, sizeof *m);
+    ss_mem_copy(m->asset_id, p, 16);
     m->expected_generation = get64(p + 16);
     m->frame_count = get64(p + 24);
     m->loop_start = get64(p + 32);
@@ -289,7 +306,7 @@ static ss_xfer_code_t parse_begin(const ss_sample_transfer_t *rx, const frame_t 
     } else return SS_XFER_CODE_LOOP;
     if (m->name_len == 0 || m->name_len > c->max_name_bytes ||
         !utf8_name_valid(p + SS_XFER_BEGIN_FIXED_BYTES, m->name_len)) return SS_XFER_CODE_NAME;
-    memcpy(m->name, p + SS_XFER_BEGIN_FIXED_BYTES, m->name_len);
+    ss_mem_copy(m->name, p + SS_XFER_BEGIN_FIXED_BYTES, m->name_len);
     m->name[m->name_len] = '\0';
     return SS_XFER_CODE_OK;
 }
@@ -306,10 +323,27 @@ static ss_xfer_code_t map_store(ss_store_result_t r)
     }
 }
 
+/* Manifest del cable -> manifest persistible del almacén (mismos límites). */
+static void store_manifest(const ss_xfer_manifest_t *m, ss_sample_store_manifest_t *out)
+{
+    ss_mem_set(out, 0, sizeof *out);
+    ss_mem_copy(out->asset_id, m->asset_id, sizeof out->asset_id);
+    out->loop_start = m->loop_start;
+    out->loop_end = m->loop_end;
+    out->root_cents = m->root_cents;
+    out->format = m->format;
+    out->tonal_mode = m->tonal_mode;
+    out->loop_mode = m->loop_mode;
+    out->root_midi = m->root_midi;
+    out->name_len = m->name_len;
+    ss_mem_copy(out->name, m->name, m->name_len);
+}
+
 static ss_xfer_result_t on_begin(ss_sample_transfer_t *rx, const frame_t *f,
     uint8_t *out, size_t cap, size_t *out_len)
 {
     ss_xfer_manifest_t m;
+    ss_sample_store_manifest_t persisted;
     ss_xfer_code_t code;
     ss_store_result_t r;
     uint32_t crc;
@@ -333,8 +367,9 @@ static ss_xfer_result_t on_begin(ss_sample_transfer_t *rx, const frame_t *f,
     code = parse_begin(rx, f, &m);
     if (code != SS_XFER_CODE_OK) return reply(rx, f, 0, code, 0, out, cap, out_len);
     /* Toda validación antes del primer efecto en el almacén. */
-    r = ss_sample_store_begin(rx->store, m.expected_generation, m.frame_count,
-                              m.sample_rate_hz, m.total_crc32);
+    store_manifest(&m, &persisted);
+    r = ss_sample_store_begin_manifest(rx->store, m.expected_generation, m.frame_count,
+                                       m.sample_rate_hz, m.total_crc32, &persisted);
     if (r == SS_STORE_CUT) {
         clear_session(rx);
         rx->state = SS_XFER_STATE_NEEDS_RECOVERY;
@@ -440,7 +475,6 @@ static ss_xfer_result_t on_finish(ss_sample_transfer_t *rx, const frame_t *f,
         return reply(rx, f, 0, code, active_generation(rx), out, cap, out_len);
     }
     if (ss_sample_store_generation(rx->store, &generation) != SS_STORE_OK) generation = UINT64_MAX;
-    rx->committed_manifest = rx->manifest;
     rx->committed_session = rx->session;
     rx->committed_seq = f->seq;
     rx->committed_generation = generation;

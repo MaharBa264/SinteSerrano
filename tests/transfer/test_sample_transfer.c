@@ -695,6 +695,124 @@ static void test_cuts(void)
     }
 }
 
+/* ------------------------------------------------ A09-manifest persistido */
+static resp_t upload_begin(fixture_t *fx, uint32_t session, const int16_t *pcm, const begin_t *b,
+                           uint32_t chunk)
+{
+    resp_t r = send_begin(fx, session, b);
+    uint64_t off = 0;
+    uint32_t seq = 1;
+    if (r.type != SS_XFER_ACK) return r;
+    while (off < b->frame_count) {
+        uint32_t n = (uint32_t)(b->frame_count - off < chunk ? b->frame_count - off : chunk);
+        r = send_chunk(fx, session, seq++, off, pcm, n, 0);
+        if (r.type != SS_XFER_ACK) return r;
+        off += n;
+    }
+    return send_finish(fx, session, seq, b->frame_count, b->crc);
+}
+
+/* "Reinicio": almacén y receptor nuevos sobre el mismo persist y bancos. */
+static void reboot(fixture_t *fx, uint64_t session)
+{
+    ss_sample_store_backend_t backend;
+    backend.pcm[0] = bank_a;
+    backend.pcm[1] = bank_b;
+    backend.capacity_frames[0] = BANK_FRAMES;
+    backend.capacity_frames[1] = BANK_FRAMES;
+    memset(&fx->store, 0xA5, sizeof fx->store);
+    memset(&fx->rx, 0xA5, sizeof fx->rx);
+    if (ss_sample_store_mount(&fx->store, &fx->persist, &backend, session) != SS_STORE_OK) abort();
+    if (ss_sample_transfer_init(&fx->rx, &fx->store, &fx->cfg) != SS_XFER_OK) abort();
+}
+
+static int manifest_matches(const ss_xfer_manifest_t *m, const begin_t *b)
+{
+    size_t n = strlen(b->name);
+    return memcmp(m->asset_id, b->asset_id, 16) == 0 && m->expected_generation == b->expected_generation &&
+        m->frame_count == b->frame_count && m->loop_start == b->loop_start && m->loop_end == b->loop_end &&
+        m->sample_rate_hz == b->rate && m->total_crc32 == b->crc && m->root_cents == b->root_cents &&
+        m->format == b->format && m->tonal_mode == b->tonal && m->loop_mode == b->loop_mode &&
+        m->root_midi == b->root_midi && m->name_len == n && memcmp(m->name, b->name, n) == 0 &&
+        m->name[n] == '\0';
+}
+
+static begin_t begin_alt(const int16_t *pcm, uint64_t frames, uint64_t expected)
+{
+    begin_t b = make_begin(pcm, frames, expected);
+    unsigned i;
+    for (i = 0; i < 16; ++i) b.asset_id[i] = (uint8_t)(0xF0 ^ (i * 7));
+    b.rate = 44100;
+    b.tonal = 1;
+    b.root_midi = SS_XFER_UNPITCHED_ROOT;
+    b.root_cents = 0;
+    b.loop_mode = 1;
+    b.loop_start = 10;
+    b.loop_end = frames - 3;
+    b.name = "Caja \xC3\xB1 sur";
+    return b;
+}
+
+static void test_manifest_persisted(void)
+{
+    static const ss_store_cut_point_t points[] = {
+        SS_STORE_CUT_AFTER_BEGIN, SS_STORE_CUT_AFTER_WRITE, SS_STORE_CUT_AFTER_VERIFY,
+        SS_STORE_CUT_AFTER_RECORD, SS_STORE_CUT_AFTER_PUBLISH
+    };
+    fixture_t fx;
+    resp_t r;
+    ss_xfer_manifest_t m;
+    uint64_t g = 0;
+    begin_t a, b;
+    unsigned i;
+    GROUP("manifest_persisted");
+    fx_init(&fx, NULL);
+    CHECK(ss_sample_transfer_committed(&fx.rx, &m, &g) == SS_XFER_INVALID);
+    a = make_begin(pcm_a, 1000, 0);
+    a.root_midi = 57; a.root_cents = -37; a.loop_mode = 1; a.loop_start = 100; a.loop_end = 900;
+    r = upload_begin(&fx, 21, pcm_a, &a, 256);
+    CHECK(r.type == SS_XFER_ACK && r.code == SS_XFER_CODE_OK && r.value == 1);
+    CHECK(ss_sample_transfer_committed(&fx.rx, &m, &g) == SS_XFER_OK && g == 1 && manifest_matches(&m, &a));
+    /* Transferir, "reiniciar", leer el manifest idéntico desde el almacén. */
+    reboot(&fx, 2);
+    CHECK(ss_sample_transfer_committed(&fx.rx, &m, &g) == SS_XFER_OK && g == 1 && manifest_matches(&m, &a));
+    CHECK(active_is(&fx, 1, pcm_a, 1000));
+    /* Cortes en cada etapa del reemplazo con otro manifest: tras reinicio,
+     * manifest y PCM corresponden al mismo asset completo. */
+    for (i = 0; i < sizeof points / sizeof points[0]; ++i) {
+        fixture_t cx;
+        fx_init(&cx, NULL);
+        CHECK(upload_begin(&cx, 1, pcm_a, &a, 256).value == 1);
+        b = begin_alt(pcm_b, 1500, 1);
+        CHECK(ss_sample_store_arm_cut(&cx.store, points[i], 1) == SS_STORE_OK);
+        r = upload_begin(&cx, 2, pcm_b, &b, 256);
+        CHECK(r.result == SS_XFER_CUT);
+        reboot(&cx, 10 + i);
+        if (points[i] == SS_STORE_CUT_AFTER_PUBLISH) {
+            CHECK(ss_sample_transfer_committed(&cx.rx, &m, &g) == SS_XFER_OK && g == 2 &&
+                  manifest_matches(&m, &b) && active_is(&cx, 2, pcm_b, 1500));
+        } else {
+            CHECK(ss_sample_transfer_committed(&cx.rx, &m, &g) == SS_XFER_OK && g == 1 &&
+                  manifest_matches(&m, &a) && active_is(&cx, 1, pcm_a, 1000));
+        }
+    }
+    /* Un manifest persistido corrupto no se devuelve: cae a la generación
+     * previa íntegra (o INVALID si no la hay). */
+    fx_init(&fx, NULL); /* los bancos son globales: fx_init de cx los limpió. */
+    CHECK(upload_begin(&fx, 29, pcm_a, &a, 256).value == 1);
+    b = begin_alt(pcm_b, 1500, 1);
+    CHECK(upload_begin(&fx, 30, pcm_b, &b, 256).value == 2);
+    fx.persist.records[fx.store.active_bank].manifest.loop_end ^= 1;
+    reboot(&fx, 3);
+    CHECK(ss_sample_transfer_committed(&fx.rx, &m, &g) == SS_XFER_OK && g == 1 && manifest_matches(&m, &a));
+    /* Generación v2 sin manifest (begin directo al almacén): INVALID. */
+    fx_init(&fx, NULL);
+    CHECK(ss_sample_store_begin(&fx.store, 0, 4, 22050, pcm_crc(pcm_a, 4)) == SS_STORE_OK);
+    CHECK(ss_sample_store_write(&fx.store, 0, pcm_a, 4, pcm_crc(pcm_a, 4)) == SS_STORE_OK);
+    CHECK(ss_sample_store_verify(&fx.store) == SS_STORE_OK && ss_sample_store_commit(&fx.store) == SS_STORE_OK);
+    CHECK(ss_sample_transfer_committed(&fx.rx, &m, &g) == SS_XFER_INVALID);
+}
+
 static void test_in_use(void)
 {
     fixture_t fx;
@@ -938,6 +1056,7 @@ int main(int argc, char **argv)
     test_disconnect_timeout();
     test_cuts();
     test_in_use();
+    test_manifest_persisted();
     test_vectors(argc > 1 ? argv[1] : "tests/transfer/vectors.txt");
     test_fuzz();
     printf("sizeof: ss_sample_transfer_t=%zu ss_xfer_manifest_t=%zu ss_sample_store_t=%zu "

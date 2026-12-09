@@ -157,3 +157,12 @@ El cursor y la voz ya no usan doble precisión, libm ni `math.h`/`string.h`. La 
 - `tests/audio/check_single_precision.sh` sin helpers `df`/`di3`.
 
 El preview cambia a `985cc414…44855`: difieren 21 muestras, en 1 LSB como máximo. No hay prueba en hardware.
+
+## F3 manifest persistido schema v2 (A09-manifest)
+
+El registro del almacén simulado persiste ahora asset_id, nombre, raíz (MIDI y cents), modo tonal, loop, formato y generación previa. Usa un layout LE canónico de 112 B con CRC, lee registros v1 sin manifest y valida límites antes de escribir y al montar. `ss_sample_transfer_committed` lee del almacén, así que el manifest sobrevive a mount/reinicio. Detalle en [f3-manifest-v2.md](f3-manifest-v2.md). Resultados host:
+- store 17/1702;
+- transfer 15/845;
+- web 58/58.
+
+`src/storage` y `src/transfer` ya no incluyen `string.h`: usan `src/platform/ss_mem.h`, copiado de `3f36a28`.

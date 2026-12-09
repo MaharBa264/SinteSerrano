@@ -71,8 +71,9 @@ typedef struct {
     uint8_t max_name_bytes;     /* 1..SS_XFER_MAX_NAME_BYTES */
 } ss_xfer_config_t;
 
-/* Manifest lógico validado; vive sólo en RAM (el almacén actual no persiste
- * asset_id/nombre/raíz/loop: pendiente documentado). */
+/* Manifest lógico validado. Durante la transferencia vive en RAM; al publicar
+ * se persiste en el registro v2 del almacén (A09-manifest) y
+ * ss_sample_transfer_committed lo relee de allí tras mount/reinicio. */
 typedef struct {
     uint8_t asset_id[16];
     uint64_t expected_generation;
@@ -120,7 +121,6 @@ typedef struct {
     uint32_t committed_session;
     uint32_t committed_seq;
     uint64_t committed_generation;
-    ss_xfer_manifest_t committed_manifest;
     int has_committed;
     uint32_t initialized;
     int16_t scratch[SS_XFER_MAX_CHUNK_FRAMES];
@@ -151,7 +151,10 @@ ss_xfer_result_t ss_sample_transfer_disconnect(ss_sample_transfer_t *rx);
 ss_xfer_result_t ss_sample_transfer_recover(ss_sample_transfer_t *rx);
 ss_xfer_result_t ss_sample_transfer_status(const ss_sample_transfer_t *rx,
     ss_xfer_status_t *out);
-/* Manifest de la última publicación de esta sesión de RAM. */
+/* Manifest de la generación ACTIVA leído del registro persistido (v2), no de
+ * RAM: sobrevive a mount/reset. expected_generation = generación previa
+ * registrada; total_crc32 = CRC del payload. INVALID si no hay publicación,
+ * el almacén no verifica o la generación es v1/sin manifest. */
 ss_xfer_result_t ss_sample_transfer_committed(const ss_sample_transfer_t *rx,
     ss_xfer_manifest_t *out, uint64_t *generation);
 
