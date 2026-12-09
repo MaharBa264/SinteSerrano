@@ -19,7 +19,7 @@ all_off(v,next_epoch) es inmediato, sin release, y sólo devuelve OK después de
 ## Plan de prueba y evidencia
 
 1. [x] API y nueve grupos de tests escritos antes de implementación; conservar stubs.
-2. [ ] Rojo C en CI, implementación y verde estricto/sanitizers.
+2. [x] Stubs previos preservados en1b0b305d13a363fd0d45218678bf02ca0407581d e implementación escrita. Rojo/verde C estricto/sanitizers pendientes del coordinador.
 3. [ ] Coordinador enlaza helper en overlay DEV, mide y comprueba imagen/loop/teclado sin modificar upstream versionado.
 
 Tests: init/bounds/epoch, silencio al inicio/final/error/reset, tabla/afinación Q32, estéreo duplicado, pico calculado1037500, gainUINT32_MAX/8192 idénticos a4096, release exacto y durante ataque, mismo pitch con IDs diferentes, OFF con metadata diagnóstica irrelevante, robos/rechazos manual/AUTO, capas ignoradas, bloques partidos de31 y chunks64, ganancia0 conserva fase, NaN en voz detectado y error silencia.
@@ -34,6 +34,6 @@ cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic -Wdouble-promotion -Wfloat-conve
 
 Repetir con ASan/UBSan, -O1 -g -fno-omit-frame-pointer -fno-sanitize-recover=all. El coordinador tiene toolchain pi32v2 y sonda/overlay bloqueantes; esta entrega no toca CI ni ejecuta instalación.
 
-Este agente intentó `wsl.exe -e bash -c 'command -v gcc'`: exit1, Wsl/E_ACCESSDENIED en su sandbox. No instaló software ni elevó permisos. Código y tests C pendientes de ejecución por coordinador; no equivale a rojo funcional. Dependencias de coord copiadas sólo para ensayar; la entrega publica únicamente cuatro rutas nuevas. SHA/outputs reales se reportan al completar, sin referencia autorreferente ficticia.
+Este agente intentó `wsl.exe -e bash -c 'command -v gcc'`: exit1, Wsl/E_ACCESSDENIED en su sandbox. No instaló software ni elevó permisos. Intento adicional del comando cc estricto: exit1, comando no reconocido. Código y tests C pendientes de ejecución por coordinador; no equivale a rojo funcional. Las nueve dependencias de coord copiadas para ensayar coinciden por blob Git (normalizando fin de línea) con la base61769f5e2cc66a3c49f6e7f80dc8fb6388d2b1b5: tres .c/tres .h de audio, ss_bridge.h, ss_music_clock.h y ss_mem.h. git -C coord fue denegado al agente, por eso se verificaron mediante GitHub API por SHA. La entrega publica únicamente cuatro rutas nuevas. SHA/outputs reales se reportan al completar, sin referencia autorreferente ficticia.
 
 Siguiente acción: CI host+sonda pi32v2 y revisión del coordinador; después conexión control→bridge→safety→helper, medición de peor bloque y revisión musical/escucha. No flashear ni declarar firmware listo por enlazar símbolos.
