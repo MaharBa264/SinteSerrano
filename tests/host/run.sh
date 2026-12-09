@@ -48,7 +48,9 @@ audio=(src/audio/pcm_source.c src/audio/sample_cursor.c)
 "$compiler" "${flags[@]}" -Isrc/audio "${audio[@]}" src/audio/sample_voice.c \
     tests/audio/test_voice.c -lm -o "$output/test_voice"
 "$output/test_voice"
-bash tests/audio/check_single_precision.sh
+# La guardia aproxima pi32v2 con gcc -m32 -msoft-float; con clang no es equivalente.
+# La verificación definitiva es la sonda pi32v2 (firmware-probe.yml).
+CC=gcc bash tests/audio/check_single_precision.sh
 live=(src/music/ss_music_scale.c src/music/ss_music_phrase.c src/music/ss_music_live.c)
 store=src/storage/ss_sample_store.c
 "$compiler" "${flags[@]}" -Isrc/music "${live[@]}" tests/music/test_live.c -o "$output/test_live"
