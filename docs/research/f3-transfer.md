@@ -98,7 +98,7 @@ Grupos C: crc, api, happy, crc-retry, retries, order, limits, version, cancel, d
 
 ## Riesgos y pendientes
 
-- El almacén persiste sólo generación, frames, tasa y CRC: asset_id, nombre, raíz/cents y loop quedan en RAM (`ss_sample_transfer_committed`). Persistirlos requiere extender el registro del almacén (cambio de schema) o un registro de manifest propio: decisión del coordinador antes de F4.
+- ~~El almacén persiste sólo generación, frames, tasa y CRC~~. Resuelto por A09-manifest: el registro v2 persiste asset_id, nombre, raíz/cents, loop y formato, y `ss_sample_transfer_committed` lo lee del almacén ([f3-manifest-v2](f3-manifest-v2.md)). El layout v2 es una propuesta y queda pendiente de adopción por el coordinador.
 - Reconciliación por STATUS supone un único host; dos hosts podrían confundir una generación ajena con la propia. Agregar `committed_session` persistente o asset_id en STATUS si se admiten varios.
 - La sesión `uint32` aleatoria puede repetirse tras reset; el receptor sólo recuerda la última publicada en RAM.
 - `tests/transfer/vectors.txt` puede convertirse a CRLF en Windows (`.gitattributes` no lo cubre); ambos lectores toleran `\r`. Proponer `tests/transfer/*.txt text eol=lf`.
