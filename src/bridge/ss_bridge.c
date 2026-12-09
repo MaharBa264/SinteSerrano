@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "ss_bridge.h"
+#include "ss_div64.h"
 
 /* Hasta 16 factores menores que 2^26. Hay margen para sumar dos
  * numeradores antes de extraer el acarreo de frame. */
@@ -55,7 +56,7 @@ static bool add_fraction(ss_bridge_fraction_t *phase, uint32_t rest, uint32_t di
 
 static bool accumulate(uint64_t *sum, uint64_t a, uint64_t b)
 {
-    if (b != 0 && a > (UINT64_MAX - *sum) / b) return false;
+    if (b != 0 && a > ss_udiv64(UINT64_MAX - *sum, b)) return false;
     *sum += a * b;
     return true;
 }
@@ -67,16 +68,19 @@ static ss_bridge_result_t position(const ss_bridge_segment_t *segment, uint32_t 
     uint64_t n = (uint64_t)rate * 60000u;
     uint32_t d = segment->ticks_denominator;
     uint64_t dt = tick - segment->tick;
-    uint64_t remainder = n % d;
-    uint64_t tail = (dt % d) * remainder;
+    uint64_t remainder, dt_rest, tail_rest;
+    uint64_t whole = ss_udivmod64(n, d, &remainder);
+    uint64_t dt_whole = ss_udivmod64(dt, d, &dt_rest);
+    uint64_t tail = dt_rest * remainder;
+    uint64_t tail_whole = ss_udivmod64(tail, d, &tail_rest);
     *out = *segment;
     out->tick = tick;
-    if (!accumulate(&out->floor_frame, dt, n / d) ||
-        !accumulate(&out->floor_frame, dt / d, remainder) ||
-        !accumulate(&out->floor_frame, tail / d, 1)) {
+    if (!accumulate(&out->floor_frame, dt, whole) ||
+        !accumulate(&out->floor_frame, dt_whole, remainder) ||
+        !accumulate(&out->floor_frame, tail_whole, 1)) {
         return SS_BRIDGE_OVERFLOW;
     }
-    if (add_fraction(&out->phase, (uint32_t)(tail % d), d) &&
+    if (add_fraction(&out->phase, (uint32_t)tail_rest, d) &&
         !accumulate(&out->floor_frame, 1, 1)) {
         return SS_BRIDGE_OVERFLOW;
     }
