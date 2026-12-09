@@ -22,7 +22,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # Tomado de NACHTFAHRT 5c3d69c tools/build.py: CFLAGS + FPU de build_app().
 CFLAGS = ["-Os", "-ffunction-sections", "-fno-builtin", "-Wall", "-Wno-unused-function"]
 FPU = ["-mcpu=r3", "-mfprev1", "-ffp-contract=off"]
-EXTRA = ["-std=c11", "-Werror"]
+# clang 4.0.1 advierte -Wmissing-braces ante el inicializador universal {0}
+# (falso positivo corregido en versiones posteriores); el resto sigue con -Werror.
+EXTRA = ["-std=c11", "-Werror", "-Wno-missing-braces"]
 SOFT_DOUBLE = re.compile(
     r"^__(?:add|sub|mul|div|neg|cmp|eq|ne|lt|le|gt|ge|un|extendsf|truncdf|fixdf|"
     r"fixunsdf|floatsidf|floatunsidf|floatdidf|floatundidf)\w*df\w*$")
