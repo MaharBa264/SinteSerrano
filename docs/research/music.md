@@ -183,3 +183,12 @@ Clones en WSL `~/upstream-audit/` (fuera del repo); sólo `git log/diff/show/gre
 **Reutilizable para ternario/folklore**: ambos tienen `en_euclid` (Bjorklund, cita a Toussaint) sobre rejilla binaria de semicorcheas y `swing` en `firmware/src/dsp/amb.c` (AISLING `v1.8.2` líneas ~377 y ~4621; NACHTFAHRT `main` ~366 y ~4106). Rejilla binaria de 16/32 pasos, no ternaria; el contrato excluye tablas creativas de AISLING como identidad argentina. No se copió código ni tablas; los perfiles F2 no usan Euclides. Idea eventualmente útil (no aplicada): ritmo euclidiano sobre 6 o 12 corcheas para variaciones de percusión, implementable desde el algoritmo publicado sin código upstream.
 
 **Perfiles F2**: ver `docs/research/f2-profiles.md` (diseño, tablas, fuentes, evidencia y pendientes). Resultado: `profile: checks=777556 failures=0` normal y con ASan/UBSan; suite completa (con el workaround del coordinador para `git rev-parse` en worktree) sin fallos en ambos modos (`store: groups=12 checks=437 failures=0`, `preview: 106334 frames…`, wav sha256 `529474d2…84ed`).
+
+## A08-render — Escena M15, continuidad y 2/4 (2026-12-09)
+
+Rama `ss/f5-music`. Detalle, comandos, cifras y sha256 en [f2-render.md](f2-render.md).
+
+- `SS_MUSIC_2_4 = 4`: compás de 192 ticks con acentos 0/96, más su caso M01 de 10000 compases. El huayno pasa a 2/4 con la misma célula y ciclo 192, y `SS_MUSIC_PROFILE_VERSION` sube a 2.
+- `tools/render_scene.c` produce el render de escena: perfil → bridge → anillo `ss_safety` → `sample_voice`, con timbres sintéticos generados en código, sin heap y en PCM16 mono a 24 kHz. `tests/music/test_scene.c` corre 60 minutos simulados por perfil con 0 huérfanas, determinismo por hash y huecos acotados (N = 4 s). Tarda 22,7 s con `-O2`.
+- Gap de interfaz detectado: el evento del bridge no lleva rol ni articulación. El render usa una tabla lateral `note_id → rol` y se propone un campo `articulation`.
+- Los seis renders de 2 minutos para escucha humana quedan fuera del repo, en `C:\Users\amedina\SinteSerrano-renders\`. Todo sigue pendiente de escucha.

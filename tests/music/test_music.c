@@ -160,6 +160,49 @@ static void metric_accents_and_free(void)
     CHECK(six.is_bar && six.tick_in_bar == 0u);
 }
 
+/* M01 para 2/4 (ADR-0003 punto 2): 10000 compases de 192 ticks recorridos
+ * tick a tick desde un ancla no nula; ningún tick omitido ni extra. */
+static void metric_two_four_m01(void)
+{
+    const uint64_t anchor = 1234u, bars = 10000u;
+    ss_music_metric_position_t m, four;
+    uint64_t t, bar_count = 0u, beat_count = 0u, accent_count = 0u, sub_count = 0u;
+    uint64_t expected_tick = 0u, last_bar = 0u;
+    CHECK(SS_MUSIC_2_4 == 4); /* Al final del enum, sin renumerar. */
+    CHECK(SS_MUSIC_FREE == 0 && SS_MUSIC_3_4 == 1 && SS_MUSIC_6_8 == 2 && SS_MUSIC_4_4 == 3);
+    for (t = anchor; t < anchor + bars * 192u; ++t) {
+        unsigned in_bar = (unsigned)((t - anchor) % 192u);
+        CHECK(ss_music_metric_at(SS_MUSIC_2_4, anchor, t, &m) == SS_MUSIC_OK);
+        CHECK(m.tick_in_bar == expected_tick); /* Continuidad: sin saltos ni repeticiones. */
+        CHECK(m.tick_in_bar == in_bar && m.bar_index == (t - anchor) / 192u);
+        CHECK(m.eighth_index == in_bar / 48u && m.eighth_index < 4u);
+        CHECK(m.is_bar == (in_bar == 0u));
+        CHECK(m.is_beat == (in_bar == 0u || in_bar == 96u));
+        CHECK(m.is_accent == m.is_beat);
+        CHECK(m.is_subdivision == (in_bar % 48u == 0u));
+        if (m.is_bar) {
+            if (bar_count > 0u) CHECK(m.bar_index == last_bar + 1u);
+            last_bar = m.bar_index;
+            ++bar_count;
+        }
+        beat_count += m.is_beat;
+        accent_count += m.is_accent;
+        sub_count += m.is_subdivision;
+        expected_tick = (expected_tick + 1u) % 192u;
+    }
+    CHECK(bar_count == bars && last_bar == bars - 1u);
+    CHECK(beat_count == 2u * bars && accent_count == 2u * bars && sub_count == 4u * bars);
+    /* El siguiente tick abre el compás 10000; 192 no es barra en 4/4. */
+    CHECK(ss_music_metric_at(SS_MUSIC_2_4, anchor, anchor + bars * 192u, &m) == SS_MUSIC_OK);
+    CHECK(m.is_bar && m.bar_index == bars && m.tick_in_bar == 0u);
+    CHECK(ss_music_metric_at(SS_MUSIC_4_4, 0u, 192u, &four) == SS_MUSIC_OK);
+    CHECK(!four.is_bar && four.is_beat && four.bar_index == 0u);
+    CHECK(ss_music_metric_at(SS_MUSIC_2_4, 0u, 192u, &m) == SS_MUSIC_OK && m.is_bar);
+    CHECK(ss_music_metric_at(SS_MUSIC_2_4, 5u, 4u, &m) == SS_MUSIC_RANGE);
+    CHECK(ss_music_metric_at((ss_music_meter_t)5, 0u, 0u, &m) == SS_MUSIC_INVALID);
+    CHECK(ss_music_metric_at(SS_MUSIC_2_4, UINT64_MAX, UINT64_MAX, &m) == SS_MUSIC_OK && m.is_bar);
+}
+
 static void scale_ids_exhaustive_and_snapshots(void)
 {
     /* Independiente del código productivo: expectativas auditadas por ID. */
@@ -238,6 +281,7 @@ int main(void)
     clock_boundaries_and_atomic_failure();
     clock_rational_matrix();
     metric_accents_and_free();
+    metric_two_four_m01();
     scale_ids_exhaustive_and_snapshots();
     scale_invalid_and_extreme_degrees();
     printf("music: PASS (%u checks)\n", checks);

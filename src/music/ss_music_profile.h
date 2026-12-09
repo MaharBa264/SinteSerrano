@@ -7,10 +7,11 @@
 
 #include "ss_music_clock.h"
 
-/* Perfiles rítmicos F2, versión de algoritmo/tablas 1.
+/* Perfiles rítmicos F2, versión de algoritmo/tablas 2 (v2: huayno en 2/4,
+ * ciclo 192; cambia sus renders respecto de v1 con la misma semilla).
  * IDs estables (no reordenar; cero reservado como inválido). Las tablas son
  * PROPUESTA PENDIENTE DE ESCUCHA HUMANA: ver docs/research/f2-profiles.md. */
-#define SS_MUSIC_PROFILE_VERSION 1u
+#define SS_MUSIC_PROFILE_VERSION 2u
 #define SS_MUSIC_PROFILE_HUMANIZE_MAX 3u
 #define SS_MUSIC_PROFILE_FREE_WINDOW 288u
 #define SS_MUSIC_PROFILE_LAYERS 6u

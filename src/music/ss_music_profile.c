@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "ss_music_profile.h"
 
-/* Tablas v1: PROPUESTA PENDIENTE DE ESCUCHA HUMANA (docs/research/f2-profiles.md).
- * Ticks PPQN96: corchea 48, semicorchea 24, compás 3/4 o 6/8 = 288. */
+/* Tablas v2: PROPUESTA PENDIENTE DE ESCUCHA HUMANA (docs/research/f2-profiles.md).
+ * Ticks PPQN96: corchea 48, semicorchea 24, compás 3/4 o 6/8 = 288, 2/4 = 192. */
 
 typedef struct {
     uint16_t offset;
@@ -73,21 +73,16 @@ static const step_t baguala_drum[] = {
     {0u, 40u, 0, CJ, 104u, 1u}, {96u, 40u, 0, CJ, 88u, 1u}, {192u, 40u, 0, CJ, 88u, 1u}
 };
 
-/* Huayno: binario; dos compases 2/4 representados en un 4/4 (384 ticks).
- * Célula por negra: corchea + dos semicorcheas. */
+/* Huayno: binario en 2/4 (192 ticks, acentos 0/96). Célula por negra:
+ * corchea + dos semicorcheas. Desde v2 un ciclo es un compás de 2/4; v1 lo
+ * escribía dos veces dentro de un 4/4 de 384 ticks (ADR-0003 punto 2). */
 static const step_t huayno_strum[] = {
     {0u, 40u, 0, DN, 100u, 1u}, {48u, 20u, 0, UP, 60u, 0u}, {72u, 20u, 0, DN, 64u, 0u},
-    {96u, 40u, 0, DN, 84u, 0u}, {144u, 20u, 0, UP, 60u, 0u}, {168u, 20u, 0, DN, 64u, 0u},
-    {192u, 40u, 0, DN, 100u, 1u}, {240u, 20u, 0, UP, 60u, 0u}, {264u, 20u, 0, DN, 64u, 0u},
-    {288u, 40u, 0, DN, 84u, 0u}, {336u, 20u, 0, UP, 60u, 0u}, {360u, 20u, 0, DN, 64u, 0u}
+    {96u, 40u, 0, DN, 84u, 0u}, {144u, 20u, 0, UP, 60u, 0u}, {168u, 20u, 0, DN, 64u, 0u}
 };
-static const step_t huayno_bass[] = {
-    {0u, 90u, 0, BA, 96u, 1u}, {96u, 90u, -5, BA, 76u, 0u},
-    {192u, 90u, 0, BA, 92u, 1u}, {288u, 90u, -5, BA, 76u, 0u}
-};
+static const step_t huayno_bass[] = {{0u, 90u, 0, BA, 96u, 1u}, {96u, 90u, -5, BA, 76u, 0u}};
 static const step_t huayno_drum[] = {
-    {0u, 40u, 0, PA, 108u, 1u}, {96u, 30u, 0, PA, 80u, 0u}, {144u, 20u, 0, AR, 60u, 0u},
-    {192u, 40u, 0, PA, 104u, 1u}, {288u, 30u, 0, PA, 80u, 0u}, {336u, 20u, 0, AR, 60u, 0u}
+    {0u, 40u, 0, PA, 108u, 1u}, {96u, 30u, 0, PA, 80u, 0u}, {144u, 20u, 0, AR, 60u, 0u}
 };
 
 /* Libre: sin compás; ventana de 288 ticks sólo como referencia, sin acentos. */
@@ -106,9 +101,9 @@ static const profile_t profiles[] = {
       LAYER(vidala_drum, 288u, SS_MUSIC_3_4), NONE, NONE}},
     {{SS_MUSIC_3_4, SS_MUSIC_QUARTER, 60000u, 288u, "Baguala"},
      {NONE, NONE, NONE, LAYER(baguala_drum, 288u, SS_MUSIC_3_4), NONE, NONE}},
-    {{SS_MUSIC_4_4, SS_MUSIC_QUARTER, 100000u, 384u, "Huayno"},
-     {NONE, LAYER(huayno_strum, 384u, SS_MUSIC_4_4), LAYER(huayno_bass, 384u, SS_MUSIC_4_4),
-      LAYER(huayno_drum, 384u, SS_MUSIC_4_4), NONE, NONE}},
+    {{SS_MUSIC_2_4, SS_MUSIC_QUARTER, 100000u, 192u, "Huayno"},
+     {NONE, LAYER(huayno_strum, 192u, SS_MUSIC_2_4), LAYER(huayno_bass, 192u, SS_MUSIC_2_4),
+      LAYER(huayno_drum, 192u, SS_MUSIC_2_4), NONE, NONE}},
     {{SS_MUSIC_FREE, SS_MUSIC_QUARTER, 60000u, SS_MUSIC_PROFILE_FREE_WINDOW, "Libre"},
      {NONE, LAYER(libre_strum, 288u, SS_MUSIC_FREE), LAYER(libre_bass, 288u, SS_MUSIC_FREE),
       NONE, NONE, NONE}}

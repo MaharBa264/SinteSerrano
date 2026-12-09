@@ -58,8 +58,8 @@ static size_t emit_all(const ss_music_profile_request_t *r, uint64_t from, uint6
 static void test_info(void)
 {
     static const ss_music_meter_t meters[] = {SS_MUSIC_6_8, SS_MUSIC_6_8, SS_MUSIC_3_4,
-                                              SS_MUSIC_3_4, SS_MUSIC_4_4, SS_MUSIC_FREE};
-    static const uint32_t anchors[] = {288u, 288u, 288u, 288u, 384u, 288u};
+                                              SS_MUSIC_3_4, SS_MUSIC_2_4, SS_MUSIC_FREE};
+    static const uint32_t anchors[] = {288u, 288u, 288u, 288u, 192u, 288u};
     ss_music_profile_info_t info;
     ss_music_profile_layer_info_t li;
     int p;
@@ -135,9 +135,9 @@ static void test_accents(void)
         {SS_MUSIC_PROFILE_VIDALA, 2u, 1u, {0u}},
         {SS_MUSIC_PROFILE_VIDALA, 3u, 3u, {0u, 96u, 192u}},
         {SS_MUSIC_PROFILE_BAGUALA, 3u, 3u, {0u, 96u, 192u}},
-        {SS_MUSIC_PROFILE_HUAYNO, 1u, 2u, {0u, 192u}},
-        {SS_MUSIC_PROFILE_HUAYNO, 2u, 2u, {0u, 192u}},
-        {SS_MUSIC_PROFILE_HUAYNO, 3u, 2u, {0u, 192u}},
+        {SS_MUSIC_PROFILE_HUAYNO, 1u, 1u, {0u}},
+        {SS_MUSIC_PROFILE_HUAYNO, 2u, 1u, {0u}},
+        {SS_MUSIC_PROFILE_HUAYNO, 3u, 1u, {0u}},
         {SS_MUSIC_PROFILE_LIBRE, 1u, 0u, {0u}},
         {SS_MUSIC_PROFILE_LIBRE, 2u, 0u, {0u}}
     };
@@ -201,6 +201,34 @@ static void test_m04_cross(void)
         CHECK(m.bar_index == buf[i].cycle_index * 2u + (buf[i].index >= 6u));
         if (m.bar_index % 2u == 1u) CHECK(buf[i].accent == (m.tick_in_bar % 96u == 0u));
         else CHECK(buf[i].accent == (m.tick_in_bar % 144u == 0u));
+    }
+}
+
+/* Huayno v2: compás global 2/4, un ciclo por compás y célula conservada
+ * (corchea + dos semicorcheas por negra en el rasguido). */
+static void test_huayno_two_four(void)
+{
+    static const uint16_t cell[] = {0u, 48u, 72u, 96u, 144u, 168u};
+    ss_music_profile_info_t info;
+    ss_music_metric_position_t m;
+    const uint64_t anchor = 321u;
+    uint8_t layer;
+    size_t n, i;
+    ss_music_profile_request_t r = req(SS_MUSIC_PROFILE_HUAYNO, 1u, 0u, 5u, anchor);
+    CHECK(ss_music_profile_info(SS_MUSIC_PROFILE_HUAYNO, &info) == SS_MUSIC_OK);
+    CHECK(info.meter == SS_MUSIC_2_4 && info.anchor_ticks == 192u);
+    n = emit_all(&r, anchor, anchor + 192u * 2u, buf, MAXEV);
+    CHECK(n == 12u);
+    for (i = 0u; i < n; ++i) CHECK(buf[i].tick - anchor == cell[i % 6u] + 192u * (i / 6u));
+    for (layer = 1u; layer <= 3u; ++layer) {
+        r = req(SS_MUSIC_PROFILE_HUAYNO, layer, 3u, 77u, anchor);
+        n = emit_all(&r, anchor, anchor + 192u * 200u, buf, MAXEV);
+        CHECK(n > 0u);
+        for (i = 0u; i < n; ++i) {
+            CHECK(ss_music_metric_at(info.meter, anchor, buf[i].tick, &m) == SS_MUSIC_OK);
+            CHECK(m.bar_index == buf[i].cycle_index);
+            if (buf[i].accent) CHECK(m.is_bar && buf[i].tick == buf[i].nominal_tick);
+        }
     }
 }
 
@@ -413,6 +441,7 @@ int main(void)
     test_tables();
     test_accents();
     test_m04_cross();
+    test_huayno_two_four();
     test_m05_free();
     test_m14_humanize();
     test_partitions();
