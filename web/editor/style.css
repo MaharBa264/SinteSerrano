@@ -49,6 +49,7 @@ button.primary { background: var(--accent); color: #231c12; border-color: var(--
 .eighths span { display: block; width: 16px; height: 7px; border-radius: 6px; background: #54584b; }
 .eighths span[data-accent="true"] { outline: 1px solid #ca9a5b; outline-offset: 1px; }
 .eighths span[data-current="true"] { background: #d9be86; }
+.eighths span[data-inactive="true"] { opacity: 0.28; }
 .file-label { margin: 15px 0 8px; }
 input[type="file"] { color: #f3eadb; font: inherit; max-width: 100%; }
 input[type="file"]::file-selector-button { padding: 6px 9px; border-radius: 4px; border: 1px solid var(--line); background: #33362d; color: inherit; cursor: pointer; }

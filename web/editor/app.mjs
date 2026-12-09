@@ -2,6 +2,7 @@
 import { MidiNotes, keys, outputIsAvailable, playKey } from './midi.mjs';
 import { WAVE_LIMITS, encodeWave, parseWave } from './wave.mjs';
 import { TYPE, decodeFrame, decodeStatus, encodeFrame, sendSample } from './transfer.mjs';
+import { openSerialTransport } from './serial.mjs';
 import {
   MAX_COMPOSITION_JSON_BYTES, compositionToJSON, compositionToMIDI,
   createDemoComposition, parseCompositionJSON,
@@ -248,12 +249,13 @@ waveFile.addEventListener('change', async () => {
   }
 });
 
-// Envío SSXF. El transporte lo aporta la conexión con el firmware; hasta que
-// exista el endpoint, globalThis.sinteSerranoSampleTransport queda vacío y el
-// envío permanece deshabilitado. Nunca se informa "guardado" sin ACK de FINISH.
+// Envío SSXF. El transporte puede venir de Web Serial (USB) o, en pruebas,
+// de globalThis.sinteSerranoSampleTransport. Sin transporte el envío queda
+// deshabilitado. Nunca se informa "guardado" sin ACK de FINISH.
 const sampleSend = find('sample-send');
 const sampleCancel = find('sample-cancel');
 const sampleProgress = find('sample-progress');
+const serialConnect = find('serial-connect');
 let sending;
 
 function sampleTransport() {
@@ -265,9 +267,29 @@ function refreshSend() {
   sampleSend.disabled = !wave || !!sending || !sampleTransport();
   sampleCancel.disabled = !sending;
   if (wave && !sending && !sampleTransport()) {
-    status('sample-send-status', 'El firmware todavía no expone la transferencia de muestras.');
+    status('sample-send-status', 'Conectá el FM‑1 por USB. El firmware todavía no expone la transferencia.');
   }
 }
+
+serialConnect?.addEventListener('click', async () => {
+  const serial = globalThis.navigator?.serial;
+  if (!serial?.requestPort) {
+    status('sample-send-status', 'Este navegador no ofrece Web Serial. Usá Chrome o Edge en localhost o HTTPS.', true);
+    return;
+  }
+  serialConnect.disabled = true;
+  try {
+    const port = await serial.requestPort();
+    const transport = await openSerialTransport({ port });
+    globalThis.sinteSerranoSampleTransport = transport;
+    status('sample-send-status', 'FM‑1 conectado por USB.');
+    refreshSend();
+  } catch (error) {
+    status('sample-send-status', error.message, true);
+  } finally {
+    serialConnect.disabled = false;
+  }
+});
 
 // El mismo nombre identifica el mismo asset: reenviarlo lo reemplaza.
 async function assetIdFor(name) {

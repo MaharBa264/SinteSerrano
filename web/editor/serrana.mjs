@@ -1,13 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-only
+const METERS = {
+  '2/4': { cycle: 192, beat: 96, sway: 4, accents: [0, 2] },
+  '3/4': { cycle: 288, beat: 96, sway: 6, accents: [0, 2, 4] },
+  '6/8': { cycle: 288, beat: 144, sway: 6, accents: [0, 3] },
+};
+
 export function serranaFrame(tick, meter, reduced = false) {
-  if (!Number.isSafeInteger(tick) || tick < 0 || (meter !== '3/4' && meter !== '6/8')) {
+  const shape = METERS[meter];
+  if (!Number.isSafeInteger(tick) || tick < 0 || !shape) {
     throw new RangeError('Tick o métrica de la escena fuera de rango.');
   }
   if (reduced) return { eighth: 0, pulse: 0, sway: 0 };
-  const phase = tick % 288;
-  const sinceBeat = phase % (meter === '3/4' ? 96 : 144);
-  const wave = phase <= 72 ? phase : (phase <= 216 ? 144 - phase : phase - 288);
-  const sway = Math.trunc(wave / 6);
+  const phase = tick % shape.cycle;
+  const sinceBeat = phase % shape.beat;
+  const half = shape.cycle / 2;
+  const quarter = shape.cycle / 4;
+  const wave = phase <= quarter ? phase : (phase <= half + quarter ? half - phase : phase - shape.cycle);
+  const sway = Math.trunc(wave / shape.sway);
   return { eighth: Math.floor(phase / 48), pulse: Math.max(0, 18 - sinceBeat), sway: sway || 0 };
 }
 
@@ -30,10 +39,11 @@ export function mountSerrana(doc, motion, clock) {
     scarf.setAttribute('transform', `rotate(${frame.sway} 55 62)`);
     pulse.setAttribute('r', String(17 - frame.pulse / 6));
     pulse.setAttribute('opacity', String(frame.pulse / 18 * 0.7));
-    const accents = meter.value === '3/4' ? [0, 2, 4] : [0, 3];
+    const shape = METERS[meter.value] ?? METERS['3/4'];
     for (let i = 0; i < dots.length; i += 1) {
       dots[i].dataset.current = String(!motion.matches && i === frame.eighth);
-      dots[i].dataset.accent = String(accents.includes(i));
+      dots[i].dataset.accent = String(shape.accents.includes(i));
+      dots[i].dataset.inactive = String(i >= shape.cycle / 48);
     }
   }
 
