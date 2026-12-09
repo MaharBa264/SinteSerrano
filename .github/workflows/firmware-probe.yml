@@ -58,11 +58,13 @@ jobs:
           t = r['totals']
           rows.append(f"TOTAL text={t['text']} rodata={t['rodata']} data={t['data']} bss={t['bss']}")
           print('::notice title=Sonda pi32v2::' + '%0A'.join(rows))
-          for f in r['failures'][:8]:
-              print('::error title=Sonda pi32v2::' + f)
-          for m in r['modules']:
-              if 'error' in m:
-                  print('::error title=' + m['source'] + '::' + m['error'][-900:].replace('\n', '%0A'))
+          errors = [m for m in r['modules'] if 'error' in m]
+          for m in errors[:9]:
+              first = [l for l in m['error'].splitlines() if 'error:' in l][:3]
+              print('::error title=' + m['source'] + '::' + '%0A'.join(first or [m['error'][-600:]]))
+          others = [f for f in r['failures'] if 'no compila' not in f]
+          if others:
+              print('::error title=Sonda pi32v2::' + '%0A'.join(others))
           PY
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
