@@ -7,3 +7,5 @@ La animación usa un paisaje original de las sierras de San Luis, un pañuelo in
 - Audio implementa un registro candidato de publicación de muestra, con endian y CRC explícitos y pruebas de escrituras parciales en un medio simulado.
 
 Los tres cambios conservan la compilación de referencia. La pantalla, atomicidad y presupuesto físico se validan al conectar los adaptadores al FM‑1.
+
+El 9 de diciembre cerró el paso de animación, con prueba web, modelo C y revisión en Edge. Los otros dos trabajos quedan abiertos al agotarse el tiempo de los agentes antes de una entrega verificable. [Resultados](../../research/panuelo-serrano.md).

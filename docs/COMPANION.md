@@ -12,6 +12,8 @@ python -m http.server 8765 --bind 127.0.0.1 --directory web/editor
 
 Abrí [la aplicación en localhost](http://127.0.0.1:8765/). Para servirla en otro equipo, usá HTTPS en el navegador compatible con Web MIDI. El teclado usa un puerto MIDI que elijas manualmente. Para comprobar el equipo, conectalo por USB, habilitá MIDI y seleccioná su salida y el canal configurado en el instrumento. Si usás BLE MIDI, emparejá el equipo en el sistema y verificá si el navegador lo muestra como puerto. [Web MIDI API](https://developer.mozilla.org/en-US/docs/Web/API/Web_MIDI_API).
 
+En **Pañuelo serrano**, elegí 3/4 o 6/8 y pulsá **Animar**. La caja y el pañuelo siguen el pulso de la vista previa, que funciona con el FM‑1 desconectado. [Animación y validación](research/panuelo-serrano.md).
+
 | Función | Estado |
 |---|---|
 | Tocar desde mouse, pantalla o teclado de la computadora | Web MIDI con Note On/Off. Cambiar de salida o canal suelta las notas activas. La pérdida física de la conexión necesita además una política de apagado del firmware. |
