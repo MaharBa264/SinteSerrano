@@ -42,11 +42,18 @@ button.primary { background: var(--accent); color: #231c12; border-color: var(--
 .keyboard .shortcut { line-height: 1; font-size: .75rem; font-weight: 650; }
 .keyboard .pitch { font-size: clamp(.59rem, 2.35vw, .9rem); line-height: 1; }
 .library { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; margin-top: 16px; }
+.serrana { display: grid; gap: 18px; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); align-items: center; margin-top: 16px; }
+.serrana-image { display: block; width: 100%; border-radius: 7px; background: #3a303b; }
+.serrana-controls .actions { margin-top: 13px; }
+.eighths { display: flex; gap: 8px; margin-top: 14px; }
+.eighths span { display: block; width: 16px; height: 7px; border-radius: 6px; background: #54584b; }
+.eighths span[data-accent="true"] { outline: 1px solid #ca9a5b; outline-offset: 1px; }
+.eighths span[data-current="true"] { background: #d9be86; }
 .file-label { margin: 15px 0 8px; }
 input[type="file"] { color: #f3eadb; font: inherit; max-width: 100%; }
 input[type="file"]::file-selector-button { padding: 6px 9px; border-radius: 4px; border: 1px solid var(--line); background: #33362d; color: inherit; cursor: pointer; }
 .library .hint { margin-bottom: 14px; }
 @media (max-width: 650px) {
   main { padding-top: 25px; }
-  .library { grid-template-columns: 1fr; }
+  .library, .serrana { grid-template-columns: 1fr; }
 }

@@ -7,6 +7,7 @@
   <title>SinteSerrano · Aplicación para FM‑1</title>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.mjs"></script>
+  <script type="module" src="serrana.mjs"></script>
 </head>
 <body>
   <main>
@@ -31,6 +32,32 @@
       <p id="midi-status" class="status" role="status">Conectá el FM‑1 por USB o emparejá BLE MIDI en el sistema.</p>
       <div id="keyboard" class="keyboard" role="group" aria-label="Teclado cromático" tabindex="0"></div>
       <p id="key-help" class="hint">Tocá con el mouse, la pantalla o las letras indicadas. El sonido sale del instrumento.</p>
+    </section>
+    <section class="panel serrana" aria-labelledby="serrana-title">
+      <svg class="serrana-image" viewBox="0 0 240 112" role="img" aria-label="Sierras al atardecer, pañuelo y caja">
+        <use href="serrana.svg#serrana-art-landscape"/>
+        <circle id="serrana-pulse" cx="199" cy="83" r="17" fill="none" stroke="#f7d08b" stroke-width="1.1" opacity="0"/>
+        <use href="serrana.svg#serrana-art-box"/>
+        <use id="serrana-scarf" href="serrana.svg#serrana-art-scarf"/>
+      </svg>
+      <div class="serrana-controls">
+        <h2 id="serrana-title">Pañuelo serrano</h2>
+        <p class="hint">Vista previa del pulso, independiente del FM‑1.</p>
+        <div class="actions">
+          <label>Compás
+            <select id="serrana-meter">
+              <option>3/4</option>
+              <option>6/8</option>
+            </select>
+          </label>
+          <button type="button" id="serrana-play">Animar</button>
+        </div>
+        <div class="eighths" aria-hidden="true">
+          <span data-serrana-eighth></span><span data-serrana-eighth></span><span data-serrana-eighth></span>
+          <span data-serrana-eighth></span><span data-serrana-eighth></span><span data-serrana-eighth></span>
+        </div>
+        <p class="hint" id="serrana-motion" hidden>Movimiento reducido activado.</p>
+      </div>
     </section>
     <div class="library">
       <section class="panel" aria-labelledby="sample-title">
