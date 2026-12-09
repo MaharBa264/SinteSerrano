@@ -46,24 +46,27 @@ def sha(data):
 
 def snapshot_listing(symbols, disassembly):
     """Extrae símbolo y código de los accesos al snapshot para auditar pi32v2."""
-    entry = re.search(r"^([0-9a-f]+)[ \t]+[^\n]*\b([0-9a-f]+)[ \t]+ss_dev_input$", symbols, re.M)
-    if not entry:
-        raise ValueError("falta ss_dev_input en la tabla de símbolos")
-    address, size = (int(value, 16) for value in entry.groups())
+    def symbol(name):
+        entry = re.search(rf"^([0-9a-f]+)[ \t]+[^\n]*\b([0-9a-f]+)[ \t]+{name}$", symbols, re.M)
+        if not entry:
+            raise ValueError(f"falta {name} en la tabla de símbolos")
+        return int(entry[1], 16), int(entry[2], 16), entry[0]
+
+    address, size, entry = symbol("ss_dev_input")
     if address % 4 or size != 4:
         raise ValueError(f"snapshot en {address:#x} con tamaño {size}: se espera una palabra alineada")
 
-    listing = [entry.group()]
-    headers = list(re.finditer(r"^[0-9a-f]+ <([^>]+)>:[ \t]*$", disassembly, re.M))
-    blocks = {
-        header.group(1): disassembly[header.start():end].rstrip()
-        for header, end in zip(headers, [h.start() for h in headers[1:]] + [len(disassembly)])
-        if header.group(1) in SNAPSHOT_HOOKS
-    }
+    listing = [entry]
+    instructions = [
+        (int(line[1], 16), line[0])
+        for line in re.finditer(r"^[ \t]*([0-9a-f]+):[ \t]+[^\n]+", disassembly, re.M)
+    ]
     for hook in SNAPSHOT_HOOKS:
-        if hook not in blocks:
-            raise ValueError(f"falta {hook} en el desensamblado pi32v2")
-        listing.append(blocks[hook])
+        start, length, entry = symbol(hook)
+        code = [line for ip, line in instructions if start <= ip < start + length]
+        if not code:
+            raise ValueError(f"sin instrucciones para {entry}")
+        listing.append("\n".join([entry, *code]))
     return "\n\n".join(listing) + "\n"
 
 
