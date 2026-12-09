@@ -147,3 +147,13 @@ Propuesta al coordinador para `upstreams.lock.json` (no aplicada): ECHOFIELD pue
 ## F3 transferencia SSXF v1.0 (A09-transfer)
 
 Protocolo, receptor C, emisor web, vectores dorados, evidencia y riesgos en [f3-transfer.md](f3-transfer.md). Resultado host: `transfer: groups=14 checks=813 failures=0` normal y con ASan/UBSan; fuzz 100k marcos sin respuestas malformadas; Node 14/14 en transfer y 58/58 en la suite web. No hay prueba física ni transporte USB/SysEx real.
+
+## F3 ruta de audio en punto fijo (A09-fixed)
+
+El cursor y la voz ya no usan doble precisión, libm ni `math.h`/`string.h`. La fase es `source_frame` + fracción Q0.32, el paso es Q32.32 y se calcula con tablas enteras Q1.31 y división larga de 128 bits. Las muestras y la envolvente van en float simple. Detalle, cotas y evidencia en [f3-fixed-point.md](f3-fixed-point.md). Resultados host:
+- error de frecuencia medido ≤ 0,000074 cents;
+- deriva en 10 min ≤ 0,047 frames (aritmética) y ≤ 0,0027 frames (render real);
+- costura de loop idéntica a 01a9ee5;
+- `tests/audio/check_single_precision.sh` sin helpers `df`/`di3`.
+
+El preview cambia a `985cc414…44855`: difieren 21 muestras, en 1 LSB como máximo. No hay prueba en hardware.

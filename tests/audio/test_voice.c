@@ -119,7 +119,8 @@ static void fractional_wrap_greater_than_one(void)
     /* Oráculo manual: pos inicial0, step3.5; cruzar E10 vuelve S+X=4;
      * posiciones leídas0,3.5,7,4.5,8,5.5,9,6.5. */
     const uint64_t next_frame[] = {3,7,4,8,5,9,6,4};
-    const double next_fraction[] = {0.5,0,0.5,0,0.5,0,0.5,0};
+    const uint32_t next_fraction[] = {SS_AUDIO_FRAC_ONE_HALF,0,SS_AUDIO_FRAC_ONE_HALF,0,
+                                     SS_AUDIO_FRAC_ONE_HALF,0,SS_AUDIO_FRAC_ONE_HALF,0};
     ss_pcm_source_t s;
     ss_sample_voice_t v;
     ss_sample_pitch_t p = pitch_default();
@@ -133,14 +134,14 @@ static void fractional_wrap_greater_than_one(void)
         REQUIRE(ss_sample_voice_render(&v, &out, 1, &n) == SS_AUDIO_OK);
         CHECK(n == 1 && fabs(out - expected_value[i] / 32768.0) < 1e-7);
         CHECK(v.cursor.source_frame == next_frame[i]);
-        CHECK(v.cursor.fraction == next_fraction[i]);
+        CHECK(v.cursor.fraction_q32 == next_fraction[i]);
     }
     /* Loop mínimo y paso4: cruzar varios periodos en un solo avance. */
     c.loop = (ss_sample_loop_t){1, 0, 2, 1};
     REQUIRE(ss_sample_voice_prepare(&v, &s, 8750, &p, &c) == SS_AUDIO_OK);
     for (i = 0; i < 10; ++i) {
         REQUIRE(ss_sample_voice_render(&v, &out, 1, &n) == SS_AUDIO_OK);
-        CHECK(v.cursor.source_frame == 1 && v.cursor.fraction == 0.0);
+        CHECK(v.cursor.source_frame == 1 && v.cursor.fraction_q32 == 0);
         CHECK(isfinite(out));
     }
 }
@@ -179,6 +180,9 @@ static void crossfade_reduces_observed_seam_and_shortens_period(void)
     printf("seam fixture ramp64: hard=%.9f smooth16=%.9f period=48\n", hard_jump, smooth_jump);
     CHECK(hard_jump > 1.4);
     CHECK(smooth_jump < 0.1 && smooth_jump < hard_jump / 10.0);
+    /* A09-fixed: no peor que la versión en doble precisión (01a9ee5:
+     * hard=1.464843750 smooth16=0.046522141), con tolerancia de 1e-6. */
+    CHECK(hard_jump <= 1.464843750 + 1e-6 && smooth_jump <= 0.046522141 + 1e-6);
     for (i = 0; i < 48; ++i) CHECK(smooth[64 + i] == smooth[112 + i]);
     for (i = 0; i < 256; ++i) CHECK(isfinite(smooth[i]) && fabs(smooth[i]) <= 1.0);
 }
@@ -248,16 +252,22 @@ static void invalid_input_and_state_are_safe(void)
     CHECK(ss_sample_voice_render(&v, NULL, 0, &n) == SS_AUDIO_OK && n == 0);
     CHECK(ss_sample_voice_render(&v, out, 4, NULL) == SS_AUDIO_INVALID);
     CHECK(out[0] == 0.0f && out[3] == 0.0f);
-    v.cursor.fraction = NAN;
+    v.cursor.step_q32 = 0;
     CHECK(ss_sample_voice_render(&v, out, 4, &n) == SS_AUDIO_INVALID);
     CHECK(n == 0 && out[0] == 0.0f && out[3] == 0.0f);
     CHECK(ss_sample_voice_note_off(&v) == SS_AUDIO_INVALID);
     REQUIRE(ss_sample_voice_prepare(&v, &s, 44100, &p, &c) == SS_AUDIO_OK);
-    v.cursor.step = NAN;
+    v.cursor.step_q32 = SS_SAMPLE_MAX_STEP_Q32 + 1;
     CHECK(ss_sample_voice_render(&v, out, 4, &n) == SS_AUDIO_INVALID);
     REQUIRE(ss_sample_voice_prepare(&v, &s, 44100, &p, &c) == SS_AUDIO_OK);
     v.envelope = NAN;
     CHECK(ss_sample_voice_render(&v, out, 4, &n) == SS_AUDIO_INVALID);
+    REQUIRE(ss_sample_voice_prepare(&v, &s, 44100, &p, &c) == SS_AUDIO_OK);
+    v.release_start = INFINITY;
+    CHECK(ss_sample_voice_render(&v, out, 4, &n) == SS_AUDIO_INVALID);
+    REQUIRE(ss_sample_voice_prepare(&v, &s, 44100, &p, &c) == SS_AUDIO_OK);
+    v.envelope = -0.0f; /* Cero negativo sigue en rango. */
+    CHECK(ss_sample_voice_render(&v, out, 4, &n) == SS_AUDIO_OK);
     CHECK(ss_sample_voice_note_off(NULL) == SS_AUDIO_INVALID);
 }
 
@@ -366,6 +376,49 @@ static void tuned_periodic_loop(void)
     }
 }
 
+/* A09-fixed: 10 min de render real a 48 kHz en un loop duro [0,P). Con
+ * begin=0 el retorno conserva la fase exacta, así que la posición debe ser
+ * (N*paso) mod (P*2^32) bit a bit, y la deriva contra 2^(c/1200)*Fs/Fs
+ * exacto (long double) < 1 frame. Casos: 0 cents (147/320), +7 cents, +12. */
+static int16_t loop_pcm[4096];
+static float loop_out[4800];
+
+static void ten_minute_phase_drift(void)
+{
+    const int cents[] = {0, 7, 1200};
+    const uint64_t period = 4096, frames = 600u * 48000u;
+    ss_pcm_source_t s;
+    ss_sample_voice_t v;
+    ss_sample_voice_config_t c = config_default();
+    uint32_t i, k, n;
+    for (i = 0; i < period; ++i) loop_pcm[i] = (int16_t)(i * 7u);
+    REQUIRE(ss_pcm_source_init(&s, loop_pcm, period, 22050) == SS_AUDIO_OK);
+    c.loop = (ss_sample_loop_t){1, 0, period, 0};
+    for (k = 0; k < 3; ++k) {
+        ss_sample_pitch_t p = pitch_default();
+        uint64_t done = 0, expected, actual;
+        long double exact, position, drift;
+        p.target_cents = (int16_t)cents[k];
+        REQUIRE(ss_sample_voice_prepare(&v, &s, 48000, &p, &c) == SS_AUDIO_OK);
+        while (done < frames) {
+            REQUIRE(ss_sample_voice_render(&v, loop_out, 4800, &n) == SS_AUDIO_OK);
+            done += n;
+        }
+        /* frames*paso < 2^25 * 2^33 = 2^58: sin overflow. */
+        expected = (frames * v.cursor.step_q32) % (period << 32);
+        actual = (v.cursor.source_frame << 32) | v.cursor.fraction_q32;
+        CHECK(done == frames && actual == expected);
+        exact = fmodl((long double)frames * exp2l(cents[k] / 1200.0L) * 22050.0L / 48000.0L,
+                      (long double)period);
+        position = (long double)actual / 4294967296.0L;
+        drift = fabsl(position - exact);
+        if (drift > period / 2.0L) drift = period - drift;
+        printf("drift10min cents=%+d step_q32=%llu deriva=%.6Lf frames\n", cents[k],
+               (unsigned long long)v.cursor.step_q32, drift);
+        CHECK(drift < 1.0L);
+    }
+}
+
 static void run(const char *name, void (*test)(void))
 {
     unsigned before = failures;
@@ -385,6 +438,7 @@ int main(void)
     run("envelope_counter_extremes", envelope_counter_extremes);
     run("split_blocks_with_off_identical", split_blocks_with_off_identical);
     run("tuned_periodic_loop", tuned_periodic_loop);
+    run("ten_minute_phase_drift", ten_minute_phase_drift);
     printf("voice: groups=%u checks=%u failures=%u\n", groups, checks, failures);
     return failures ? 1 : 0;
 }
