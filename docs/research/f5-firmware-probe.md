@@ -1,0 +1,40 @@
+# Sonda pi32v2 de módulos propios (camino al firmware)
+
+Primer gate hacia el firmware: compilar los módulos de `src/` con el toolchain real del FM‑1, sin tocar NACHTFAHRT ni producir firmware instalable. Herramienta `tools/firmware_probe.py` y flujo `.github/workflows/firmware-probe.yml`, que corre en `ss/**` y en `develop` cuando cambia `src/`.
+
+## Método
+- Toolchain JieLi 20260730.1 (clang 4.0.1, target pi32v2), descargado y verificado por SHA256 `a1545cdd…47bd`, el mismo del lock.
+- Banderas de la aplicación NACHTFAHRT v1.0.2 (`tools/build.py`): `-Os -ffunction-sections -fno-builtin -Wall -Wno-unused-function -mcpu=r3 -mfprev1 -ffp-contract=off`, más `-std=c11 -Werror -Wno-missing-braces`. clang 4.0.1 marca el inicializador `{0}` como falso positivo.
+- Por objeto mide `.text`, `.rodata`, `.data` y `.bss` (`objdump -h`) y lista los símbolos externos (`nm -u`): helpers soft-double, divisiones de 64 bits y libm. Falla si aparece soft-double, la misma regla que aplica el verificador upstream a la imagen.
+- Los resultados se publican como anotaciones del run, que se ven sin iniciar sesión.
+
+## Resultado (run [48293616805](https://github.com/MaharBa264/SinteSerrano/actions/runs/48293616805), commit `3f36a28`)
+| Módulo | .text | .rodata | Helpers 64 bits |
+|---|---|---|---|
+| bridge/ss_bridge.c | 3426 | 0 | `__udivdi3` |
+| bridge/ss_manual_session.c | 724 | 0 | — |
+| bridge/ss_safety.c | 754 | 0 | — |
+| music/ss_music_clock.c | 896 | 48 | `__udivdi3`, `__umoddi3` |
+| music/ss_music_live.c | 1690 | 0 | — |
+| music/ss_music_phrase.c | 906 | 16 | — |
+| music/ss_music_profile.c | 1188 | 1172 | — |
+| music/ss_music_scale.c | 310 | 72 | `__divdi3`, `__moddi3` |
+| ui/ss_control.c | 1240 | 24 | — |
+| ui/ss_serrana.c | 130 | 0 | — |
+| **Subtotal compilado** | **11 264** | **1 332** | |
+
+No hay `.data` ni `.bss`: los módulos no tienen estado global, y el integrador reserva la memoria de cada uno. Ningún módulo compilado usa soft-double ni libm.
+
+**No compilan todavía** (`pcm_source.c`, `sample_cursor.c`, `sample_voice.c`, `ss_sample_store.c`, `ss_sample_transfer.c`). El entorno pi32v2 es freestanding: no existen `<math.h>` ni `<string.h>`. Además, el audio usa `double`, y la FPU del AC79 es de precisión simple. sample_audio lo corrige en `ss/f5-audio` con punto fijo y `src/platform/ss_mem.h`, utilidades de memoria sin libc agregadas por el coordinador.
+
+## Lectura de presupuesto
+El margen de imagen medido en F0 es de 152 056 B ([budget.md](budget.md)). Lo compilado ocupa unos 12,6 KB antes de enlazar, con `-ffunction-sections`; el enlazador podrá descartar funciones no usadas. Esto no es la medida de la imagen final. Falta medir enlace, stack, tiempo por bloque y RAM de estado (`sizeof` en pi32v2) dentro del firmware real.
+
+Los helpers de división de 64 bits son aceptables en código de control (bridge, clock), que corre una vez por bloque. Quedan prohibidos en el camino por muestra.
+
+## Camino al firmware (siguientes gates)
+1. **Audio sin libc ni double.** Que la sonda compile los 15 módulos sin fallas y retirar `continue-on-error`.
+2. **Overlay de aplicación.** Crear `firmware/` con un adaptador que se enlace junto al `main.c` de NACHTFAHRT, compilado en CI con su `build.py`, sin modificar el submódulo, el loader ni las particiones. Primera meta: la imagen DEV enlaza, pasa los verificadores upstream (soft-double, `.ram_text`, MMIO, límites) y conserva el comportamiento del baseline con los módulos sin usar.
+3. **Puntos de enganche.** Conectar el teclado del baseline a `ss_control`, el reloj de bloque a `ss_bridge_publish` y una capa de audio a `ss_safety_take` con `sample_voice`. Medir el peor tiempo de bloque con el contador del upstream.
+4. **Emulador WASM** del upstream con los mismos módulos, para escuchar y para la paridad R14 antes de tocar el hardware.
+5. **Prueba física humana.** El propietario instala la imagen DEV con el procedimiento upstream. No hay flasheo automático.
