@@ -1,0 +1,53 @@
+name: Sonda pi32v2 de módulos propios
+on:
+  push:
+    branches: ["ss/**", "develop"]
+    paths: ["src/**", "tools/firmware_probe.py", ".github/workflows/firmware-probe.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: firmware-probe-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Obtener toolchain JieLi fijado por hash
+        shell: bash
+        run: |
+          mkdir -p .probe/toolchain
+          curl --fail --location --retry 1 --connect-timeout 20 --max-time 180 \
+            https://pkgman.jieliapp.com/s/linux-toolchain -o .probe/toolchain.tar.xz
+          echo 'a1545cddbc451a06bac43eb5cd96d831470c42a97c5c0b1f98879a20fc7647bd  .probe/toolchain.tar.xz' | sha256sum --check -
+          tar --extract --xz --file .probe/toolchain.tar.xz --no-same-owner --directory .probe/toolchain
+      - name: Compilar módulos con banderas de la aplicación upstream
+        id: probe
+        # Gate informativo hasta que A09-fixed elimine double del audio: la
+        # sonda falla con soft-double y el resultado queda en el resumen.
+        continue-on-error: true
+        shell: bash
+        run: |
+          git rev-parse HEAD
+          python3 tools/firmware_probe.py --toolchain .probe/toolchain --out .probe/out
+      - name: Resumen
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Sonda pi32v2 (${GITHUB_SHA::7})"
+            echo "Resultado: ${{ steps.probe.outcome }}"
+            cat .probe/out/probe.md 2>/dev/null || echo "sin informe"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: firmware-probe
+          path: |
+            .probe/out/probe.json
+            .probe/out/probe.md
+          retention-days: 30
