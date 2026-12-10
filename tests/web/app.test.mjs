@@ -157,6 +157,97 @@ test('la app abre una salida MIDI y descarga WAV, JSON y MIDI desde sus controle
   await controls.get('wave-download').fire('click');
   assert.deepEqual(parseWave(await downloads.get('sample-mono.wav').arrayBuffer()).pcm, pcm);
 
+  await t.test('el envío conserva PCM y metadatos del inicio mientras espera STATUS', async () => {
+    const frozen = fakeDevice({ maxChunkFrames: 2 });
+    let releaseStatus;
+    let beginLoopEnd;
+    setGlobal('sinteSerranoSampleTransport', async (bytes) => {
+      const request = decodeFrame(bytes);
+      const reply = frozen.handle(bytes);
+      if (request.type === TYPE.BEGIN) {
+        beginLoopEnd = new DataView(request.payload.buffer,
+          request.payload.byteOffset).getBigUint64(40, true);
+      }
+      if (request.type === TYPE.STATUS && !releaseStatus) {
+        return new Promise((resolve) => { releaseStatus = () => resolve(reply); });
+      }
+      return reply;
+    });
+    controls.get('sample-loop').checked = true;
+    const pending = sendButton.fire('click');
+    while (!releaseStatus) await new Promise(setImmediate);
+    try {
+      assert.equal(controls.get('trim-apply').disabled, true);
+      assert.equal(controls.get('wave-file').disabled, true);
+      assert.equal(controls.get('serial-connect').disabled, true);
+      // Los handlers también deben protegerse de eventos ya encolados.
+      controls.get('trim-start').value = '0';
+      controls.get('trim-end').value = String(2 / 24000);
+      await controls.get('trim-apply').fire('click');
+      await controls.get('trim-reset').fire('click');
+      controls.get('sample-root').value = '72';
+      waveFile.files = [new Blob([encodeWave({ sampleRate: 24000,
+        pcm: Int16Array.from([1, 2]) })])];
+      await waveFile.fire('change');
+    } finally {
+      releaseStatus();
+      await pending;
+    }
+    assert.deepEqual(frozen.active, pcm);
+    assert.equal(frozen.manifest.rootMidi, 60);
+    assert.equal(beginLoopEnd, 4n);
+    await controls.get('wave-download').fire('click');
+    assert.deepEqual(parseWave(await downloads.get('sample-mono.wav').arrayBuffer()).pcm, pcm);
+    assert.equal(controls.get('trim-apply').disabled, false);
+    assert.equal(waveFile.disabled, false);
+    assert.equal(controls.get('serial-connect').disabled, false);
+    controls.get('sample-loop').checked = false;
+    controls.get('sample-root').value = '60';
+  });
+
+  await t.test('reconectar cierra el transporte anterior antes de reabrir el mismo puerto', async () => {
+    let oldClosed = 0;
+    let portClosed = 0;
+    const previous = async () => {};
+    previous.close = async () => { oldClosed += 1; };
+    setGlobal('sinteSerranoSampleTransport', previous);
+    const port = {
+      async open() {
+        if (this.readable) throw new Error('Puerto ya abierto.');
+        this.readable = new ReadableStream();
+        this.writable = new WritableStream();
+      },
+      async close() {
+        assert.equal(this.readable.locked, false);
+        assert.equal(this.writable.locked, false);
+        portClosed += 1;
+        this.readable = null;
+        this.writable = null;
+      },
+    };
+    setGlobal('navigator', { serial: { async requestPort() { return port; } } });
+    try {
+      await controls.get('serial-connect').fire('click');
+      assert.equal(oldClosed, 1);
+      await controls.get('serial-connect').fire('click');
+      assert.equal(portClosed, 1);
+      assert.match(controls.get('sample-send-status').textContent, /conectado por USB/);
+    } finally {
+      await globalThis.sinteSerranoSampleTransport?.close?.();
+    }
+    assert.equal(portClosed, 2);
+  });
+
+  await t.test('si falla la reconexión conserva el error y deja Enviar deshabilitado', async () => {
+    setGlobal('navigator', { serial: { async requestPort() {
+      return { async open() { throw new Error('El puerto de prueba está ocupado.'); } };
+    } } });
+    await controls.get('serial-connect').fire('click');
+    assert.match(controls.get('sample-send-status').textContent, /puerto de prueba está ocupado/);
+    assert.equal(sendButton.disabled, true);
+    assert.equal(controls.get('serial-connect').disabled, false);
+  });
+
   await controls.get('song-demo').fire('click');
   await controls.get('song-json').fire('click');
   await controls.get('song-midi').fire('click');

@@ -113,3 +113,34 @@ test('openSerialTransport abre el puerto a 115200 y valida el puerto', async () 
   assert.equal(typeof transport, 'function');
   await transport.close();
 });
+
+test('cerrar libera el puerto real una sola vez y permite volver a abrirlo', async () => {
+  let closes = 0;
+  const port = {
+    async open() {
+      if (this.readable) throw new Error('Puerto ya abierto.');
+      this.readable = new ReadableStream();
+      this.writable = new WritableStream();
+    },
+    async close() {
+      assert.equal(this.readable.locked, false);
+      assert.equal(this.writable.locked, false);
+      closes += 1;
+      this.readable = null;
+      this.writable = null;
+    },
+  };
+  const first = await openSerialTransport({ port });
+  await Promise.all([first.close(), first.close()]);
+  assert.equal(closes, 1);
+  const second = await openSerialTransport({ port });
+  await second.close();
+  assert.equal(closes, 2);
+});
+
+test('si falla la preparación del transporte, cierra el puerto recién abierto', async () => {
+  let closes = 0;
+  const port = { async open() {}, async close() { closes += 1; } };
+  await assert.rejects(openSerialTransport({ port, timeoutMs: 0 }), RangeError);
+  assert.equal(closes, 1);
+});

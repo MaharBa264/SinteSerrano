@@ -54,10 +54,19 @@ export function createFrameReader({ maxFrame = SERIAL_MAX_FRAME } = {}) {
 }
 
 function acquire(port, receiver, sender) {
-  if (!receiver && port?.readable) receiver = port.readable.getReader();
-  if (!sender && port?.writable) sender = port.writable.getWriter();
-  if (!receiver || !sender) {
-    throw new SerialError('PORT', 'El puerto necesita readable y writable.');
+  let acquiredReader = false;
+  try {
+    if (!receiver && port?.readable) {
+      receiver = port.readable.getReader();
+      acquiredReader = true;
+    }
+    if (!sender && port?.writable) sender = port.writable.getWriter();
+    if (!receiver || !sender) {
+      throw new SerialError('PORT', 'El puerto necesita readable y writable.');
+    }
+  } catch (error) {
+    if (acquiredReader) receiver.releaseLock();
+    throw error;
   }
   return { receiver, sender };
 }
@@ -66,7 +75,8 @@ function acquire(port, receiver, sender) {
  * Crea una función `transport(bytes) => Promise<Uint8Array>` compatible con
  * `sendSample` de transfer.mjs. Un lector en segundo plano encola las tramas
  * completas, de modo que un timeout de una petición no deje lecturas colgadas.
- * options: { reader, writer, timeoutMs, maxFrame, closeOnError }
+ * close() libera los locks y cierra también el puerto recibido.
+ * options: { reader, writer, timeoutMs, maxFrame }
  */
 export function createSerialTransport(port, options = {}) {
   const { timeoutMs = 2000, maxFrame = SERIAL_MAX_FRAME } = options;
@@ -76,6 +86,7 @@ export function createSerialTransport(port, options = {}) {
   const waiters = [];
   let failure = null;
   let closing = false;
+  let closePromise;
 
   const result = acquire(port, options.reader, options.writer);
   const receiver = result.receiver;
@@ -120,13 +131,22 @@ export function createSerialTransport(port, options = {}) {
     });
   }
 
-  async function close() {
-    if (closing) return;
+  function close() {
+    if (closePromise) return closePromise;
     closing = true;
-    try { await receiver.cancel(); } catch { /* ya cerrado */ }
-    try { receiver.releaseLock(); } catch { /* ya liberado */ }
-    try { sender.releaseLock(); } catch { /* ya liberado */ }
-    settle(new SerialError('CLOSED', 'Transporte cerrado.'));
+    closePromise = (async () => {
+      try {
+        try { await receiver.cancel(); } catch { /* ya cerrado */ }
+        try { receiver.releaseLock(); } catch { /* ya liberado */ }
+        try { sender.releaseLock(); } catch { /* ya liberado */ }
+        await port?.close?.();
+      } finally {
+        frames.length = 0;
+        parser.reset();
+        settle(new SerialError('CLOSED', 'Transporte cerrado.'));
+      }
+    })();
+    return closePromise;
   }
 
   const transport = async (bytes) => {
@@ -152,5 +172,10 @@ export async function openSerialTransport(options = {}) {
     throw new SerialError('PORT', 'Falta el puerto Web Serial.');
   }
   await port.open({ baudRate: options.baudRate ?? 115200 });
-  return createSerialTransport(port, options);
+  try {
+    return createSerialTransport(port, options);
+  } catch (error) {
+    try { await port.close?.(); } catch { /* conservar el error de preparación */ }
+    throw error;
+  }
 }

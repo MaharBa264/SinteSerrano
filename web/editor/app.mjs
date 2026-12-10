@@ -247,12 +247,14 @@ function resetTrimFields() {
 
 function refreshWaveControls() {
   waveDownload.disabled = !wave;
-  trimApply.disabled = !wave;
-  trimReset.disabled = !wave || wave === loadedWave;
+  waveFile.disabled = !!sending;
+  trimApply.disabled = !wave || !!sending;
+  trimReset.disabled = !wave || wave === loadedWave || !!sending;
   refreshSend();
 }
 
 waveFile.addEventListener('change', async () => {
+  if (sending) return;
   const request = ++waveRequest;
   const file = waveFile.files[0];
   wave = undefined;
@@ -279,7 +281,7 @@ waveFile.addEventListener('change', async () => {
 });
 
 trimApply.addEventListener('click', () => {
-  if (!wave) return;
+  if (!wave || sending) return;
   try {
     const start = framesForSeconds(Number(trimStart.value), wave.sampleRate);
     const end = framesForSeconds(Number(trimEnd.value), wave.sampleRate);
@@ -296,7 +298,7 @@ trimApply.addEventListener('click', () => {
 });
 
 trimReset.addEventListener('click', () => {
-  if (!loadedWave) return;
+  if (!loadedWave || sending) return;
   wave = loadedWave;
   resetTrimFields();
   status('wave-status', describeWave());
@@ -312,29 +314,38 @@ const sampleCancel = find('sample-cancel');
 const sampleProgress = find('sample-progress');
 const serialConnect = find('serial-connect');
 let sending;
+let serialConnecting = false;
 
 function sampleTransport() {
   const transport = globalThis.sinteSerranoSampleTransport;
   return typeof transport === 'function' ? transport : undefined;
 }
 
-function refreshSend() {
-  sampleSend.disabled = !wave || !!sending || !sampleTransport();
+function refreshSend(explainUnavailable = true) {
+  sampleSend.disabled = !wave || !!sending || serialConnecting || !sampleTransport();
   sampleCancel.disabled = !sending;
-  if (wave && !sending && !sampleTransport()) {
+  if (serialConnect) serialConnect.disabled = !!sending || serialConnecting;
+  if (explainUnavailable && wave && !sending && !serialConnecting && !sampleTransport()) {
     status('sample-send-status', 'Conectá el FM‑1 por USB. El firmware todavía no expone la transferencia.');
   }
 }
 
 serialConnect?.addEventListener('click', async () => {
+  if (sending || serialConnecting) return;
   const serial = globalThis.navigator?.serial;
   if (!serial?.requestPort) {
     status('sample-send-status', 'Este navegador no ofrece Web Serial. Usá Chrome o Edge en localhost o HTTPS.', true);
     return;
   }
-  serialConnect.disabled = true;
+  serialConnecting = true;
+  refreshSend();
   try {
     const port = await serial.requestPort();
+    const previous = sampleTransport();
+    if (previous) {
+      delete globalThis.sinteSerranoSampleTransport;
+      await previous.close?.();
+    }
     const transport = await openSerialTransport({ port });
     globalThis.sinteSerranoSampleTransport = transport;
     status('sample-send-status', 'FM‑1 conectado por USB.');
@@ -342,7 +353,8 @@ serialConnect?.addEventListener('click', async () => {
   } catch (error) {
     status('sample-send-status', error.message, true);
   } finally {
-    serialConnect.disabled = false;
+    serialConnecting = false;
+    refreshSend(false);
   }
 });
 
@@ -359,10 +371,15 @@ async function activeGeneration(transport) {
 
 sampleSend.addEventListener('click', async () => {
   const transport = sampleTransport();
-  if (!wave || sending || !transport) return;
+  if (!wave || sending || serialConnecting || !transport) return;
+  // Un único snapshot antes de cualquier await: los controles pueden cambiar
+  // mientras llegan STATUS/CAPS, pero nunca mezclamos dos muestras o raíces.
+  const selectedWave = wave;
   const unpitched = find('sample-unpitched').checked;
   const loop = find('sample-loop').checked;
   const name = find('sample-name').value.trim() || 'muestra';
+  const rootMidi = unpitched ? null : Number(find('sample-root').value);
+  const loopEnd = loop ? BigInt(selectedWave.pcm.length) : 0n;
   let rootCents = 0;
   try {
     rootCents = unpitched ? 0 : clampRootCents(Number(find('sample-root-cents').value || 0));
@@ -371,23 +388,23 @@ sampleSend.addEventListener('click', async () => {
     return;
   }
   sending = new AbortController();
-  refreshSend();
+  refreshWaveControls();
   sampleProgress.value = 0;
   status('sample-send-status', 'Conectando…');
   try {
     const result = await sendSample({
       transport,
-      wave,
+      wave: selectedWave,
       signal: sending.signal,
       meta: {
         assetId: await assetIdFor(name),
         expectedGeneration: await activeGeneration(transport),
         tonalMode: unpitched ? 'unpitched' : 'pitched',
-        rootMidi: unpitched ? null : Number(find('sample-root').value),
+        rootMidi,
         rootCents,
         loopMode: loop ? 'forward' : 'off',
         loopStart: 0n,
-        loopEnd: loop ? BigInt(wave.pcm.length) : 0n,
+        loopEnd,
         name,
       },
       onProgress({ sent, total }) {
@@ -401,7 +418,7 @@ sampleSend.addEventListener('click', async () => {
     status('sample-send-status', error.message, true);
   } finally {
     sending = undefined;
-    refreshSend();
+    refreshWaveControls();
   }
 });
 sampleCancel.addEventListener('click', () => sending?.abort());
