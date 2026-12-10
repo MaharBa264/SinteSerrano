@@ -1,7 +1,7 @@
 # F3 — Transporte USB/Serial de tramas SSXF (adaptador de host)
 
 Fecha: 2026-12-09. Responsable: coordinador. Rama `ss/f23-continue`, base `61769f5`.
-Estado: **adaptador de navegador probado con un puerto simulado**. No hay endpoint en el firmware, no se probó un FM‑1 físico y no se afirma compatibilidad USB.
+Este informe conserva la primera validación del adaptador del navegador. El recorrido posterior incorpora el receptor del firmware en el banco DEV. [Endpoint USB de muestras](f3-usb-endpoint-dev.md).
 
 ## Qué se agregó
 
@@ -30,10 +30,10 @@ La suite web completa queda en **64 pruebas** (58 previas + 6). Windows, Node 24
 
 - **No hay endpoint de firmware.** El bucle de NACHTFAHRT revisado no expone transferencia de samples; el adaptador sólo prepara el host.
 - **Sincronía de flujo.** El lector supone que el enlace empieza en el primer byte de una trama. No busca magic ni resincroniza; una pérdida de byte obliga a reconectar. Es coherente con el receptor estricto de SSXF, pero debe decidirse antes de habilitar hardware.
-- **Velocidad y modo USB.** No se midió el CDC real del FM‑1, ni latencia, ni tamaño de paquete, ni comportamiento ante desconexión. 115200 B/s es un valor de trabajo, no una medición.
+- **Velocidad y modo USB.** Quedan por medir el CDC real, la latencia y la desconexión en el FM‑1. Web Serial configura 115200 baudios como parámetro de línea. El caudal efectivo se mide en el bus.
 - **Web Serial** sólo existe en navegadores Chromium sobre localhost o HTTPS; no cubre BLE MIDI ni otros navegadores.
 - R06/R13 siguen abiertos hasta probar transferencia, reinicio y reproducción en el equipo.
 
 ## Siguiente paso
 
-Definir con el backend auditado el endpoint USB (CDC o bulk), el tamaño máximo de escritura y el timeout del equipo; después repetir este contrato con un puerto físico y medir latencia y recuperación ante desconexión. La propuesta de wire de 7 bits y el presupuesto están en [f3-wire](f3-wire.md) cuando sample_audio la entregue.
+El [endpoint DEV](f3-usb-endpoint-dev.md) define el tamaño de bloque, el timeout y el presupuesto del banco RAM. Queda repetir el contrato con un puerto físico y medir latencia y recuperación ante desconexión.

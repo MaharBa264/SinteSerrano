@@ -79,3 +79,11 @@ python3 tools/firmware_overlay.py --upstream third_party/nachtfahrt --out .overl
 El comando verifica el baseline, el overlay inerte, los módulos retenidos y el enlace de la aplicación DEV. Las fuentes adaptadas se generan bajo el directorio de build del submódulo. La salida es para validación de enlace, con los hashes, tamaños y verificadores en el resumen. El flujo termina antes de producir un paquete instalable.
 
 El [workflow de host y WASM](../.github/workflows/dev-vertical.yml) contiene las invocaciones de GCC, Clang con sanitizadores, emcc y Node. El test WASM usa `web_keys` del tablero simulado y mide la salida estéreo. [Resultados y alcance](research/f5-dev-vertical.md).
+
+Para incluir el endpoint de muestras por USB CDC en el enlace de la aplicación DEV:
+
+~~~sh
+python3 tools/firmware_overlay.py --upstream third_party/nachtfahrt --out .overlay/out --usb-samples
+~~~
+
+El gate WASM usa las funciones de Web Serial y SSXF del editor contra el receptor del firmware en memoria. La compilación pi32v2 prueba el enganche de CDC y el presupuesto de RAM. [Endpoint y límites](research/f3-usb-endpoint-dev.md).

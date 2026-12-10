@@ -1,0 +1,46 @@
+Candidato 4b832ce5c719e6846df4a35f692ff595557c9130. Checkout CI f956090743c56236a746bc02a637b4996e9ec963.
+Árbol de ejecución 9499df3ad4a39787fb44292a91bfe75a770e4aa4. Extractos sin prefijos de consola.
+
+Primer gate WASM: 48534978451, job 149111827811, candidato a6c056c7ff79230adab7a22595a89e2cab201570.
+DEV WASM sostenido: 3600788 ms simulados, 4043 ráfagas, 127 reataques tras pánico
+USB DEV WASM: 4096 frames WAV PCM16, CRC 36595f41, generaciones 1 y 2, límite, cancelación y reconexión verificados
+
+Ubuntu 24.04, run 48536301148, job 149116431419. Overlay y V15 (success).
+python3 tools/firmware_overlay.py --upstream third_party/nachtfahrt --out .overlay/out --usb-samples
+CHECK VERTICAL: estado USB de muestras 19360 B
+CHECK VERTICAL: .ram_text: 1000 insns, no calls
+CHECK VERTICAL: no soft-double routines (single-precision FPU only)
+CHECK VERTICAL: image 390424 B; RAM .data+.bss 75940 B of 98304; pool 157328 B of 344064
+  "baseline_sha256": "22ecdc8398adb324d2d3551cf4b39ea4d535e827c619a468f9a9bc185d073a81",
+  "baseline_bytes": 429508,
+  "inert_identical": true,
+    "sha256": "e9d7fc1eb8504f7c2c16eec6eda174d3190f15e36f87057b58f73fb8394728de",
+    "missing_hooks": [],
+    "usb_samples_state_bytes": 19360
+CHECK: image 453904 B; RAM .data+.bss 80052 B of 98304; pool 289264 B of 344064
+V15 oficial: 699956 B, sha256 db1642b2b6fa5c2cccb11ffd13878068bb28601678d3644049f99dc40e7edb8a
+V15 entrada flash: 602112 B, CRC válido, sha256 cabecera protegida d9f43191777656de01c7bed4f9e9ba2e34e94832c5d2ed02c3fc7ab7a6d9bd67
+
+Ubuntu 24.04, run 48536301199, jobs 149116431966 (Clang ASan/UBSan) y 149116431991 (GCC).
+usb_samples: groups=11 checks=12392 failures=0 state_bytes=19464 banks_bytes=16384
+usb_samples: groups=11 checks=12392 failures=0 state_bytes=19464 banks_bytes=16384
+
+Ubuntu 24.04, run 48536301354, job 149116432022. Suite web (success).
+node --test tests/web/*.test.mjs
+ℹ tests 81
+ℹ pass 81
+ℹ fail 0
+ℹ skipped 0
+
+Ubuntu 24.04, run 48536301199, job 149116431263. WASM (success).
+node tests/firmware/dev_wasm.test.mjs build/ss_vertical/amb.wasm
+DEV WASM sostenido: 3600788 ms simulados, 4043 ráfagas, 127 reataques tras pánico
+USB DEV WASM: 4096 frames WAV PCM16, CRC 36595f41, generaciones 1 y 2, límite, cancelación y reconexión verificados
+
+Windows, Node 24.19.0. Regresión DTR: antes del cambio, una prueba falló (señales observadas []); suite final 81/81.
+Windows, Python 3.12. Staging CDC verificado contra los blobs de main.c y usb.c sin modificar originales.
+
+Ubuntu 24.04, run 48536301161, job 149116590968. Baseline (success).
+python3 -m unittest discover -s tests -p test_baseline.py -v: 24 tests, OK.
+python3 tools/baseline.py all: {"result": "pass"}.
+

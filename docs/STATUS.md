@@ -2,6 +2,10 @@
 
 ## Resultado
 
+**Enlace de sample al teclado DEV en revisión.** Dos agentes implementaron por rutas separadas el handoff de bancos con leases y una prueba de Web Serial → SSXF → teclas virtuales → PCM. El test nuevo compara dos emuladores frame a frame mientras sólo uno recibe un reemplazo. También comprueba BUSY para una tercera carga, nuevo ataque, liberación y pánico. El código aún necesita compilación C/WASM y enlace pi32v2 en CI; no se afirma que esas pruebas hayan pasado. [Diseño y gate](research/f3-usb-keyboard-dev.md). En Windows pasaron `node --check` de los dos tests JS, 81 pruebas web y 24 pruebas del orquestador con 2 omisiones de symlink propias de Windows. WSL devolvió `Wsl/E_ACCESSDENIED` y no hay compilador C/emcc local.
+
+**Endpoint USB de muestras DEV.** La app transfirió un WAV PCM16 de 4 096 frames al firmware WASM. El receptor validó CRC y publicó dos generaciones al cerrar las transferencias. Cancelar y desconectar conservó la última generación completa. El enganche CDC pasó el enlace pi32v2 y sus verificadores con el almacén RAM. [Implementación, pruebas y límites](research/f3-usb-endpoint-dev.md).
+
 **Integración de `ss/f23-continue`.** Se incorporaron perfiles v3 y variación de frase, escena con voz principal, adaptador de activos, empaquetado SysEx, Web Serial, recorte y afinación. Las suites combinadas pasaron en GCC y Clang con sanitizadores, 81 pruebas web y los gates pi32v2 y WASM. [Cambios y evidencia](research/f23-develop-integration.md).
 
 **Tramo 5 en curso.** El banco DEV verificó una hora simulada de teclado, con 4 043 ráfagas y 127 reataques tras pánico. Soltar Do mientras Re sigue presionado conserva la segunda nota. El código generado para pi32v2 accede al estado de las teclas con una palabra de 32 bits alineada. La aplicación DEV sigue enlazando con los verificadores de NACHTFAHRT y el overlay inerte conserva el baseline. La prueba física sigue pendiente. [Estabilidad, mediciones pendientes y regreso a firmware conocido](research/f5-dev-stability.md).
@@ -45,7 +49,7 @@ F2 conserva la escala hasta cerrar la frase y entrega el lead al teclado. F3 pub
 
 La animación **Pañuelo serrano** quedó integrada en la app web. Tiene vista previa de 3/4 y 6/8, pausa y movimiento reducido. La revisión `4de11c5112111c8d96d1e6dad56c60f416fa5a16` pasó 44 pruebas web y la CI C de host. La pantalla del FM‑1 queda pendiente de su adaptador visual. [Animación y comprobaciones](research/panuelo-serrano.md).
 
-La aplicación web de F4 tiene teclado Web MIDI, preparación WAV y exportación JSON/MIDI desde archivo local o ejemplo. R17–R19 registran la lectura de composiciones del FM‑1, el teclado remoto y la interpretación BLE MIDI. El prototipo aún depende de que el sistema exponga un puerto MIDI, y el firmware necesita endpoints para envío de samples y lectura de composiciones. [Aplicación y requisitos](COMPANION.md).
+La aplicación web de F4 tiene teclado Web MIDI, preparación WAV, envío al endpoint de muestras DEV y exportación JSON/MIDI desde archivo local o ejemplo. R17–R19 registran la lectura de composiciones del FM‑1, el teclado remoto y la interpretación BLE MIDI. El prototipo depende de que el sistema exponga un puerto MIDI. Falta el endpoint para leer composiciones y la verificación USB y BLE en el equipo. [Aplicación y requisitos](COMPANION.md).
 
 La integración web `aa67b3811c60b331154c8f180b4ae929ca010b0b` pasó 41 pruebas Node en CI y en Windows. Audio entregó WAV en `c4b279882aea4738a661f0ccef6ea39056a16877` y música el formato y exportador MIDI en `4deae30ac763e23d3193f04daee0967fae39252e`. El coordinador integró la UI, el teclado y la corrección de reconexión. [CI web](https://github.com/MaharBa264/SinteSerrano/actions/runs/48164269156).
 [ADR-0001](decisions/0001-base-y-limites-de-reutilizacion.md), [auditorías](research/README.md), [baseline F1](BASELINE.md), [validación](research/validation.md).
@@ -92,7 +96,7 @@ PCB pendiente no bloquea. No se repitió identificación hoy; no hubo escritura 
 | A09-assets y SysEx | Adaptador de asset a configuración de voz y codec 7-en-8 con vectores C/JS. Endpoint físico pendiente | `ss/f3-asset` `7271466` |
 | A10a control y seguridad | Una hora WASM con pánico y reataque, y accesos de palabra revisados en pi32v2. Verificación física pendiente | `codex/dev-vertical` `b334a6b`, `488df47` |
 | A10b diagnóstico y regreso | V15 del fabricante verificado fuera del equipo. Identificadas telemetría y límites de I2S, USB y stacks. Captura física pendiente | `codex/dev-vertical` `d1439b2` |
-| A11 aplicación web y conexión | Teclado, WAV, recorte, afinación, exportación local, transporte serial y Pañuelo serrano en 2/4. Endpoint del firmware y validación física pendientes | `ss/f23-continue` `178c104` |
+| A11 aplicación web y conexión | Teclado, edición WAV, exportación local y Pañuelo serrano en 2/4. Endpoint de muestras verificado en WASM. Validación física pendiente | `codex/usb-samples-dev` y `ss/f23-continue` |
 
 Continuación A08/A09 en `codex/f23-phrase-voice`. Música entregó motivo y respuesta en `8ef239588f56822db2cc8d0619340b5dba629a2c` y audio la voz con bucle en `f6129248b5d16bac77997d98f232be80de40c46d`. El puente pasó por separado en `acaa926e4355c13068b812824340278ed2042df6`. La [CI 48053064069](https://github.com/MaharBa264/SinteSerrano/actions/runs/48053064069) validó la integración `a13dc39aea2c2e00bf7a89aa9777e33cbcd08801` con GCC y con Clang bajo sanitizadores. El cierre documental conserva los archivos de ejecución probados.
 
@@ -111,4 +115,4 @@ Dependencias de userspace fijadas; no se afirma hermeticidad del kernel/daemon/r
 
 Preparar una lectura acotada de los diagnósticos de aplicación y la medición del máximo de uso de ambos stacks. Para el primer banco físico, comparar tiempo máximo por bloque y diferencias de los contadores I2S y USB con la referencia. Sigue pendiente verificar la coincidencia de la cabecera protegida de la unidad UC25HQ80 con la del paquete de regreso antes de proponer una instalación manual.
 
-En paralelo quedan pendientes la escucha de perfiles y de motivo-respuesta, el transporte físico de la app web y la auditoría de la región de flash para muestras. El soporte Bluetooth sigue sujeto a validación del transporte en el equipo.
+En software, publicar el candidato aislado en `codex/usb-samples-dev`, compilar y ejecutar el nuevo test C, el recorrido WASM de A→B→C, el overlay pi32v2 y el baseline. Revisar errores y cifras antes de integrar en `develop`. En paralelo quedan la escucha de perfiles y de motivo-respuesta, el transporte físico de la app web y la auditoría de la región de flash para muestras. Bluetooth requiere validación en el equipo.

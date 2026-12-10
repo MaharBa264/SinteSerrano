@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include "sample_voice.h"
 #include "ss_bridge.h"
+#include "ss_dev_sample_link.h"
 
 #define SS_DEV_VOICE_CHUNK_FRAMES 64u
 #define SS_DEV_VOICE_MAX_FRAMES 4096u
@@ -18,10 +19,13 @@ typedef enum {
 } ss_dev_voice_result_t;
 
 /* Helper de un dueño para DEV. No seis capas ni mezclador de producción.
- * Sólo lead4; fixture propio PCM128 frames, dos ciclos de64, mono.
+ * Sólo lead4; fixture propio PCM128 frames hasta recibir una selección RAM.
  * Fase Q32.32 y float simple heredados de sample_voice, sin runtime doble. */
-typedef struct {
+typedef struct ss_dev_voice {
     ss_sample_voice_t voice;
+    ss_dev_sample_desc_t sample;
+    uint32_t sample_token;
+    uint32_t active_bank_mask;
     uint32_t sample_rate_hz;
     uint32_t epoch;
     uint64_t note_id;
@@ -38,6 +42,13 @@ typedef struct {
 /* Init epoch1, tasa8000..192000. Error deja helper no iniciado/silencioso.
  * El integrador reserva el estado; no heap. No alias entre estado/entradas/out. */
 ss_dev_voice_result_t ss_dev_voice_init(ss_dev_voice_t *voice,uint32_t sample_rate_hz);
+/* AUDIO al inicio del bloque: descriptor validado/preparado en main y prestado
+ * por un lease vivo. Sólo cambia futuras notas, nunca source de la voz actual.
+ * El link mantiene el lease hasta ACK+refs, no se libera desde este helper. */
+ss_dev_voice_result_t ss_dev_voice_select_sample(ss_dev_voice_t *voice,
+    const ss_dev_sample_desc_t *sample, uint32_t token);
+/* Máscara de selección futura y voz activa, incluida su cola de release. */
+uint32_t ss_dev_voice_sample_refs(const ss_dev_voice_t *voice);
 /* Aplicar antes del frame exacto del evento: el integrador divide bloques.
  * ON duplicado activo: IGNORED. Nueva manual: última gana (STOLEN si ocupada).
  * AUTO no roba MANUAL ni su release (BUSY); AUTO reemplaza AUTO explícitamente.
@@ -48,7 +59,8 @@ ss_dev_voice_result_t ss_dev_voice_init(ss_dev_voice_t *voice,uint32_t sample_ra
 ss_dev_voice_result_t ss_dev_voice_event(ss_dev_voice_t *voice,const ss_bridge_event_t *event);
 /* Reemplaza el bus estéreo int32 interleaved; no suma. Ganancia uint32 Q12:
  * clamp a4096 ANTES de convertir, salida limitada a±2075000 (25% de8300000).
- * Fixture de amplitud0.5 produce como máximo12.5% a velocidad127/gain4096.
+ * PCM de escala completa queda al25%; la demo de amplitud0.5 al12.5%,
+ * a velocidad127/gain4096.
  * Hasta4096 frames por llamada, chunks internos de64 floats y cero tras fin.
  * count0 admite outNULL; error de tamaño no escribe. Otro error pone silencio.
  * gain0 mantiene avance de fase/release. Sin heap, libc, libm o doble. */

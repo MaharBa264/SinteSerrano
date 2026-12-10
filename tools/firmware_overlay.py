@@ -38,7 +38,7 @@ KEEP = [
     "ss_sample_voice_render",
     "ss_music_phrase_vary", "ss_sample_asset_voice_prepare", "ss_sysex_encode_xfer", "ss_sysex_decode_xfer",
 ]
-VERTICAL_UNITS = ("ss_dev_vertical", "ss_dev_voice")
+VERTICAL_UNITS = ("ss_dev_vertical", "ss_dev_voice", "ss_dev_sample_link")
 SNAPSHOT_HOOKS = ("en_lead_key", "en_panic", "en_render")
 
 

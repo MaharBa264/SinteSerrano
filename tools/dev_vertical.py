@@ -10,6 +10,7 @@ AMB_PATH = Path("firmware/src/dsp/amb.c")
 HOOKS = (
     ('#include "seq.c"\n', '''#include "seq.c"
 #include "ss_dev_vertical.h"
+#include "ss_dev_sample_link.h"
 
 static ss_dev_vertical_t ss_dev;
 /* Un productor UI, una lectura alineada del audio, sin payload adicional.
@@ -34,7 +35,8 @@ static volatile uint32_t ss_dev_input;
 {
     int i;
     ss_dev_input = 0;
-    (void)ss_dev_vertical_init(&ss_dev, (uint32_t)EN_SR);'''),
+    (void)ss_dev_vertical_init(&ss_dev, (uint32_t)EN_SR);
+    (void)ss_dev_vertical_attach_samples(&ss_dev, ss_dev_sample_link_global());'''),
     ("void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)\n{\n",
      '''void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)
 {

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "ss_usb_samples.h"
+#include "ss_dev_sample_link.h"
 
 #define WEB_EXPORT __attribute__((used, visibility("default")))
 
@@ -9,8 +10,9 @@ static uint8_t rx_packet[64];
 
 WEB_EXPORT int web_ssusb_open(void)
 {
-    if (!ready)
-        ready = ss_usb_samples_init(&samples) == SS_USB_SAMPLES_OK;
+    if (!ready && ss_usb_samples_init(&samples) == SS_USB_SAMPLES_OK)
+        ready = ss_dev_sample_link_init(ss_dev_sample_link_global(),
+            &samples.store, 44100u) == SS_DEV_SAMPLE_OK;
     return ready;
 }
 
@@ -30,9 +32,12 @@ WEB_EXPORT int32_t web_ssusb_rx(uint32_t len)
     size_t used = 0;
     if (!ready || len > sizeof rx_packet)
         return -1;
+    (void)ss_dev_sample_link_reclaim(ss_dev_sample_link_global());
     ss_usb_samples_result_t result = ss_usb_samples_rx_push(&samples, rx_packet, len, &used);
     if (result != SS_USB_SAMPLES_OK && result != SS_USB_SAMPLES_BLOCKED)
         return -1;
+    if (used != 0)
+        (void)ss_dev_sample_link_publish(ss_dev_sample_link_global());
     return (int32_t)used;
 }
 

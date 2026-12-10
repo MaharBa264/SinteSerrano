@@ -2,6 +2,8 @@
 /* Incluido por el main DEV después del driver CDC. El ISR sigue siendo
  * dueño del SIE. El endpoint y los bancos RAM pertenecen al bucle principal. */
 #include "ss_usb_samples.h"
+#include "ss_dev_sample_link.h"
+#include "dsp/amb.h"
 
 #define SS_CDC_BLOCK 64u
 
@@ -10,13 +12,20 @@ static ss_usb_samples_t ss_dev_usb_samples;
 static void cdc_task(void)
 {
     static int initialized;
-    static uint32_t last_epoch, last_ms;
+    static uint32_t last_epoch, last_ms, last_publish_ms;
     static int was_ready;
     if (!initialized) {
         if (ss_usb_samples_init(&ss_dev_usb_samples) != SS_USB_SAMPLES_OK)
             return;
+        if (ss_dev_sample_link_init(ss_dev_sample_link_global(),
+                &ss_dev_usb_samples.store, (uint32_t)EN_SR) != SS_DEV_SAMPLE_OK)
+            return;
         initialized = 1;
     }
+
+    /* Store y leases son propiedad exclusiva de main. Se retira un banco
+     * sólo tras el ACK del bloque de audio que dejó de referenciarlo. */
+    (void)ss_dev_sample_link_reclaim(ss_dev_sample_link_global());
 
     uint32_t irq = irq_save();
     uint32_t epoch = ss_cdc_epoch, now = fm1_ms;
@@ -24,6 +33,13 @@ static void cdc_task(void)
     irq_restore(irq);
     uint32_t elapsed = now - last_ms;
     last_ms = now;
+    /* Un fallo transitorio de acquire no deja la generación sin selección
+     * hasta otra carga. El fast path de publish no recalcula CRC; si sigue
+     * pendiente se reintenta como máximo cada 100 ms en main. */
+    if ((uint32_t)(now - last_publish_ms) >= 100u) {
+        last_publish_ms = now;
+        (void)ss_dev_sample_link_publish(ss_dev_sample_link_global());
+    }
     if (epoch != last_epoch || ready != was_ready) {
         (void)ss_usb_samples_disconnect(&ss_dev_usb_samples);
         last_epoch = epoch;
@@ -72,6 +88,9 @@ static void cdc_task(void)
 
     size_t used;
     (void)ss_usb_samples_rx_push(&ss_dev_usb_samples, input, count, &used);
+    /* FINISH puede haber publicado una generación. La preparación/CRC se
+     * hacen en main antes de que el ACK salga por CDC en la vuelta siguiente. */
+    (void)ss_dev_sample_link_publish(ss_dev_sample_link_global());
     irq = irq_save();
     if (ss_cdc_epoch == epoch)
         ci_r = tail + (uint32_t)used;

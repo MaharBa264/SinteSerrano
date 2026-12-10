@@ -36,6 +36,7 @@ static void clear_identity(ss_dev_voice_t *v)
     v->note_id=0;
     v->layer_id=0;
     v->origin=SS_BRIDGE_AUTO;
+    v->active_bank_mask=0;
 }
 static void stop_now(ss_dev_voice_t *v)
 {
@@ -60,6 +61,25 @@ ss_dev_voice_result_t ss_dev_voice_init(ss_dev_voice_t *v,uint32_t rate)
     v->epoch=1;
     v->initialized=DEV_MAGIC;
     return SS_DEV_VOICE_OK;
+}
+ss_dev_voice_result_t ss_dev_voice_select_sample(ss_dev_voice_t *v,
+    const ss_dev_sample_desc_t *sample,uint32_t token)
+{
+    if(!ready(v) || !sample || token==0 || sample->generation==0 ||
+       sample->output_rate_hz!=v->sample_rate_hz ||
+       (sample->bank_mask!=1u && sample->bank_mask!=2u) ||
+       ss_pcm_source_validate(&sample->source)!=SS_AUDIO_OK)
+        return SS_DEV_VOICE_INVALID;
+    /* Sin store, CRC ni pitch calculation. Main ya validó manifest/config. */
+    ss_mem_copy(&v->sample,sample,sizeof *sample);
+    v->sample_token=token;
+    return SS_DEV_VOICE_OK;
+}
+uint32_t ss_dev_voice_sample_refs(const ss_dev_voice_t *v)
+{
+    if(!ready(v)) return 0;
+    return (v->sample_token?v->sample.bank_mask:0u) |
+           (v->voice.cursor.active?v->active_bank_mask:0u);
 }
 ss_dev_voice_result_t ss_dev_voice_all_off(ss_dev_voice_t *v,uint32_t epoch)
 {
@@ -106,7 +126,14 @@ ss_dev_voice_result_t ss_dev_voice_event(ss_dev_voice_t *v,const ss_bridge_event
 
     /* Toda la preparación ocurre antes de reemplazar la voz actual.
      * Operaciones de control32, source/step enteros y FPU simple. */
-    {
+    if(v->sample_token) {
+        ss_sample_pitch_t pitch=v->sample.pitch;
+        ss_sample_voice_config_t config=v->sample.config;
+        pitch.target_midi=e->pitch_midi;
+        pitch.target_cents=e->pitch_cents;
+        config.gain*=((float)e->velocity/127.0f);
+        audio=ss_sample_voice_prepare(&next_voice,&v->sample.source,v->sample_rate_hz,&pitch,&config);
+    } else {
         const ss_sample_pitch_t pitch={1,69,e->pitch_midi,0,e->pitch_cents,0};
         const ss_sample_voice_config_t config={
             .loop={1,0,128,64},
@@ -133,6 +160,7 @@ ss_dev_voice_result_t ss_dev_voice_event(ss_dev_voice_t *v,const ss_bridge_event
     v->note_id=e->note_id;
     v->layer_id=e->layer_id;
     v->origin=e->origin;
+    v->active_bank_mask=v->sample_token?v->sample.bank_mask:0u;
     return occupied?SS_DEV_VOICE_STOLEN:SS_DEV_VOICE_OK;
 }
 ss_dev_voice_result_t ss_dev_voice_render(ss_dev_voice_t *v,int32_t *out,

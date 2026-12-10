@@ -1,26 +1,35 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { verifySamplesThroughSerial } from './usb_wasm_port.mjs';
+import { verifyImportedPlaybackThroughSerial, verifySamplesThroughSerial } from './usb_wasm_port.mjs';
 
-let memory;
-const wasi = new Proxy({
-  clock_time_get(_clock, _precision, out) {
-    new DataView(memory.buffer).setBigUint64(out, 0n, true);
-    return 0;
-  },
-  fd_write(_fd, _iov, _n, out) {
-    new DataView(memory.buffer).setUint32(out, 0, true);
-    return 0;
-  },
-}, { get: (value, key) => value[key] ?? (() => 0) });
-const { instance } = await WebAssembly.instantiate(await readFile(process.argv[2]),
-  { wasi_snapshot_preview1: wasi, env: new Proxy({}, { get: () => () => 0 }) });
-const dev = instance.exports;
-memory = dev.memory;
-dev._initialize?.();
-dev.web_master(4096);
-dev.web_boot();
+const wasmBytes = await readFile(process.argv[2]);
+
+async function bootDev() {
+  let memory;
+  const wasi = new Proxy({
+    clock_time_get(_clock, _precision, out) {
+      new DataView(memory.buffer).setBigUint64(out, 0n, true);
+      return 0;
+    },
+    fd_write(_fd, _iov, _n, out) {
+      new DataView(memory.buffer).setUint32(out, 0, true);
+      return 0;
+    },
+  }, { get: (value, key) => value[key] ?? (() => 0) });
+  const { instance } = await WebAssembly.instantiate(wasmBytes,
+    { wasi_snapshot_preview1: wasi, env: new Proxy({}, { get: () => () => 0 }) });
+  const dev = instance.exports;
+  memory = dev.memory;
+  dev._initialize?.();
+  dev.web_master(4096);
+  dev.web_boot();
+
+  return dev;
+}
+
+const dev = await bootDev();
+const memory = dev.memory;
 
 const sampleRate = 44100;
 const cKey = 1 << 0;
@@ -114,3 +123,7 @@ assert.ok(gestures > 1000 && panicChecks > 0, 'cobertura sostenida de pulsacione
 assert.ok(dev.web_blits() > stressBlits, 'el tablero siguió dibujando durante la prueba');
 console.log(`DEV WASM sostenido: ${dev.web_now() - stressStart} ms simulados, ${gestures} ráfagas, ${panicChecks} reataques tras pánico`);
 await verifySamplesThroughSerial(dev);
+
+// Instancias nuevas: no alteran el fixture ni la hora de regresión previa.
+// La referencia recibe A y los mismos gestos/renders; nunca recibe B ni C.
+await verifyImportedPlaybackThroughSerial(await bootDev(), await bootDev());

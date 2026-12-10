@@ -19,6 +19,13 @@ bool ss_dev_vertical_init(ss_dev_vertical_t *dev, uint32_t rate)
     return true;
 }
 
+bool ss_dev_vertical_attach_samples(ss_dev_vertical_t *dev, ss_dev_sample_link_t *link)
+{
+    if (dev == NULL || !dev->ready || dev->render_started || link == NULL) return false;
+    dev->samples = link;
+    return true;
+}
+
 static void all_off(void *context)
 {
     ss_dev_vertical_t *dev = context;
@@ -61,6 +68,10 @@ static bool input(ss_dev_vertical_t *dev, uint16_t keys, uint16_t token, uint64_
 static bool render_block(ss_dev_vertical_t *dev, int32_t *out, uint32_t n,
                          uint32_t gain_q12, uint16_t keys, uint16_t panic_token)
 {
+    if (dev->samples != NULL) {
+        ss_dev_sample_result_t result = ss_dev_sample_link_audio_begin(dev->samples, &dev->voice);
+        if (result != SS_DEV_SAMPLE_OK && result != SS_DEV_SAMPLE_IGNORED) return false;
+    }
     /* Ceil on the input timeline. The bridge emits live input at next_frame. */
     uint64_t tick = dev->whole_tick + (dev->phase != 0);
     uint64_t first = dev->bridge.next_frame;
@@ -83,6 +94,8 @@ static bool render_block(ss_dev_vertical_t *dev, int32_t *out, uint32_t n,
         at = next;
     }
     ss_dev_voice_render(&dev->voice, out + 2 * at, n - at, gain_q12);
+    if (dev->samples != NULL)
+        (void)ss_dev_sample_link_audio_end(dev->samples, &dev->voice);
     /* 120 negras/min × 96 ticks/negra; n nunca supera 256. */
     uint32_t phase = dev->phase + 192u * n;
     dev->whole_tick += phase / dev->rate;
@@ -94,10 +107,16 @@ void ss_dev_vertical_render(ss_dev_vertical_t *dev, int32_t *stereo,
     uint32_t frames, uint32_t gain_q12, uint16_t keys, uint16_t panic_token)
 {
     if (stereo == NULL || (frames != 0 && SIZE_MAX / frames < 2u * sizeof *stereo)) return;
+    if (dev != NULL && frames != 0) dev->render_started = true;
     while (frames != 0) {
         uint32_t n = frames > SS_DEV_BLOCK ? SS_DEV_BLOCK : frames;
         if (dev == NULL || !dev->ready || !render_block(dev, stereo, n, gain_q12, keys, panic_token)) {
-            if (dev != NULL) dev->ready = false;
+            if (dev != NULL) {
+                (void)ss_dev_voice_all_off(&dev->voice, dev->voice.epoch);
+                if (dev->samples != NULL)
+                    (void)ss_dev_sample_link_audio_end(dev->samples, &dev->voice);
+                dev->ready = false;
+            }
             for (uint32_t i = 0; i < 2 * n; ++i) stereo[i] = 0;
         }
         stereo += 2 * n;

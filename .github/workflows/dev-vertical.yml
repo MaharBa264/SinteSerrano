@@ -33,7 +33,7 @@ jobs:
           read -r -a opt <<< "$HOST_FLAGS"
           includes=(-Ifirmware -Isrc/platform -Isrc/music -Isrc/bridge -Isrc/ui -Isrc/audio -Isrc/storage -Isrc/transfer)
           mapfile -t units < <(find src/audio src/bridge src/music src/storage src/transfer src/ui firmware -name '*.c' | sort)
-          for test in test_dev_voice test_dev_vertical test_usb_samples; do
+          for test in test_dev_voice test_dev_vertical test_dev_sample_link test_usb_samples; do
             "$CC" -std=c11 -ffp-contract=off -Wall -Wextra -Werror -Wpedantic "${opt[@]}" "${includes[@]}" "${units[@]}" "tests/firmware/$test.c" -o "/tmp/$test"
             "/tmp/$test"
           done
