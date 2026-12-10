@@ -29,6 +29,11 @@ def patch_driver(source):
     source = replace_anchor(source, indices, indices + """static volatile uint32_t ss_cdc_epoch;
 static volatile uint8_t ss_cdc_ready;
 """)
+    config = "        usb.config = s[2];\n"
+    source = replace_anchor(source, config, config + """#if FELUCCA_CDC
+        cdc.dtr = 0;   /* una configuración nueva empieza con el puerto cerrado */
+#endif
+""")
     old = """#if FELUCCA_CDC
     if (usb.config) {
         if (ir & 0x08u)
@@ -45,6 +50,11 @@ static volatile uint8_t ss_cdc_ready;
         /* El bucle principal toca los índices sólo con interrupciones inhibidas. */
         ci_r = ci_w;
         co_r = co_w;
+        if (!ready && usb.config) {
+            sie_wr(S_INDEX, 3);
+            if (sie_rd(S_TXCSR1) & 0x01u)
+                sie_wr(S_TXCSR1, 0x08u);  /* FlushFIFO sin reiniciar el data toggle */
+        }
         ss_cdc_ready = ready;
         ++ss_cdc_epoch;
     }
