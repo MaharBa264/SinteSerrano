@@ -1,0 +1,82 @@
+Candidato b76d0f40950f2242642fd645ec0c4b08cf8ecb6a. Checkout de CI d2d8ff7566b556130514bf6b77fbc8c79a9f5138.
+Árbol idéntico en ambos 0183f0426a285209a3a26b81b165fcee6eecb8e0.
+Extractos de los jobs, sin prefijos de tiempo.
+
+Windows, Node 24.19.0, node --test tests/web/*.test.mjs: 81 pruebas, 81 pasaron, 0 fallos.
+Regresión controlada en una copia temporal con app.mjs y serial.mjs originales de 178c104 y las pruebas nuevas:
+Exit code: 1
+not ok 1 - el envío conserva PCM y metadatos del inicio mientras espera STATUS
+not ok 2 - reconectar cierra el transporte anterior antes de reabrir el mismo puerto
+not ok 3 - si falla la reconexión conserva el error y deja Enviar deshabilitado
+not ok 8 - cerrar libera el puerto real una sola vez y permite volver a abrirlo
+not ok 9 - si falla la preparación del transporte, cierra el puerto recién abierto
+
+Ubuntu 24.04, run 48530770574, job 149097323960. Suite web (success).
+node --check web/editor/app.mjs
+node --test tests/web/*.test.mjs
+ℹ tests 81
+ℹ pass 81
+ℹ fail 0
+ℹ skipped 0
+
+Ubuntu 24.04, run 48530770575, job 149097325723. GCC 13.3 (success).
+CC=gcc bash tests/host/run.sh
+audio: groups=14 assertions=125066 failures=0
+phrase: PASS (292386 checks)
+voice: groups=11 checks=18528 failures=0
+fpu: 4 objetos sin double/libm/div64; símbolos externos=30; control negativo=__floatundidf __muldf3 __udivdi3
+store: groups=17 checks=1702 failures=0
+asset: groups=10 checks=173 failures=0
+transfer: groups=15 checks=845 failures=0
+sysex: groups=6 checks=56354 failures=0 max_raw=1060 max_wire=1216
+profile: checks=1551155 failures=0
+scene Zamba: 60 min, on=24754 off=24754 huerfanas=0 pico=0.7627 hash=e1b849c91c94c8b5 hueco1=0.417s hueco2=1.505s hueco3=0.417s
+scene Chacarera: 60 min, on=36671 off=36671 huerfanas=0 pico=0.7704 hash=4e57d8e07ab01cd6 hueco1=0.281s hueco2=0.766s hueco3=0.281s
+scene Vidala: 60 min, on=10937 off=10937 huerfanas=0 pico=0.5935 hash=d52d0f124f5bad7b hueco1=1.847s hueco2=2.727s hueco3=0.966s
+scene Baguala: 60 min, on=5139 off=5139 huerfanas=0 pico=0.4527 hash=144ecce38c651a77 hueco1=0.000s hueco2=0.000s hueco3=1.062s
+scene Huayno: 60 min, on=36854 off=36854 huerfanas=0 pico=0.7828 hash=d6afc8b6f7abc02d hueco1=0.338s hueco2=0.619s hueco3=0.619s
+scene Libre: 60 min, on=5133 off=5133 huerfanas=0 pico=0.4110 hash=5e6b2cbe6acb399a hueco1=1.781s hueco2=3.000s hueco3=0.000s
+scene: checks=2329 failures=0
+
+Ubuntu 24.04, run 48530770575, job 149097325046. Clang 18.1, ASan/UBSan (success).
+CC=clang bash tests/host/run.sh --sanitize
+audio: groups=14 assertions=125066 failures=0
+phrase: PASS (292386 checks)
+voice: groups=11 checks=18528 failures=0
+fpu: 4 objetos sin double/libm/div64; símbolos externos=30; control negativo=__floatundidf __muldf3 __udivdi3
+store: groups=17 checks=1702 failures=0
+asset: groups=10 checks=173 failures=0
+transfer: groups=15 checks=845 failures=0
+sysex: groups=6 checks=56354 failures=0 max_raw=1060 max_wire=1216
+profile: checks=1551155 failures=0
+scene: checks=1009 failures=0
+
+Ubuntu 24.04, run 48530770566, job 149097324863. Sonda pi32v2 (success).
+python3 tools/firmware_probe.py --toolchain .probe/toolchain --out .probe/out
+| src/audio/ss_sample_asset.c | sí | 872 | 0 | 0 | 0 | - | - | - |
+| src/music/ss_music_phrase.c | sí | 2010 | 16 | 0 | 0 | - | - | - |
+| src/transfer/ss_sysex.c | sí | 582 | 0 | 0 | 0 | - | - | - |
+| **Total** | | 26104 | 1812 | 0 | 0 | | | |
+
+Ubuntu 24.04, run 48530770576, job 149097324697. Overlay (success).
+python3 tools/firmware_overlay.py --upstream third_party/nachtfahrt --out .overlay/out --vertical
+CHECK VERTICAL: .ram_text: 1000 insns, no calls
+CHECK VERTICAL: no soft-double routines (single-precision FPU only)
+CHECK VERTICAL: image 380332 B; RAM .data+.bss 54068 B of 98304; pool 157328 B of 344064
+  "inert_identical": true,
+  "kept_delta_bytes": 24396,
+    "missing_hooks": [],
+CHECK: image 453904 B; RAM .data+.bss 80052 B of 98304; pool 289264 B of 344064
+V15 oficial: 699956 B, sha256 db1642b2b6fa5c2cccb11ffd13878068bb28601678d3644049f99dc40e7edb8a
+
+Ubuntu 24.04, run 48530770595, jobs 149097324684 (WASM), 149097325076 (GCC), 149097325180 (Clang), success.
+node tests/firmware/dev_wasm.test.mjs build/ss_vertical/amb.wasm
+DEV WASM: Do 261.27 Hz y Re 292.85 Hz, apagados a cero, blits 35
+DEV WASM sostenido: 3600788 ms simulados, 4043 ráfagas, 127 reataques tras pánico
+dev_voice: groups=9 checks=5797 failures=0
+vertical DEV: ataque, identidad, apagado, pánico y overflow de UI; estado host 8216 B
+
+Ubuntu 24.04, run 48530770565, job 149097498897. Baseline (success).
+python3 -m unittest discover -s tests -p test_baseline.py -v: 24 tests, OK.
+python3 tools/baseline.py all: {"result": "pass"}.
+

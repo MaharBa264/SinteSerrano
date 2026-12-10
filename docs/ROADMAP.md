@@ -19,7 +19,7 @@ F1 concluido: [BASELINE.md](BASELINE.md), [BUILD.md](BUILD.md) y [contratos v1](
 
 El banco DEV de integración pasó una hora simulada de teclado, voz PCM, liberación y recuperación tras pánico. La aplicación enlaza para pi32v2 y la prueba física sigue pendiente. [Estabilidad y diagnóstico del banco](research/f5-dev-stability.md).
 
-Cuarto tramo F2/F3 verificado en host el 9 de diciembre de 2026. Incluye seis perfiles rítmicos con acentos cruzados y modo libre, entrada de teclado a la sesión manual, ALL_OFF/ACK ante overflow y transferencia SSXF con recuperación tras cortes. Pendiente para F2: escucha de perfiles, renders de escena y el adaptador del teclado físico. Pendiente para F3: persistir el manifest, el transporte USB/SysEx y el backend de flash auditado. [Estado](STATUS.md).
+La integración de F2/F3 reúne seis perfiles rítmicos con acentos cruzados y modo libre, teclado con captura manual, ALL_OFF/ACK ante overflow y transferencia SSXF. Se agregaron perfiles v3, variación de frase, renders M15 con voz principal, un adaptador del manifest v2 y empaquetado SysEx 7-en-8. La app web incorpora recorte, afinación y transporte serial. Quedan la escucha de perfiles y renders, el endpoint USB del firmware, BLE en el equipo y el backend auditado de flash. [Matriz de aceptación](research/f2-f3-acceptance.md).
 
 La UI cuenta con una primera escena animada de identidad serrana y folclórica. Se verificaron la vista previa web y el modelo de movimiento en host. La pantalla del instrumento forma parte de la integración física. [Pañuelo serrano](research/panuelo-serrano.md).
 

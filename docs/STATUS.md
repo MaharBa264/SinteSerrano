@@ -1,6 +1,8 @@
-# Estado — 2026-12-09
+# Estado — 2026-12-10
 
 ## Resultado
+
+**Integración de `ss/f23-continue`.** Se incorporaron perfiles v3 y variación de frase, escena con voz principal, adaptador de activos, empaquetado SysEx, Web Serial, recorte y afinación. Las suites combinadas pasaron en GCC y Clang con sanitizadores, 81 pruebas web y los gates pi32v2 y WASM. [Cambios y evidencia](research/f23-develop-integration.md).
 
 **Tramo 5 en curso.** El banco DEV verificó una hora simulada de teclado, con 4 043 ráfagas y 127 reataques tras pánico. Soltar Do mientras Re sigue presionado conserva la segunda nota. El código generado para pi32v2 accede al estado de las teclas con una palabra de 32 bits alineada. La aplicación DEV sigue enlazando con los verificadores de NACHTFAHRT y el overlay inerte conserva el baseline. La prueba física sigue pendiente. [Estabilidad, mediciones pendientes y regreso a firmware conocido](research/f5-dev-stability.md).
 
@@ -11,16 +13,16 @@ La sonda anterior de los 15 módulos enlazados se conserva como referencia de in
   - CI pi32v2 con el toolchain real: sonda por objeto y overlay de enlace.
   - `ss_mem.h` y `ss_div64.h`, porque la imagen no trae libc ni runtime de división. Bridge, reloj y escalas ya no usan división nativa de 64 bits (4,2 M checks).
   - Campo `articulation` en el bridge.
-  - Envío SSXF desde la app web: 58 pruebas.
-- **music_engine** (`e8280c2`):
+- **music_engine** (`e8280c2`, `0963738`):
   - `SS_MUSIC_2_4` y huayno en 2/4.
-  - Render de escena M15.
-  - Continuidad de 60 min por perfil, con 0 notas huérfanas (2233 checks).
+  - Perfiles v3 con humanización de velocidad y variación diatónica de frase.
+  - Render de escena M15 con pregunta, respuesta y variación de la voz principal.
   - Seis WAV de 2 min en `C:/Users/amedina/SinteSerrano-renders/`, fuera del repo. Ver [render](research/f2-render.md).
-- **sample_audio** (`78542a3`):
+- **sample_audio** (`78542a3`, `7271466`):
   - Audio en punto fijo Q32.32 con float simple, sin `double`, libm ni libc. La guardia `check_single_precision.sh` corre en la suite.
   - Error de afinación ≤ 0,0001 cents.
   - Manifest v2 persistido en el almacén, que sobrevive al reinicio (store 1702 checks, transfer 845 checks).
+  - Adaptador del manifest v2 a pitch, loop y voz. Empaquetado SysEx 7-en-8 en C y JS con vectores compartidos.
   - El hash del preview cambia a `985cc414…4855`: mismos frames y mismo pico, y 21 muestras difieren en 1 LSB. Ver [punto fijo](research/f3-fixed-point.md) y [manifest v2](research/f3-manifest-v2.md).
 - **Bloqueos humanos:**
   - Escuchar los seis WAV de escena y el WAV de frase.
@@ -82,13 +84,15 @@ PCB pendiente no bloquea. No se repitió identificación hoy; no hubo escritura 
 | A05 base y ADR | completada | ADR-0001; elección reversible basada en evidencia |
 | A06 baseline/build/tests | completada para F1 | tools/baseline.py, lock schema2, BUILD.md; CI47961116091 |
 | A07 contratos y mapa de extracción | completada para F1 | docs/contracts; extracción funcional incremental en F2/F3, sin refactor prematuro |
-| A08 reloj, escalas y perfiles | captura manual, prioridad, cambio diferido y respuesta en host. Perfiles y UI pendientes | `codex/f2-live`, `codex/f23-capture-store` |
+| A08 reloj, escalas y perfiles | Captura manual, prioridad, cambio diferido, perfiles y respuesta en host. Escucha y verificación física pendientes | `codex/f2-live`, `codex/f23-capture-store` |
 | A09 sampler offline y afinación | PCM16 afinado, bucle y archivo WAV. Reemplazo y recuperación en RAM simulada. Backend físico, antialias y otras opciones de importación pendientes | `codex/f3-voice`, `codex/f3-store` |
-| A08-perfiles | seis perfiles deterministas, M04/M05/M14; escucha y 2/4 pendientes | `ss/f23-music` `8285d81` |
-| A09-transfer | SSXF v1.0 host C/JS, cortes y fuzz; persistencia del manifest y transporte físico pendientes | `ss/f23-audio` `d88b383` |
+| A08-perfiles | Seis perfiles deterministas, M04/M05/M14 y huayno en 2/4. Escucha pendiente | `ss/f23-music` `8285d81`, `ss/f5-music` `e8280c2` |
+| A09-transfer | SSXF v1.0 host C/JS, cortes y fuzz. Manifest v2 persistido en modelo de almacén. Transporte físico pendiente | `ss/f23-audio` `d88b383`, `ss/f5-audio` `78542a3` |
+| A08-perfiles v3 | Humanización de velocity, variación de frase y escena con voz principal. Escucha pendiente | `ss/f2-variation` `0963738` |
+| A09-assets y SysEx | Adaptador de asset a configuración de voz y codec 7-en-8 con vectores C/JS. Endpoint físico pendiente | `ss/f3-asset` `7271466` |
 | A10a control y seguridad | Una hora WASM con pánico y reataque, y accesos de palabra revisados en pi32v2. Verificación física pendiente | `codex/dev-vertical` `b334a6b`, `488df47` |
 | A10b diagnóstico y regreso | V15 del fabricante verificado fuera del equipo. Identificadas telemetría y límites de I2S, USB y stacks. Captura física pendiente | `codex/dev-vertical` `d1439b2` |
-| A11 aplicación web y conexión | teclado, WAV y exportación local. Protocolo de archivos y validación física pendientes | `codex/web-companion` |
+| A11 aplicación web y conexión | Teclado, WAV, recorte, afinación, exportación local, transporte serial y Pañuelo serrano en 2/4. Endpoint del firmware y validación física pendientes | `ss/f23-continue` `178c104` |
 
 Continuación A08/A09 en `codex/f23-phrase-voice`. Música entregó motivo y respuesta en `8ef239588f56822db2cc8d0619340b5dba629a2c` y audio la voz con bucle en `f6129248b5d16bac77997d98f232be80de40c46d`. El puente pasó por separado en `acaa926e4355c13068b812824340278ed2042df6`. La [CI 48053064069](https://github.com/MaharBa264/SinteSerrano/actions/runs/48053064069) validó la integración `a13dc39aea2c2e00bf7a89aa9777e33cbcd08801` con GCC y con Clang bajo sanitizadores. El cierre documental conserva los archivos de ejecución probados.
 

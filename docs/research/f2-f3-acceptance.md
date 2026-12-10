@@ -23,7 +23,7 @@ Los recuentos concretos de la última ejecución viven en [STATUS](../STATUS.md)
 | M02 | Cubierto | `clock_units_and_offsets`, `clock_fraction_has_no_step_drift` y `clock_rational_matrix` con 20/80/123,457/300 BPM, tasas 8000/44100/48000/192000 y unidades de pulso; `tests/bridge/test_bridge.c` compara particiones de bloque. |
 | M03 | Parcial | `tests/bridge/test_bridge.c` (`retime_and_order`, `exact_phase`) cubre cambios de tempo, retimado de futuros y conservación de apagados comprometidos. Falta un caso explícito de cambio métrico a mitad de nota y de ida y vuelta libre↔métrica con ACK. |
 | M04 | Cubierto | `tests/music/test_profile.c` (`test_m04_cross`): zamba 6/8 vs 3/4, chacarera 288 vs 576, ancla común y compás global intacto. |
-| M05 | Cubierto | `test_m05_free`: modo libre sin BAR/BEAT/acentos y vuelta a métrica con gates preservados. |
+| M05 | Parcial | `test_m05_free`: modo libre sin BAR/BEAT/acentos. Falta probar el retorno a métrica durante una nota y la conservación de gates y ACK en esa transición. |
 | M06 | Parcial | `scale_ids_exhaustive_and_snapshots`, `scale_invalid_and_extreme_degrees` y `boundary_fallback_and_all_scales` cubren IDs, tónicas, grados negativos, límites MIDI y RANGE sin clamp. Falta reabrir proyectos reales del baseline para demostrar que conservan significado. |
 | M07 | Cubierto | `tests/host/test_control.c` (`deferred_scale`, `panic_with_held_key`) y `tests/music/test_live.c` (`snapshot_pending_during_hold_and_pause`): snapshot estable, cambio diferido visible y key-up con la identidad original. |
 | M08 | Cubierto host / escucha pendiente | `tests/music/test_phrase.c` y `tests/music/test_live.c` cubren captura, pausa explícita, cierre de 192 ticks, respuesta sembrada, tema y variación. La escucha humana sigue pendiente. |
@@ -34,7 +34,7 @@ Los recuentos concretos de la última ejecución viven en [STATUS](../STATUS.md)
 | M13 | Parcial | `tests/bridge/test_bridge.c` (`limits`, anclas cerca de `UINT64_MAX`), `tests/music/test_live.c` (`late_poll_and_uint64_boundaries`) y `tests/bridge/test_safety.c` cubren rechazo observable, capacidad de 16 entradas y ausencia de wrap. La configuración desalineada/memoria insuficiente no aplica a estos módulos sin heap y queda para el adaptador de firmware. |
 | M14 | Cubierto | `test_m14_humanize`: ±3 de humanización en seis perfiles × seis capas × 40 semillas, anclas fijas, orden estricto y gates válidos; con la entrega v3 se amplió con velocity (`test_m16_velocity`). |
 | M15 | Cubierto host / escucha pendiente | `tools/render_scene.c` genera seis WAV de 2 min fuera del repo y `tests/music/test_scene.c` verifica continuidad de 60 min por perfil sin huérfanas. Los WAV esperan escucha humana; no hay medición física de CPU/underruns. |
-| M16 | Cubierto host / escucha pendiente | `tests/music/test_profile.c` (`test_m16_velocity`) verifica la humanización de velocity v3 (±3, cota ±2·`humanize_ticks`, dominio propio sin correlación con el stream de ticks) en seis perfiles × seis capas × varias particiones y semillas; `ss_music_phrase_vary` cubre variación de frase con semilla. Requiere escucha humana y render audible (entregas `0963738` de music_engine en `ss/f2-variation`). |
+| M16 | Cubierto host / escucha pendiente | `tests/music/test_profile.c` (`test_m16_velocity`) verifica la humanización de velocity v3 con cota ±2·`humanize_ticks` (hasta ±6) y un dominio pseudoaleatorio propio. La prueba recorre los seis perfiles, las capas rítmicas 1–3, particiones y semillas. `test_phrase.c` cubre la variación sembrada de la frase. [Render de escena](f2-render.md). |
 
 ## Familias F3
 
@@ -57,4 +57,4 @@ Los recuentos concretos de la última ejecución viven en [STATUS](../STATUS.md)
 - No mide CPU, stack, latencia, underruns ni temperatura en el FM‑1.
 - No convierte los vectores dorados C/JS en una prueba del endpoint USB del firmware, que todavía no existe.
 
-Siguiente acción: al integrar las ramas de variación musical y adaptador de assets, ampliar `tests/host/test_f23.c` con el recorrido manifest v2 → `ss_sample_asset_voice_prepare` → render, y actualizar esta matriz sólo con la salida real de la suite.
+El runner común ejecuta las pruebas C de asset y SysEx y activa la voz principal de la escena. El backend de flash y el endpoint USB siguen siendo las siguientes etapas del recorrido de muestras en el FM‑1.
