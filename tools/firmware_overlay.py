@@ -26,6 +26,7 @@ import shutil
 import sys
 from pathlib import Path
 from dev_vertical import AMB_PATH, prepare_amb
+from dev_usb_samples import prepare_usb_main
 
 ROOT = Path(__file__).resolve().parents[1]
 EXTRA = ["-std=c11", "-Wno-missing-braces"]
@@ -71,30 +72,37 @@ def snapshot_listing(symbols, disassembly):
     return "\n\n".join(listing) + "\n"
 
 
-def vertical_build(build, upstream, objects, includes, flags, out, report):
+def vertical_build(build, upstream, objects, includes, flags, out, report, usb_samples):
     """Una compilación adicional utiliza enganches reales en una copia exacta."""
     patched = prepare_amb(upstream)
     live_dir = patched.parent
     live_inc = f"-I{live_dir.relative_to(build.SRC)}"
     dsp_inc = f"-I{AMB_PATH.parent}"
-    for unit in VERTICAL_UNITS:
+    units = VERTICAL_UNITS + (("ss_usb_samples",) if usb_samples else ())
+    for unit in units:
         for extension in ("h", "c"):
             name = f"{unit}.{extension}"
             shutil.copyfile(ROOT / "firmware" / name, live_dir / name)
     extra = []
-    for unit in VERTICAL_UNITS:
+    for unit in units:
         obj = live_dir / f"{unit}.o"
         build.tc("cc", *flags, live_inc, "-c", live_dir / f"{unit}.c", "-o", obj)
         extra.append(obj)
 
     original_tc = build.tc
     original_amb = build.FW / "src/dsp/amb.c"
+    original_main = build.FW / "src/main.c"
+    usb_main = prepare_usb_main(upstream, live_dir) if usb_samples else None
 
     def tc(tool, *args):
         a = list(args)
         if tool == "cc" and original_amb in a:
             a[a.index(original_amb)] = patched
             a = [*includes, live_inc, dsp_inc, *a]
+        if tool == "cc" and usb_main is not None and original_main in a:
+            a[a.index(original_main)] = usb_main
+            a = [arg for arg in a if not str(arg).startswith("-DEN_CDC=")]
+            a = [*includes, live_inc, "-DEN_CDC=1", *a]
         if tool == "pi32v2/bin/ld":
             at = a.index("-o")
             a[at:at] = [*objects, *extra]
@@ -108,6 +116,8 @@ def vertical_build(build, upstream, objects, includes, flags, out, report):
     finally:
         build.tc = original_tc
     hooks = ["ss_dev_vertical_init", "ss_dev_vertical_render", "ss_dev_voice_render"]
+    if usb_samples:
+        hooks += ["ss_usb_samples_init", "ss_usb_samples_rx_push", "ss_usb_samples_disconnect"]
     missing = [name for name in hooks if not re.search(rf"\s{re.escape(name)}$", syms, re.M)]
     try:
         snapshot = snapshot_listing(syms, dis)
@@ -122,6 +132,14 @@ def vertical_build(build, upstream, objects, includes, flags, out, report):
         "delta_bytes": len(image) - report["baseline_bytes"],
         "missing_hooks": missing, "checks": notes, "errors": errors,
     }
+    if usb_samples:
+        state = re.search(r"^[^\n]+\b([0-9a-f]+)[ \t]+ss_dev_usb_samples$", syms, re.M)
+        if state is None:
+            errors.append("falta el estado RAM del endpoint CDC")
+        else:
+            state_bytes = int(state[1], 16)
+            report["vertical"]["usb_samples_state_bytes"] = state_bytes
+            print(f"CHECK VERTICAL: estado USB de muestras {state_bytes} B")
     report["failures"] += [f"vertical: {e}" for e in errors + missing]
     (out / "vertical.symbols.txt").write_text(syms, encoding="utf-8")
     for note in notes:
@@ -133,6 +151,7 @@ def main():
     ap.add_argument("--upstream", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--vertical", action="store_true", help="probar además el enganche DEV")
+    ap.add_argument("--usb-samples", action="store_true", help="activar CDC en la aplicación DEV")
     args = ap.parse_args()
     upstream = args.upstream.resolve()
     out = args.out.resolve()
@@ -231,9 +250,9 @@ def main():
     finally:
         build.tc = original_tc
 
-    if args.vertical and not report["failures"]:
+    if (args.vertical or args.usb_samples) and not report["failures"]:
         try:
-            vertical_build(build, upstream, objects, includes, flags, out, report)
+            vertical_build(build, upstream, objects, includes, flags, out, report, args.usb_samples)
         except (OSError, ValueError, SystemExit) as error:
             report["failures"].append(f"compilación vertical falló: {error}")
 

@@ -2,9 +2,9 @@ name: Overlay de enlace en la imagen DEV
 on:
   push:
     branches: ["ss/**", "codex/dev-vertical", "develop"]
-    paths: ["src/**", "firmware/**", "tools/firmware_overlay.py", "tools/dev_vertical.py", ".github/workflows/firmware-overlay.yml"]
+    paths: ["src/**", "firmware/**", "tools/firmware_overlay.py", "tools/dev_vertical.py", "tools/dev_usb_samples.py", ".github/workflows/firmware-overlay.yml"]
   pull_request:
-    paths: ["src/**", "firmware/**", "tools/firmware_overlay.py", "tools/dev_vertical.py", ".github/workflows/firmware-overlay.yml"]
+    paths: ["src/**", "firmware/**", "tools/firmware_overlay.py", "tools/dev_vertical.py", "tools/dev_usb_samples.py", ".github/workflows/firmware-overlay.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -45,7 +45,7 @@ jobs:
         run: |
           export PATH="$GITHUB_WORKSPACE/.overlay/venv/bin:$PATH"
           git rev-parse HEAD
-          python3 tools/firmware_overlay.py --upstream third_party/nachtfahrt --out .overlay/out --vertical
+          python3 tools/firmware_overlay.py --upstream third_party/nachtfahrt --out .overlay/out --usb-samples
           git -C third_party/nachtfahrt diff --exit-code
       - name: Verificar el paquete V15 publicado por M-VAVE sin instalarlo
         shell: bash
