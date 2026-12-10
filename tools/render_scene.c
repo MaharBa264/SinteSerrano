@@ -13,6 +13,7 @@
  * reutilice exactamente el mismo pipeline (tests/music/test_scene.c). */
 #include "sample_voice.h"
 #include "ss_bridge.h"
+#include "ss_music_phrase.h"
 #include "ss_music_profile.h"
 #include "ss_safety.h"
 
@@ -30,15 +31,21 @@ enum {
     SCENE_OPEN = 64,
     SCENE_MAX_MINUTES = 240,
     SCENE_TAIL_MAX = SCENE_RATE * 10,
-    SCENE_LAYERS = 4           /* Índices 1..3 usados. */
+    SCENE_LAYERS = 4,          /* Índices 1..3 usados por los perfiles. */
+    SCENE_LEAD_NOTES = 16,     /* Copia de SS_MUSIC_MOTIF_MAX_NOTES. */
+    SCENE_LEAD_LAYER = SS_BRIDGE_LEAD,
+    SCENE_ART_LEAD = 8         /* Articulación propia del lead (roles: 1..7). */
 };
 
 /* Timbres. */
-enum { T_STRUM_DOWN, T_STRUM_UP, T_CHASQUIDO, T_BASS, T_PARCHE, T_ARO, T_CAJA, T_COUNT };
+enum {
+    T_STRUM_DOWN, T_STRUM_UP, T_CHASQUIDO, T_BASS, T_PARCHE, T_ARO, T_CAJA, T_LEAD, T_COUNT
+};
 enum {
     LEN_STRUM = SCENE_RATE * 3 / 2, LEN_CHASQUIDO = SCENE_RATE / 8,
     LEN_BASS = SCENE_RATE * 2, LEN_PARCHE = SCENE_RATE * 6 / 10,
-    LEN_ARO = SCENE_RATE / 8, LEN_CAJA = SCENE_RATE * 4 / 10
+    LEN_ARO = SCENE_RATE / 8, LEN_CAJA = SCENE_RATE * 4 / 10,
+    LEN_LEAD = SCENE_RATE * 3 / 2
 };
 #define BASS_ROOT_MIDI 45u   /* La2: raíz fija del bajo; rel_pitch del perfil. */
 #define STRUM_PITCH_MIDI 57u /* La3: acorde fijo de La menor (sin armonía aún). */
@@ -48,6 +55,7 @@ typedef struct {
     uint32_t seed;
     uint32_t seconds;
     uint8_t humanize;
+    uint8_t lead;            /* 1: capa de lead con respuesta/variación (SS_SCENE_LEAD). */
     uint32_t block_frames;   /* 1..SCENE_BLOCK_MAX. */
     int render_audio;        /* 0: sólo eventos (sin voces ni WAV). */
 } ss_scene_config_t;
@@ -69,6 +77,10 @@ typedef struct {
     uint64_t last_on_frame[SCENE_LAYERS];
     uint64_t last_event_frame;
     uint32_t max_ledger, max_voices;
+    uint64_t lead_phrases;       /* Frases de lead preparadas. */
+    uint64_t lead_responses, lead_variations;
+    uint64_t lead_ons, lead_offs;
+    uint64_t lead_capacity;      /* Reintentos por ledger lleno (debe ser 0). */
     uint64_t event_hash;         /* FNV-1a 64 de los eventos consumidos. */
     uint64_t audio_hash;         /* FNV-1a 64 de las muestras PCM16 emitidas. */
     float peak;
@@ -80,6 +92,7 @@ typedef struct {
 static int16_t timbre_pcm_strum_down[LEN_STRUM], timbre_pcm_strum_up[LEN_STRUM];
 static int16_t timbre_pcm_chasquido[LEN_CHASQUIDO], timbre_pcm_bass[LEN_BASS];
 static int16_t timbre_pcm_parche[LEN_PARCHE], timbre_pcm_aro[LEN_ARO], timbre_pcm_caja[LEN_CAJA];
+static int16_t timbre_pcm_lead[LEN_LEAD];
 static ss_pcm_source_t timbre_source[T_COUNT];
 static float synth_scratch[LEN_BASS];
 static int timbres_ready;
@@ -166,6 +179,11 @@ static void make_timbres(void)
     ks_add(synth_scratch, LEN_BASS, 0, midi_hz((int)BASS_ROOT_MIDI), 1.0f, 0.9985f, 0.35f);
     to_pcm(synth_scratch, timbre_pcm_bass, LEN_BASS, 0.8f);
 
+    /* Lead: pluck de La3, tonal (afinado por nota MIDI), más brillante. */
+    memset(synth_scratch, 0, sizeof synth_scratch);
+    ks_add(synth_scratch, LEN_LEAD, 0, midi_hz(57), 1.0f, 0.998f, 0.6f);
+    to_pcm(synth_scratch, timbre_pcm_lead, LEN_LEAD, 0.85f);
+
     /* Parche de bombo: seno con caída de afinación + golpe de ruido grave. */
     {
         double phase = 0.0;
@@ -205,9 +223,10 @@ static void make_timbres(void)
     }
     {
         const int16_t *data[T_COUNT] = {timbre_pcm_strum_down, timbre_pcm_strum_up,
-            timbre_pcm_chasquido, timbre_pcm_bass, timbre_pcm_parche, timbre_pcm_aro, timbre_pcm_caja};
+            timbre_pcm_chasquido, timbre_pcm_bass, timbre_pcm_parche, timbre_pcm_aro,
+            timbre_pcm_caja, timbre_pcm_lead};
         const uint32_t len[T_COUNT] = {LEN_STRUM, LEN_STRUM, LEN_CHASQUIDO, LEN_BASS,
-            LEN_PARCHE, LEN_ARO, LEN_CAJA};
+            LEN_PARCHE, LEN_ARO, LEN_CAJA, LEN_LEAD};
         for (i = 0; i < T_COUNT; ++i) {
             if (ss_pcm_source_init(&timbre_source[i], data[i], len[i], SCENE_RATE) != SS_AUDIO_OK) {
                 fprintf(stderr, "render_scene: timbre %u inválido\n", (unsigned)i);
@@ -235,6 +254,20 @@ typedef struct {
     uint64_t started;
 } scene_voice_t;
 
+/* Capa de lead: pregunta (motivo), respuesta y variación progresiva. La cola
+ * guarda notas con su tick absoluto; se envían al bridge sólo las del bloque
+ * siguiente, igual que las capas de perfil. */
+typedef struct {
+    ss_music_motif_t motif;
+    ss_music_phrase_note_t notes[SCENE_LEAD_NOTES];
+    uint64_t on_tick[SCENE_LEAD_NOTES];
+    uint32_t phrase;         /* Frase siguiente: 0 motivo, impar respuesta, par variación. */
+    uint32_t phrase_ticks;   /* Duración de una frase (4 compases/ventanas). */
+    uint64_t next_start;     /* Tick de comienzo de la próxima frase. */
+    uint32_t count, head;
+    int active;
+} scene_lead_t;
+
 typedef struct {
     ss_scene_config_t config;
     ss_scene_stats_t *stats;
@@ -243,6 +276,7 @@ typedef struct {
     ss_safety_mailbox_t mailbox;
     ss_safety_consumer_t consumer;
     scene_lane_t lanes[SCENE_LAYERS];
+    scene_lead_t lead;
     uint8_t role_by_id[SCENE_ROLE_TABLE]; /* Tabla lateral: el evento no lleva rol. */
     uint64_t role_id[SCENE_ROLE_TABLE];
     uint64_t open_ids[SCENE_OPEN];
@@ -304,7 +338,108 @@ static uint32_t ledger_used(const ss_bridge_t *bridge)
     return used;
 }
 
-/* Entrega al bridge los ataques que caen en [next_frame, next_frame+frames). */
+/* ------------------------- Capa de lead (opcional) ------------------------ */
+#ifdef SS_SCENE_LEAD
+/* Pregunta fija: cinco grados de La menor, una frase de cuatro compases. */
+static int lead_init(scene_t *s, uint32_t anchor_ticks)
+{
+    static const uint8_t pitches[5] = {69u, 72u, 76u, 72u, 69u}; /* La4 Do5 Mi5. */
+    static const uint8_t velocities[5] = {84u, 76u, 92u, 76u, 84u};
+    ss_music_scale_snapshot_t scale;
+    ss_music_phrase_note_t notes[5];
+    uint32_t i, ticks = 4u * anchor_ticks;
+    if (ticks == 0u || ticks > SS_MUSIC_MOTIF_MAX_TICKS) return 0;
+    if (ss_music_scale_init(&scale, SS_MUSIC_AEOLIAN, 57u, 1u) != SS_MUSIC_OK) return 0;
+    for (i = 0u; i < 5u; ++i) {
+        notes[i].input_id = i + 1u;
+        notes[i].offset_ticks = (i * ticks) / 5u;
+        notes[i].gate_ticks = ticks / 8u;
+        notes[i].pitch_midi = pitches[i];
+        notes[i].velocity = velocities[i];
+    }
+    if (ss_music_motif_capture(&s->lead.motif, 1u, &scale, notes, 5u, ticks) != SS_MUSIC_OK)
+        return 0;
+    s->lead.phrase_ticks = ticks;
+    s->lead.next_start = 0u;
+    s->lead.count = 0u;
+    s->lead.head = 0u;
+    s->lead.active = 1;
+    return 1;
+}
+
+/* Prepara la próxima frase: 0 = pregunta, impar = respuesta, par = variación. */
+static int lead_build(scene_t *s)
+{
+    const ss_music_phrase_note_t *source;
+    ss_music_response_t response;
+    ss_music_variation_t variation;
+    uint32_t k = s->lead.phrase, count, i;
+    if (k == 0u) {
+        source = s->lead.motif.notes;
+        count = s->lead.motif.count;
+    } else if ((k & 1u) != 0u) {
+        if (ss_music_phrase_respond(&response, &s->lead.motif, s->config.seed) != SS_MUSIC_OK)
+            return 0;
+        source = response.notes;
+        count = response.count;
+        ++s->stats->lead_responses;
+    } else {
+        if (ss_music_phrase_vary(&variation, &s->lead.motif, s->config.seed, k / 2u) != SS_MUSIC_OK)
+            return 0;
+        source = variation.notes;
+        count = variation.count;
+        ++s->stats->lead_variations;
+    }
+    for (i = 0u; i < count; ++i) {
+        s->lead.notes[i] = source[i];
+        s->lead.on_tick[i] = s->lead.next_start + source[i].offset_ticks;
+    }
+    s->lead.count = count;
+    s->lead.head = 0u;
+    s->lead.next_start += s->lead.phrase_ticks;
+    ++s->lead.phrase;
+    ++s->stats->lead_phrases;
+    return 1;
+}
+
+/* Envía al bridge las notas de lead que caen antes de end (frame). */
+static void lead_submit(scene_t *s, uint64_t end)
+{
+    while (s->lead.head < s->lead.count) {
+        uint64_t on_tick = s->lead.on_tick[s->lead.head], frame;
+        ss_bridge_result_t r;
+        if (ss_bridge_frame(&s->bridge, on_tick, &frame) != SS_BRIDGE_OK) {
+            ++s->stats->submit_other;
+            return;
+        }
+        if (frame >= s->stats->scene_frames || frame >= end) return;
+        {
+            uint64_t note_id = 0u;
+            const ss_bridge_note_t note = {
+                .on_tick = on_tick, .off_tick = on_tick + s->lead.notes[s->lead.head].gate_ticks,
+                .origin = SS_BRIDGE_AUTO, .layer_id = SCENE_LEAD_LAYER,
+                .pitch_midi = s->lead.notes[s->lead.head].pitch_midi,
+                .velocity = s->lead.notes[s->lead.head].velocity,
+                .articulation = SCENE_ART_LEAD
+            };
+            r = ss_bridge_submit(&s->bridge, note, &note_id);
+        }
+        if (r == SS_BRIDGE_CAPACITY || r == SS_BRIDGE_BUSY) {
+            ++s->stats->lead_capacity; /* Se reintenta en el bloque siguiente. */
+            return;
+        }
+        if (r != SS_BRIDGE_OK) {
+            ++s->stats->submit_other;
+            return;
+        }
+        ++s->lead.head;
+    }
+}
+#endif
+
+
+/* Entrega al bridge los ataques que caen en [next_frame, next_frame+frames).
+ * Incluye la capa de lead cuando SS_SCENE_LEAD está definido. */
 static void submit_block(scene_t *s, uint32_t frames)
 {
     uint8_t layer;
@@ -351,6 +486,16 @@ static void submit_block(scene_t *s, uint32_t frames)
             }
         }
     }
+#ifdef SS_SCENE_LEAD
+    if (s->lead.active && s->lead.head >= s->lead.count) {
+        /* Construir la próxima frase cuando su comienzo cae en este bloque. */
+        uint64_t start_frame = 0u;
+        if (ss_bridge_frame(&s->bridge, s->lead.next_start, &start_frame) == SS_BRIDGE_OK &&
+            start_frame < end && !lead_build(s))
+            ++s->stats->submit_other;
+    }
+    if (s->lead.active) lead_submit(s, end);
+#endif
     {
         uint32_t used = ledger_used(&s->bridge);
         if (used > s->stats->max_ledger) s->stats->max_ledger = used;
@@ -381,6 +526,7 @@ static int timbre_for(uint8_t role, uint32_t *release, uint32_t *attack, float *
     case SS_MUSIC_ROLE_PARCHE: *attack = 4u; *release = 9600u; *gain = 0.75f; return T_PARCHE;
     case SS_MUSIC_ROLE_ARO: *attack = 4u; *release = 2400u; *gain = 0.45f; return T_ARO;
     case SS_MUSIC_ROLE_CAJA: *attack = 4u; *release = 7200u; *gain = 0.65f; return T_CAJA;
+    case SCENE_ART_LEAD: *attack = 16u; *release = 2400u; *gain = 0.50f; return T_LEAD;
     default: return -1;
     }
 }
@@ -388,8 +534,9 @@ static int timbre_for(uint8_t role, uint32_t *release, uint32_t *attack, float *
 static void voice_on(scene_t *s, const ss_bridge_event_t *ev)
 {
     uint32_t i, pick = SCENE_VOICES, active = 0, release, attack;
-    uint8_t role = s->role_id[ev->note_id % SCENE_ROLE_TABLE] == ev->note_id
-        ? s->role_by_id[ev->note_id % SCENE_ROLE_TABLE] : 0u;
+    uint8_t role = ev->articulation != 0u ? ev->articulation
+        : (s->role_id[ev->note_id % SCENE_ROLE_TABLE] == ev->note_id
+           ? s->role_by_id[ev->note_id % SCENE_ROLE_TABLE] : 0u);
     float gain;
     int timbre = timbre_for(role, &release, &attack, &gain);
     if (timbre < 0) { ++s->stats->voice_errors; return; }
@@ -406,7 +553,9 @@ static void voice_on(scene_t *s, const ss_bridge_event_t *ev)
     if (active + 1u > s->stats->max_voices) s->stats->max_voices = active + 1u;
     {
         const ss_sample_pitch_t pitch = {
-            .tonal = timbre == T_BASS, .root_midi = BASS_ROOT_MIDI, .target_midi = ev->pitch_midi
+            .tonal = timbre == T_BASS || timbre == T_LEAD,
+            .root_midi = timbre == T_LEAD ? 57u : BASS_ROOT_MIDI,
+            .target_midi = ev->pitch_midi
         };
         const ss_sample_voice_config_t config = {
             .loop = {0, 0, 0, 0}, .attack_frames = attack, .release_frames = release,
@@ -461,6 +610,11 @@ static void track_event(scene_t *s, const ss_bridge_event_t *ev, uint64_t block_
     hash_bytes(&st->event_hash, ev->layer_id, 1);
     hash_bytes(&st->event_hash, ev->pitch_midi, 1);
     hash_bytes(&st->event_hash, ev->velocity, 1);
+    hash_bytes(&st->event_hash, ev->articulation, 1);
+    if (ev->layer_id == SCENE_LEAD_LAYER) {
+        if (ev->kind == SS_BRIDGE_ON) ++st->lead_ons;
+        else ++st->lead_offs;
+    }
     if (ev->kind == SS_BRIDGE_ON) {
         uint8_t layer = ev->layer_id < SCENE_LAYERS ? ev->layer_id : 0u;
         uint64_t prev = st->layer_ons[layer] ? st->last_on_frame[layer] : 0u;
@@ -534,6 +688,11 @@ static int ss_scene_run(const ss_scene_config_t *config, ss_scene_stats_t *stats
         lane->request.seed = config->seed;
         lane->request.anchor_tick = 0u;
     }
+#ifdef SS_SCENE_LEAD
+    if (config->lead && !lead_init(s, info.anchor_ticks)) return 0;
+#else
+    (void)config->lead; /* Compilado sin la capa de lead (ver SS_SCENE_LEAD). */
+#endif
     if (wav) wav_header(wav, 0u);
 
     for (;;) {
@@ -637,6 +796,11 @@ static void ss_scene_print(const ss_scene_config_t *c, const ss_scene_stats_t *s
            (unsigned long long)st->voice_steals, (unsigned long long)st->voice_errors,
            (unsigned long long)st->clipped, (unsigned long long)st->tick_regressions,
            (unsigned long long)st->frame_regressions);
+    printf("scene: lead_frases=%llu respuestas=%llu variaciones=%llu lead_on=%llu lead_off=%llu "
+           "lead_capacity=%llu\n",
+           (unsigned long long)st->lead_phrases, (unsigned long long)st->lead_responses,
+           (unsigned long long)st->lead_variations, (unsigned long long)st->lead_ons,
+           (unsigned long long)st->lead_offs, (unsigned long long)st->lead_capacity);
     for (layer = 1; layer < SCENE_LAYERS; ++layer)
         printf("scene: capa=%u on=%llu hueco_max=%.3f s\n", (unsigned)layer,
                (unsigned long long)st->layer_ons[layer],
@@ -653,18 +817,19 @@ int main(int argc, char **argv)
 {
     ss_scene_config_t config = {0};
     ss_scene_stats_t stats;
-    unsigned long profile, seed, seconds, humanize = 2ul;
+    unsigned long profile, seed, seconds, humanize = 2ul, lead = 1ul;
     FILE *wav;
-    if (argc != 5 && argc != 6) {
-        fprintf(stderr, "Uso: %s perfil(1..6) semilla segundos salida.wav [humanize 0..3]\n", argv[0]);
+    if (argc != 5 && argc != 6 && argc != 7) {
+        fprintf(stderr, "Uso: %s perfil(1..6) semilla segundos salida.wav [humanize 0..3] [lead 0|1]\n", argv[0]);
         return EXIT_FAILURE;
     }
     profile = strtoul(argv[1], NULL, 10);
     seed = strtoul(argv[2], NULL, 10);
     seconds = strtoul(argv[3], NULL, 10);
-    if (argc == 6) humanize = strtoul(argv[5], NULL, 10);
+    if (argc >= 6) humanize = strtoul(argv[5], NULL, 10);
+    if (argc == 7) lead = strtoul(argv[6], NULL, 10);
     if (profile < 1ul || profile > 6ul || seconds == 0ul || seconds > 3600ul * 3ul ||
-        humanize > SS_MUSIC_PROFILE_HUMANIZE_MAX || seed > UINT32_MAX) {
+        humanize > SS_MUSIC_PROFILE_HUMANIZE_MAX || seed > UINT32_MAX || lead > 1ul) {
         fprintf(stderr, "render_scene: argumentos fuera de rango\n");
         return EXIT_FAILURE;
     }
@@ -672,6 +837,7 @@ int main(int argc, char **argv)
     config.seed = (uint32_t)seed;
     config.seconds = (uint32_t)seconds;
     config.humanize = (uint8_t)humanize;
+    config.lead = (uint8_t)lead;
     config.block_frames = 256u;
     config.render_audio = 1;
     wav = fopen(argv[4], "wb");
@@ -685,7 +851,9 @@ int main(int argc, char **argv)
     ss_scene_print(&config, &stats);
     /* Invariantes de seguridad: cualquier violación es fallo del render. */
     if (stats.orphan_on || stats.orphan_off || stats.submit_late || stats.submit_other ||
-        stats.voice_errors || stats.tick_regressions || stats.frame_regressions || stats.ons != stats.offs) {
+        stats.voice_errors || stats.tick_regressions || stats.frame_regressions ||
+        stats.ons != stats.offs || stats.lead_capacity ||
+        (stats.lead_phrases > 0u && stats.lead_ons != stats.lead_offs)) {
         fprintf(stderr, "render_scene: invariantes violados\n");
         return EXIT_FAILURE;
     }

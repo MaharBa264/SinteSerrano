@@ -31,8 +31,8 @@ jobs:
         run: |
           "$CC" --version
           read -r -a opt <<< "$HOST_FLAGS"
-          includes=(-Ifirmware -Isrc/platform -Isrc/music -Isrc/bridge -Isrc/ui -Isrc/audio)
-          mapfile -t units < <(find src/audio src/bridge src/music src/ui firmware -name '*.c' | sort)
+          includes=(-Ifirmware -Isrc/platform -Isrc/music -Isrc/bridge -Isrc/ui -Isrc/audio -Isrc/storage)
+          mapfile -t units < <(find src/audio src/bridge src/music src/storage src/ui firmware -name '*.c' | sort)
           for test in test_dev_voice test_dev_vertical; do
             "$CC" -std=c11 -ffp-contract=off -Wall -Wextra -Werror -Wpedantic "${opt[@]}" "${includes[@]}" "${units[@]}" "tests/firmware/$test.c" -o "/tmp/$test"
             "/tmp/$test"
@@ -65,14 +65,14 @@ jobs:
           source .audit/emsdk/emsdk_env.sh
           emcc --version
           patched=$(python3 tools/dev_vertical.py --upstream "$upstream")
-          mapfile -t units < <(find "$root/src/audio" "$root/src/bridge" "$root/src/music" "$root/src/ui" "$root/firmware" -name '*.c' | sort)
+          mapfile -t units < <(find "$root/src/audio" "$root/src/bridge" "$root/src/music" "$root/src/storage" "$root/src/ui" "$root/firmware" -name '*.c' | sort)
           cd "$upstream"
           mkdir -p build/gen build/ss_vertical
           "$root/.audit/venv/bin/python" tools/gen_font.py build/gen/felucca_font.h >/dev/null
           python3 tools/gen_words.py firmware/words.tsv web/words build/gen/ann_words.h >/dev/null
           emcc -O2 -ffp-contract=off -std=gnu11 -DEN_HOST -DEN_WEB '-DEN_VERSION="DEV"' \
             -Ifirmware/src -Ifirmware/src/dsp -Ibuild/gen -I"$root/firmware" \
-            -I"$root/src/platform" -I"$root/src/music" -I"$root/src/bridge" -I"$root/src/ui" -I"$root/src/audio" \
+            -I"$root/src/platform" -I"$root/src/music" -I"$root/src/bridge" -I"$root/src/ui" -I"$root/src/audio" -I"$root/src/storage" \
             --no-entry -sSTANDALONE_WASM -sSTACK_SIZE=1048576 -sINITIAL_MEMORY=33554432 -sFILESYSTEM=0 \
             -sEXPORTED_FUNCTIONS=_en_panic \
             -o build/ss_vertical/amb.wasm web/emu/amb_web.c "$patched" "${units[@]}"

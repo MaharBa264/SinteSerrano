@@ -18,7 +18,7 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 compiler=${CC:-cc}
 work=${1:-$(mktemp -d)}
 mkdir -p -- "$work"
-sources=(src/audio/pcm_source.c src/audio/sample_cursor.c src/audio/sample_voice.c)
+sources=(src/audio/pcm_source.c src/audio/sample_cursor.c src/audio/sample_voice.c src/audio/ss_sample_asset.c)
 
 if grep -nw 'double' src/audio/*.c src/audio/*.h; then
     printf 'fpu: FALLA, la palabra double aparece en src/audio\n' >&2
@@ -30,7 +30,7 @@ if grep -nE '#[[:space:]]*include[[:space:]]*<(math|string)\.h>' src/audio/*.c s
 fi
 
 strict=(-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wdouble-promotion
-        -Wfloat-conversion -fsingle-precision-constant -Isrc/audio)
+        -Wfloat-conversion -fsingle-precision-constant -Isrc/audio -Isrc/storage)
 for source in "${sources[@]}"; do
     "$compiler" "${strict[@]}" -c "$source" -o "$work/host_$(basename "$source" .c).o"
 done

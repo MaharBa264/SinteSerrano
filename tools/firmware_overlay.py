@@ -35,6 +35,7 @@ KEEP = [
     "ss_control_owner_init", "ss_music_profile_emit", "ss_music_live_response",
     "ss_serrana_frame", "ss_sample_store_mount", "ss_sample_transfer_process",
     "ss_sample_voice_render",
+    "ss_music_phrase_vary", "ss_sample_asset_voice_prepare", "ss_sysex_encode_xfer", "ss_sysex_decode_xfer",
 ]
 VERTICAL_UNITS = ("ss_dev_vertical", "ss_dev_voice")
 SNAPSHOT_HOOKS = ("en_lead_key", "en_panic", "en_render")

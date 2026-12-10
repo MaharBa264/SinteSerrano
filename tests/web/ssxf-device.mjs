@@ -35,7 +35,14 @@ export function fakeDevice({ maxChunkFrames = 64, retryLimit = 4, generation = 0
         if (device.session === req.session) return reply(req, true, CODE.DUPLICATE, 0n);
         if (view.getBigUint64(16, true) !== device.generation) return reply(req, false, CODE.GENERATION, device.generation);
         Object.assign(device, { session: req.session, next: 1, written: 0, pcm: [],
-          total: Number(view.getBigUint64(24, true)), crc: view.getUint32(52, true) });
+          total: Number(view.getBigUint64(24, true)), crc: view.getUint32(52, true),
+          manifest: {
+            frameCount: Number(view.getBigUint64(24, true)),
+            rootCents: view.getInt16(56, true),
+            tonalMode: req.payload[59],
+            loopMode: req.payload[60],
+            rootMidi: req.payload[61],
+          } });
         return reply(req, true, CODE.OK, 0n);
       case TYPE.CHUNK: {
         if (req.session !== device.session) return reply(req, false, CODE.STATE, 0n);

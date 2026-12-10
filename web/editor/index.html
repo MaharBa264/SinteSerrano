@@ -48,6 +48,7 @@
             <select id="serrana-meter">
               <option>3/4</option>
               <option>6/8</option>
+              <option>2/4</option>
             </select>
           </label>
           <button type="button" id="serrana-play">Animar</button>
@@ -68,14 +69,30 @@
         <p class="hint">Podés preparar un WAV mono. El envío al FM‑1 requiere soporte en el firmware.</p>
         <p id="wave-status" class="status" role="status"></p>
         <button id="wave-download" type="button" disabled>Descargar WAV mono</button>
+        <fieldset class="trim">
+          <legend>Recortar muestra</legend>
+          <div class="actions">
+            <label>Inicio (s) <input id="trim-start" type="number" min="0" step="0.001" value="0"></label>
+            <label>Fin (s) <input id="trim-end" type="number" min="0" step="0.001" value="0"></label>
+          </div>
+          <div class="actions">
+            <button id="trim-apply" type="button" disabled>Recortar</button>
+            <button id="trim-reset" type="button" disabled>Restaurar</button>
+          </div>
+          <p class="hint">El recorte no modifica el archivo abierto: podés restaurarlo mientras no cierres la página.</p>
+          <p id="trim-status" class="status" role="status"></p>
+        </fieldset>
         <fieldset class="send">
           <legend>Enviar al FM‑1</legend>
           <label>Nombre <input id="sample-name" type="text" maxlength="32" value="muestra"></label>
           <label>Nota raíz MIDI <input id="sample-root" type="number" min="0" max="127" value="60"></label>
+          <label>Desviación de altura (cents) <input id="sample-root-cents" type="number" min="-99" max="99" step="1" value="0"></label>
+          <p class="hint">Positivo si la muestra original suena más aguda que la nota raíz; se guarda como desviación.</p>
           <label><input id="sample-unpitched" type="checkbox"> Sin tono (percusión o ruido)</label>
           <label><input id="sample-loop" type="checkbox"> Repetir la muestra completa (drone)</label>
           <progress id="sample-progress" max="1" value="0"></progress>
           <div class="actions">
+            <button id="serial-connect" type="button">Conectar USB</button>
             <button id="sample-send" type="button" disabled>Enviar</button>
             <button id="sample-cancel" type="button" disabled>Cancelar</button>
           </div>

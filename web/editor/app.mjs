@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { MidiNotes, keys, outputIsAvailable, playKey } from './midi.mjs';
 import { WAVE_LIMITS, encodeWave, parseWave } from './wave.mjs';
+import { clampRootCents, framesForSeconds, trimWave } from './edit.mjs';
 import { TYPE, decodeFrame, decodeStatus, encodeFrame, sendSample } from './transfer.mjs';
+import { openSerialTransport } from './serial.mjs';
 import {
   MAX_COMPOSITION_JSON_BYTES, compositionToJSON, compositionToMIDI,
   createDemoComposition, parseCompositionJSON,
@@ -224,36 +226,91 @@ function download(content, type, name) {
 
 const waveFile = find('wave-file');
 const waveDownload = find('wave-download');
+const trimStart = find('trim-start');
+const trimEnd = find('trim-end');
+const trimApply = find('trim-apply');
+const trimReset = find('trim-reset');
 let wave;
+let loadedWave;
 let waveRequest = 0;
+
+function describeWave() {
+  const seconds = (wave.pcm.length / wave.sampleRate).toLocaleString('es-AR', { maximumFractionDigits: 3 });
+  return `${seconds} s · ${wave.sampleRate.toLocaleString('es-AR')} Hz · PCM16 mono`;
+}
+
+function resetTrimFields() {
+  trimStart.value = '0';
+  trimEnd.value = wave ? String(wave.pcm.length / wave.sampleRate) : '0';
+  status('trim-status', '');
+}
+
+function refreshWaveControls() {
+  waveDownload.disabled = !wave;
+  trimApply.disabled = !wave;
+  trimReset.disabled = !wave || wave === loadedWave;
+  refreshSend();
+}
+
 waveFile.addEventListener('change', async () => {
   const request = ++waveRequest;
   const file = waveFile.files[0];
   wave = undefined;
-  waveDownload.disabled = true;
+  loadedWave = undefined;
+  resetTrimFields();
   status('wave-status', '');
-  if (!file) return;
+  if (!file) {
+    refreshWaveControls();
+    return;
+  }
   try {
     if (file.size > WAVE_LIMITS.maxFileBytes) throw new Error('El WAV supera el límite local de 16 MiB.');
     const bytes = await file.arrayBuffer();
     if (request !== waveRequest) return;
     wave = parseWave(bytes);
-    waveDownload.disabled = false;
-    const seconds = (wave.frameCount / wave.sampleRate).toLocaleString('es-AR', { maximumFractionDigits: 3 });
-    status('wave-status', `${seconds} s · ${wave.sampleRate.toLocaleString('es-AR')} Hz · PCM16 mono`);
+    loadedWave = wave;
+    resetTrimFields();
+    status('wave-status', describeWave());
   } catch (error) {
     if (request === waveRequest) status('wave-status', error.message, true);
   } finally {
-    if (request === waveRequest) refreshSend();
+    if (request === waveRequest) refreshWaveControls();
   }
 });
 
-// Envío SSXF. El transporte lo aporta la conexión con el firmware; hasta que
-// exista el endpoint, globalThis.sinteSerranoSampleTransport queda vacío y el
-// envío permanece deshabilitado. Nunca se informa "guardado" sin ACK de FINISH.
+trimApply.addEventListener('click', () => {
+  if (!wave) return;
+  try {
+    const start = framesForSeconds(Number(trimStart.value), wave.sampleRate);
+    const end = framesForSeconds(Number(trimEnd.value), wave.sampleRate);
+    const before = wave.pcm.length;
+    wave = trimWave(wave, start, end);
+    trimStart.value = '0';
+    trimEnd.value = String(wave.pcm.length / wave.sampleRate);
+    status('wave-status', describeWave());
+    status('trim-status', `Recorte: ${before} → ${wave.pcm.length} frames.`);
+    refreshWaveControls();
+  } catch (error) {
+    status('trim-status', error.message, true);
+  }
+});
+
+trimReset.addEventListener('click', () => {
+  if (!loadedWave) return;
+  wave = loadedWave;
+  resetTrimFields();
+  status('wave-status', describeWave());
+  status('trim-status', 'Recorte restaurado.');
+  refreshWaveControls();
+});
+
+// Envío SSXF. El transporte puede venir de Web Serial (USB) o, en pruebas,
+// de globalThis.sinteSerranoSampleTransport. Sin transporte el envío queda
+// deshabilitado. Nunca se informa "guardado" sin ACK de FINISH.
 const sampleSend = find('sample-send');
 const sampleCancel = find('sample-cancel');
 const sampleProgress = find('sample-progress');
+const serialConnect = find('serial-connect');
 let sending;
 
 function sampleTransport() {
@@ -265,9 +322,29 @@ function refreshSend() {
   sampleSend.disabled = !wave || !!sending || !sampleTransport();
   sampleCancel.disabled = !sending;
   if (wave && !sending && !sampleTransport()) {
-    status('sample-send-status', 'El firmware todavía no expone la transferencia de muestras.');
+    status('sample-send-status', 'Conectá el FM‑1 por USB. El firmware todavía no expone la transferencia.');
   }
 }
+
+serialConnect?.addEventListener('click', async () => {
+  const serial = globalThis.navigator?.serial;
+  if (!serial?.requestPort) {
+    status('sample-send-status', 'Este navegador no ofrece Web Serial. Usá Chrome o Edge en localhost o HTTPS.', true);
+    return;
+  }
+  serialConnect.disabled = true;
+  try {
+    const port = await serial.requestPort();
+    const transport = await openSerialTransport({ port });
+    globalThis.sinteSerranoSampleTransport = transport;
+    status('sample-send-status', 'FM‑1 conectado por USB.');
+    refreshSend();
+  } catch (error) {
+    status('sample-send-status', error.message, true);
+  } finally {
+    serialConnect.disabled = false;
+  }
+});
 
 // El mismo nombre identifica el mismo asset: reenviarlo lo reemplaza.
 async function assetIdFor(name) {
@@ -286,6 +363,13 @@ sampleSend.addEventListener('click', async () => {
   const unpitched = find('sample-unpitched').checked;
   const loop = find('sample-loop').checked;
   const name = find('sample-name').value.trim() || 'muestra';
+  let rootCents = 0;
+  try {
+    rootCents = unpitched ? 0 : clampRootCents(Number(find('sample-root-cents').value || 0));
+  } catch (error) {
+    status('sample-send-status', error.message, true);
+    return;
+  }
   sending = new AbortController();
   refreshSend();
   sampleProgress.value = 0;
@@ -300,7 +384,7 @@ sampleSend.addEventListener('click', async () => {
         expectedGeneration: await activeGeneration(transport),
         tonalMode: unpitched ? 'unpitched' : 'pitched',
         rootMidi: unpitched ? null : Number(find('sample-root').value),
-        rootCents: 0,
+        rootCents,
         loopMode: loop ? 'forward' : 'off',
         loopStart: 0n,
         loopEnd: loop ? BigInt(wave.pcm.length) : 0n,

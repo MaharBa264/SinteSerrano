@@ -58,6 +58,14 @@ static void check_run(const ss_scene_config_t *c, const ss_scene_stats_t *st)
     CHECK(st->tick_regressions == 0u && st->frame_regressions == 0u);
     CHECK(st->voice_errors == 0u && st->voice_steals == 0u && st->clipped == 0u);
     CHECK(st->max_ledger <= SS_BRIDGE_NOTES);
+#ifdef SS_SCENE_LEAD
+    if (c->lead) {
+        CHECK(st->lead_phrases > 0u);
+        CHECK(st->lead_ons > 0u && st->lead_ons == st->lead_offs);
+        CHECK(st->lead_capacity == 0u);
+        CHECK(st->lead_responses > 0u && st->lead_variations > 0u);
+    }
+#endif
     for (layer = 1; layer < SCENE_LAYERS; ++layer) {
         ss_music_profile_layer_info_t li;
         CHECK(ss_music_profile_layer(c->profile, layer, &li) == SS_MUSIC_OK);
@@ -97,6 +105,7 @@ int main(int argc, char **argv)
         c.seed = 0xA08u + (uint32_t)p;
         c.seconds = minutes * 60u;
         c.humanize = SS_MUSIC_PROFILE_HUMANIZE_MAX;
+        c.lead = 1u;
         c.block_frames = 256u;
         c.render_audio = 1;
         CHECK(ss_scene_run(&c, &a, NULL));

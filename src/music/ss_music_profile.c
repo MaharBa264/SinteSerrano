@@ -183,6 +183,38 @@ static int32_t draw(uint32_t seed, uint8_t layer, uint64_t cycle, uint32_t index
     return 0;
 }
 
+/* Desplazamiento de velocity en [-bound, bound]. Dominio propio (constante
+ * 0xA5A5F00D) para no correlacionar con el desplazamiento de tick: el resultado
+ * depende sólo de (seed, capa, ciclo, índice), igual que draw(). */
+static int32_t draw_velocity(uint32_t seed, uint8_t layer, uint64_t cycle,
+                             uint32_t index, uint32_t bound)
+{
+    uint32_t span = 2u * bound + 1u, limit, state, tries;
+    if (bound == 0u) return 0;
+    state = (seed != 0u ? seed : UINT32_C(0x6D2B79F5)) ^ layer_salt[layer];
+    state ^= UINT32_C(0xA5A5F00D); /* Stream distinto al de la humanización de tick. */
+    if (state == 0u) state = UINT32_C(0x6D2B79F5);
+    state = mix32(state ^ mix32((uint32_t)cycle ^ mix32((uint32_t)(cycle >> 32) ^ mix32(index))));
+    if (state == 0u) state = UINT32_C(0x6D2B79F5);
+    limit = UINT32_MAX - (UINT32_MAX % span) - 1u;
+    for (tries = 0u; tries < 16u; ++tries) {
+        uint32_t x = xorshift32(&state);
+        if (x <= limit) return (int32_t)(x % span) - (int32_t)bound;
+    }
+    return 0;
+}
+
+/* Velocity humanizada 1..127; cota +-2*humanize_ticks. */
+static uint8_t humanized_velocity(uint32_t seed, uint8_t layer, uint64_t cycle,
+                                  uint32_t index, uint8_t base, uint8_t humanize_ticks)
+{
+    int32_t v = (int32_t)base +
+        draw_velocity(seed, layer, cycle, index, 2u * (uint32_t)humanize_ticks);
+    if (v < 1) v = 1;
+    if (v > 127) v = 127;
+    return (uint8_t)v;
+}
+
 static uint32_t min_u32(uint32_t a, uint32_t b) { return a < b ? a : b; }
 
 /* Límites de humanización: no mover anclas, no salir del compás/ventana,
@@ -252,7 +284,8 @@ ss_music_result_t ss_music_profile_emit(const ss_music_profile_request_t *reques
             if (d > 0) e.gate_ticks = s->gate > (uint32_t)d ? s->gate - (uint32_t)d : 1u;
             e.rel_pitch = s->rel_pitch;
             e.role = s->role;
-            e.velocity = s->velocity;
+            e.velocity = humanized_velocity(request->seed, request->layer, k, i, s->velocity,
+                                            request->humanize_ticks);
             e.accent = s->accent;
             e.index = (uint16_t)i;
             out[written++] = e;

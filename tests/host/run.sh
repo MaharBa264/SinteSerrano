@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 output=$(mktemp -d)
-trap 'rm -f -- "$output/test_div64" "$output/test_music" "$output/test_audio" "$output/test_core" "$output/test_bridge" "$output/test_safety" "$output/test_control" "$output/test_phrase" "$output/test_voice" "$output/test_live" "$output/test_sample_store" "$output/test_sample_transfer" "$output/test_f23" "$output/test_serrana" "$output/test_profile" "$output/test_scene" "$output/render_phrase" "$output/phrase.wav"; rmdir -- "$output"' EXIT
+trap 'rm -f -- "$output/test_div64" "$output/test_music" "$output/test_audio" "$output/test_core" "$output/test_bridge" "$output/test_safety" "$output/test_control" "$output/test_phrase" "$output/test_voice" "$output/test_live" "$output/test_sample_store" "$output/test_sample_asset" "$output/test_sample_transfer" "$output/test_sysex" "$output/test_f23" "$output/test_serrana" "$output/test_profile" "$output/test_scene" "$output/render_phrase" "$output/phrase.wav"; rmdir -- "$output"' EXIT
 
 compiler=${CC:-cc}
 flags=(-std=c11 -g -Wall -Wextra -Wpedantic -Werror -Isrc/platform)
@@ -53,13 +53,20 @@ audio=(src/audio/pcm_source.c src/audio/sample_cursor.c)
 CC=gcc bash tests/audio/check_single_precision.sh
 live=(src/music/ss_music_scale.c src/music/ss_music_phrase.c src/music/ss_music_live.c)
 store=src/storage/ss_sample_store.c
+transfer=src/transfer/ss_sample_transfer.c
 "$compiler" "${flags[@]}" -Isrc/music "${live[@]}" tests/music/test_live.c -o "$output/test_live"
 "$output/test_live"
 "$compiler" "${flags[@]}" -Isrc/storage "$store" tests/storage/test_sample_store.c -o "$output/test_sample_store"
 "$output/test_sample_store"
-"$compiler" "${flags[@]}" -Isrc/storage -Isrc/transfer "$store" src/transfer/ss_sample_transfer.c \
+"$compiler" "${flags[@]}" -Isrc/audio -Isrc/storage "$store" "${audio[@]}" \
+    src/audio/sample_voice.c src/audio/ss_sample_asset.c tests/audio/test_asset.c -lm -o "$output/test_sample_asset"
+"$output/test_sample_asset"
+"$compiler" "${flags[@]}" -Isrc/storage -Isrc/transfer "$store" "$transfer" \
     tests/transfer/test_sample_transfer.c -o "$output/test_sample_transfer"
 "$output/test_sample_transfer" tests/transfer/vectors.txt
+"$compiler" "${flags[@]}" -Isrc/storage -Isrc/transfer "$store" "$transfer" \
+    src/transfer/ss_sysex.c tests/transfer/test_sysex.c -o "$output/test_sysex"
+"$output/test_sysex" tests/transfer/sysex_vectors.txt
 "$compiler" "${flags[@]}" -Isrc/music -Isrc/bridge -Isrc/audio -Isrc/storage \
     "${live[@]}" src/music/ss_music_clock.c src/bridge/ss_bridge.c src/bridge/ss_manual_session.c \
     "${audio[@]}" src/audio/sample_voice.c "$store" tests/host/test_f23.c -lm -o "$output/test_f23"
@@ -70,9 +77,10 @@ store=src/storage/ss_sample_store.c
 "$compiler" "${flags[@]}" -Isrc/music src/music/ss_music_clock.c \
     src/music/ss_music_profile.c tests/music/test_profile.c -o "$output/test_profile"
 "$output/test_profile"
-scene_src=(src/music/ss_music_clock.c src/music/ss_music_profile.c "${audio[@]}" src/audio/sample_voice.c \
+scene_src=(src/music/ss_music_clock.c src/music/ss_music_profile.c src/music/ss_music_scale.c \
+    src/music/ss_music_phrase.c "${audio[@]}" src/audio/sample_voice.c \
     src/bridge/ss_bridge.c src/bridge/ss_safety.c)
-"$compiler" "${flags[@]}" -Isrc/music -Isrc/audio -Isrc/bridge "${scene_src[@]}" \
+"$compiler" "${flags[@]}" -DSS_SCENE_LEAD -Isrc/music -Isrc/audio -Isrc/bridge "${scene_src[@]}" \
     tests/music/test_scene.c -lm -o "$output/test_scene"
 scene_minutes=60
 [ "${1:-}" = --sanitize ] && scene_minutes=5

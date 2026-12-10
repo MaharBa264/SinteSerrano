@@ -98,7 +98,7 @@ test('la app abre una salida MIDI y descarga WAV, JSON y MIDI desde sus controle
   await access.fire('statechange');
   assert.equal(select.value, '');
 
-  const pcm = new Int16Array([-20000, 0, 20000]);
+  const pcm = new Int16Array([-20000, 0, 20000, 10000]);
   const sample = encodeWave({ sampleRate: 24000, pcm });
   const waveFile = controls.get('wave-file');
   waveFile.files = [new Blob([sample])];
@@ -106,6 +106,8 @@ test('la app abre una salida MIDI y descarga WAV, JSON y MIDI desde sus controle
   await controls.get('wave-download').fire('click');
   const waveBlob = downloads.get('sample-mono.wav');
   assert.deepEqual(parseWave(await waveBlob.arrayBuffer()).pcm, pcm);
+  assert.equal(controls.get('trim-apply').disabled, false);
+  assert.equal(controls.get('trim-reset').disabled, true);
 
   // Sin endpoint de firmware el envío queda deshabilitado y lo explica.
   const sendButton = controls.get('sample-send');
@@ -114,11 +116,14 @@ test('la app abre una salida MIDI y descarga WAV, JSON y MIDI desde sus controle
   // Con un equipo SSXF simulado, "guardada" aparece sólo tras el commit.
   const device = fakeDevice({ maxChunkFrames: 2, generation: 4n });
   setGlobal('sinteSerranoSampleTransport', async (bytes) => device.handle(bytes));
+  controls.get('sample-root').value = '60';
+  controls.get('sample-root-cents').value = '7';
   await waveFile.fire('change');
   assert.equal(sendButton.disabled, false);
   await sendButton.fire('click');
   assert.match(controls.get('sample-send-status').textContent, /Guardada en el FM‑1 · generación 5/);
   assert.deepEqual(device.active, pcm);
+  assert.deepEqual(device.manifest, { frameCount: 4, rootCents: 7, tonalMode: 0, loopMode: 0, rootMidi: 60 });
   assert.equal(controls.get('sample-progress').value, 1);
   assert.equal(controls.get('sample-cancel').disabled, true);
   // Si otra fuente publicó entre STATUS y BEGIN, se informa error, no guardado.
@@ -133,6 +138,24 @@ test('la app abre una salida MIDI y descarga WAV, JSON y MIDI desde sus controle
   await sendButton.fire('click');
   assert.equal(controls.get('sample-send-status').dataset.error, 'true');
   assert.equal(stale.active, null);
+
+  // Recorte y restauración trabajan sobre la copia en memoria, no sobre el archivo.
+  controls.get('trim-start').value = String(1 / 24000);
+  controls.get('trim-end').value = String(3 / 24000);
+  await controls.get('trim-apply').fire('click');
+  assert.match(controls.get('trim-status').textContent, /4 → 2 frames/);
+  assert.equal(controls.get('trim-reset').disabled, false);
+  await controls.get('wave-download').fire('click');
+  assert.deepEqual(parseWave(await downloads.get('sample-mono.wav').arrayBuffer()).pcm,
+    Int16Array.from([0, 20000]));
+  controls.get('trim-start').value = String(4 / 24000);
+  controls.get('trim-end').value = String(1 / 24000);
+  await controls.get('trim-apply').fire('click');
+  assert.equal(controls.get('trim-status').dataset.error, 'true');
+  await controls.get('trim-reset').fire('click');
+  assert.equal(controls.get('trim-reset').disabled, true);
+  await controls.get('wave-download').fire('click');
+  assert.deepEqual(parseWave(await downloads.get('sample-mono.wav').arrayBuffer()).pcm, pcm);
 
   await controls.get('song-demo').fire('click');
   await controls.get('song-json').fire('click');
