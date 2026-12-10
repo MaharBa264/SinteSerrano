@@ -139,6 +139,7 @@ export function createSerialTransport(port, options = {}) {
         try { await receiver.cancel(); } catch { /* ya cerrado */ }
         try { receiver.releaseLock(); } catch { /* ya liberado */ }
         try { sender.releaseLock(); } catch { /* ya liberado */ }
+        try { await port?.setSignals?.({ dataTerminalReady: false }); } catch { /* enlace perdido */ }
         await port?.close?.();
       } finally {
         frames.length = 0;
@@ -173,6 +174,7 @@ export async function openSerialTransport(options = {}) {
   }
   await port.open({ baudRate: options.baudRate ?? 115200 });
   try {
+    await port.setSignals?.({ dataTerminalReady: true });
     return createSerialTransport(port, options);
   } catch (error) {
     try { await port.close?.(); } catch { /* conservar el error de preparación */ }

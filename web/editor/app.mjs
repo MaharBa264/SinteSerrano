@@ -326,7 +326,7 @@ function refreshSend(explainUnavailable = true) {
   sampleCancel.disabled = !sending;
   if (serialConnect) serialConnect.disabled = !!sending || serialConnecting;
   if (explainUnavailable && wave && !sending && !serialConnecting && !sampleTransport()) {
-    status('sample-send-status', 'Conectá el FM‑1 por USB. El firmware todavía no expone la transferencia.');
+    status('sample-send-status', 'Conectá el FM‑1 por USB y elegí el puerto del firmware con transferencia de muestras.');
   }
 }
 

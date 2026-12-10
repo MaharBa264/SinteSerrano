@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { verifySamplesThroughSerial } from './usb_wasm_port.mjs';
 
 let memory;
 const wasi = new Proxy({
@@ -112,3 +113,4 @@ while (dev.web_now() - stressStart < simulatedDurationMs) {
 assert.ok(gestures > 1000 && panicChecks > 0, 'cobertura sostenida de pulsaciones y pánico');
 assert.ok(dev.web_blits() > stressBlits, 'el tablero siguió dibujando durante la prueba');
 console.log(`DEV WASM sostenido: ${dev.web_now() - stressStart} ms simulados, ${gestures} ráfagas, ${panicChecks} reataques tras pánico`);
+await verifySamplesThroughSerial(dev);

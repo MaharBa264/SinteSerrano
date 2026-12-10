@@ -1,10 +1,10 @@
 name: Teclado y voz DEV en host y WASM
 on:
   push:
-    branches: ["codex/dev-vertical", "ss/**", "develop"]
-    paths: ["firmware/**", "src/**", "tests/firmware/**", "tools/dev_vertical.py", ".github/workflows/dev-vertical.yml"]
+    branches: ["codex/dev-vertical", "codex/usb-samples-dev", "ss/**", "develop"]
+    paths: ["firmware/**", "src/**", "tests/firmware/**", "web/editor/serial.mjs", "web/editor/transfer.mjs", "web/editor/wave.mjs", "tools/dev_vertical.py", ".github/workflows/dev-vertical.yml"]
   pull_request:
-    paths: ["firmware/**", "src/**", "tests/firmware/**", "tools/dev_vertical.py", ".github/workflows/dev-vertical.yml"]
+    paths: ["firmware/**", "src/**", "tests/firmware/**", "web/editor/serial.mjs", "web/editor/transfer.mjs", "web/editor/wave.mjs", "tools/dev_vertical.py", ".github/workflows/dev-vertical.yml"]
 permissions:
   contents: read
 jobs:
@@ -31,9 +31,9 @@ jobs:
         run: |
           "$CC" --version
           read -r -a opt <<< "$HOST_FLAGS"
-          includes=(-Ifirmware -Isrc/platform -Isrc/music -Isrc/bridge -Isrc/ui -Isrc/audio -Isrc/storage)
-          mapfile -t units < <(find src/audio src/bridge src/music src/storage src/ui firmware -name '*.c' | sort)
-          for test in test_dev_voice test_dev_vertical; do
+          includes=(-Ifirmware -Isrc/platform -Isrc/music -Isrc/bridge -Isrc/ui -Isrc/audio -Isrc/storage -Isrc/transfer)
+          mapfile -t units < <(find src/audio src/bridge src/music src/storage src/transfer src/ui firmware -name '*.c' | sort)
+          for test in test_dev_voice test_dev_vertical test_usb_samples; do
             "$CC" -std=c11 -ffp-contract=off -Wall -Wextra -Werror -Wpedantic "${opt[@]}" "${includes[@]}" "${units[@]}" "tests/firmware/$test.c" -o "/tmp/$test"
             "/tmp/$test"
           done
@@ -65,16 +65,16 @@ jobs:
           source .audit/emsdk/emsdk_env.sh
           emcc --version
           patched=$(python3 tools/dev_vertical.py --upstream "$upstream")
-          mapfile -t units < <(find "$root/src/audio" "$root/src/bridge" "$root/src/music" "$root/src/storage" "$root/src/ui" "$root/firmware" -name '*.c' | sort)
+          mapfile -t units < <(find "$root/src/audio" "$root/src/bridge" "$root/src/music" "$root/src/storage" "$root/src/transfer" "$root/src/ui" "$root/firmware" -name '*.c' | sort)
           cd "$upstream"
           mkdir -p build/gen build/ss_vertical
           "$root/.audit/venv/bin/python" tools/gen_font.py build/gen/felucca_font.h >/dev/null
           python3 tools/gen_words.py firmware/words.tsv web/words build/gen/ann_words.h >/dev/null
           emcc -O2 -ffp-contract=off -std=gnu11 -DEN_HOST -DEN_WEB '-DEN_VERSION="DEV"' \
             -Ifirmware/src -Ifirmware/src/dsp -Ibuild/gen -I"$root/firmware" \
-            -I"$root/src/platform" -I"$root/src/music" -I"$root/src/bridge" -I"$root/src/ui" -I"$root/src/audio" -I"$root/src/storage" \
+            -I"$root/src/platform" -I"$root/src/music" -I"$root/src/bridge" -I"$root/src/ui" -I"$root/src/audio" -I"$root/src/storage" -I"$root/src/transfer" \
             --no-entry -sSTANDALONE_WASM -sSTACK_SIZE=1048576 -sINITIAL_MEMORY=33554432 -sFILESYSTEM=0 \
             -sEXPORTED_FUNCTIONS=_en_panic \
-            -o build/ss_vertical/amb.wasm web/emu/amb_web.c "$patched" "${units[@]}"
+            -o build/ss_vertical/amb.wasm web/emu/amb_web.c "$patched" "${units[@]}" "$root/tests/firmware/usb_wasm_port.c"
           node "$root/tests/firmware/dev_wasm.test.mjs" build/ss_vertical/amb.wasm
           git diff --exit-code

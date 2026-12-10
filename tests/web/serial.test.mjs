@@ -106,12 +106,16 @@ test('cerrar rechaza pendientes y llamadas posteriores', async () => {
 });
 
 test('openSerialTransport abre el puerto a 115200 y valida el puerto', async () => {
-  const port = { opened: null, open(options) { this.opened = options; } };
+  const signals = [];
+  const port = { opened: null, open(options) { this.opened = options; },
+    async setSignals(value) { signals.push(value); } };
   await assert.rejects(openSerialTransport({}), (error) => error.code === 'PORT');
   const transport = await openSerialTransport({ port, reader: controllableReader(), writer: memoryWriter() });
   assert.deepEqual(port.opened, { baudRate: 115200 });
   assert.equal(typeof transport, 'function');
+  assert.deepEqual(signals, [{ dataTerminalReady: true }]);
   await transport.close();
+  assert.deepEqual(signals, [{ dataTerminalReady: true }, { dataTerminalReady: false }]);
 });
 
 test('cerrar libera el puerto real una sola vez y permite volver a abrirlo', async () => {

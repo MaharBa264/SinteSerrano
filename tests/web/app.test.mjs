@@ -112,7 +112,7 @@ test('la app abre una salida MIDI y descarga WAV, JSON y MIDI desde sus controle
   // Sin endpoint de firmware el envío queda deshabilitado y lo explica.
   const sendButton = controls.get('sample-send');
   assert.equal(sendButton.disabled, true);
-  assert.match(controls.get('sample-send-status').textContent, /firmware todavía no expone/);
+  assert.match(controls.get('sample-send-status').textContent, /elegí el puerto del firmware con transferencia de muestras/);
   // Con un equipo SSXF simulado, "guardada" aparece sólo tras el commit.
   const device = fakeDevice({ maxChunkFrames: 2, generation: 4n });
   setGlobal('sinteSerranoSampleTransport', async (bytes) => device.handle(bytes));
