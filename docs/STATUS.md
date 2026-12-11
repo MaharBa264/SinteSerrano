@@ -1,6 +1,8 @@
-# Estado — 2026-12-10
+# Estado — 2026-12-11
 
 ## Resultado
+
+**Primera chacarera generativa tocable.** Bombo, rasgueo de seis cuerdas y lead manual integrados. El emulador verificó repetibilidad por semilla, variación, partes aisladas y continuidad del lead. Hay un WAV de dos minutos y un emulador interactivo. [Escucha, controles y evidencia](research/chacarera-tocable.md).
 
 **Sample USB al teclado DEV probado en CI.** Dos agentes implementaron por rutas separadas el handoff de bancos con leases y una prueba de Web Serial → SSXF → teclas virtuales → PCM. El test comparó dos emuladores frame a frame mientras sólo uno recibía B y confirmó continuidad de A, BUSY para una tercera carga, nuevo ataque, liberación y pánico. GCC y Clang con sanitizadores pasaron 9 grupos/403 checks del link; WASM, overlay pi32v2 y 81 pruebas web pasaron. La regresión completa del baseline pasó en CI. La prueba física sigue pendiente. [Diseño, resultados y límites](research/f3-usb-keyboard-dev.md). En Windows pasaron `node --check` de los dos tests JS, 81 pruebas web y 24 pruebas del orquestador con 2 omisiones de symlink propias de Windows. WSL devolvió `Wsl/E_ACCESSDENIED` y no hay compilador C/emcc local.
 
@@ -116,4 +118,4 @@ Dependencias de userspace fijadas; no se afirma hermeticidad del kernel/daemon/r
 
 Preparar una lectura acotada de los diagnósticos de aplicación y la medición del máximo de uso de ambos stacks. Para el primer banco físico, comparar tiempo máximo por bloque y diferencias de los contadores I2S y USB con la referencia. Sigue pendiente verificar la coincidencia de la cabecera protegida de la unidad UC25HQ80 con la del paquete de regreso antes de proponer una instalación manual.
 
-La siguiente entrega musical es el mezclador de chacarera con bombo, rasgueo y lead manual. [Alcance y criterios de la alfa](ROADMAP.md).
+La siguiente acción musical es evaluar el WAV y tocar la escena con varias semillas para ajustar fraseo y balance. [Alcance y criterios de la alfa](ROADMAP.md).
