@@ -8,7 +8,7 @@
 <script type="module">
 const el=id=>document.getElementById(id);
 let dev, ctx, pump, next, running=false;
-const held=new Set(), notes=['Do','Re','Mi','Fa','Sol','La','Si'], bits=[0,1,2,3,4,5,6], buttons=[];
+const held=new Set(), notes=['Do','Re','Mi','Fa','Sol','La','Si'], bits=[0,2,4,6,7,9,11], buttons=[];
 function key(i,down){if(i<0)return;down?held.add(i):held.delete(i);buttons[i].setAttribute('aria-pressed',String(down));dev?.web_keys([...held].reduce((m,n)=>m|(1<<bits[n]),0));}
 notes.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;buttons.push(b);el('keys').append(b);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);key(i,true)};b.onlostpointercapture=()=>key(i,false);});
 onkeydown=e=>{if(!e.repeat && e.target.tagName!=='INPUT')key('asdfghj'.indexOf(e.key),true)};

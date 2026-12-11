@@ -77,6 +77,18 @@ assert.equal(measure(8).peak, 0, 'segundo apagado completo');
 assert.ok(dev.web_blits() > 0, 'la UI del simulador siguió dibujando');
 console.log(`DEV WASM: Do ${c.hz.toFixed(2)} Hz y Re ${d.hz.toFixed(2)} Hz, apagados a cero, blits ${dev.web_blits()}`);
 
+// Verificar las siete posiciones que usa el teclado de la página tocable.
+for (const [bit, hz] of [[0,261.63],[2,293.66],[4,329.63],[6,349.23],
+                         [7,392.00],[9,440.00],[11,493.88]]) {
+  dev.web_keys(1 << bit);
+  measure(40);
+  const note = measure(120);
+  assert.ok(note.peak > 0.01 && Math.abs(note.hz - hz) < 5,
+    `tecla ${bit}, esperada ${hz} Hz, obtenida ${note.hz}`);
+  dev.web_keys(0);
+  measure(70);
+}
+
 const stressStart = dev.web_now();
 const stressBlits = dev.web_blits();
 const simulatedDurationMs = 60 * 60 * 1000;
