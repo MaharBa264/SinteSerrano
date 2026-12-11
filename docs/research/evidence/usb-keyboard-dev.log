@@ -1,0 +1,45 @@
+SinteSerrano, 2026-12-10. Extractos de resultados comprobados; no sustituyen logs completos de GitHub Actions.
+Candidato 0dc4b7dbe160ed55f4ae83855aa479de3ced7c76.
+Árbol 5a7e0ace8c91495692e8c5c4ad8ca68e7785a65a.
+Upstream NACHTFAHRT 5c3d69c4a04421cf4d06390e31eed0bf1271cf92, gitlink sin cambios.
+
+Windows, Node 24.19.0, Python 3.12:
+node --check tests/firmware/usb_wasm_port.mjs
+node --check tests/firmware/dev_wasm.test.mjs
+Ambos exit 0.
+node --test tests/web/*.test.mjs
+81 tests, 81 pass, 0 fail, 0 skipped.
+python -m py_compile tools/dev_vertical.py tools/firmware_overlay.py tools/dev_usb_samples.py
+exit 0.
+python -m unittest discover -s tests -p test_baseline.py -v
+Ran 24 tests, OK (skipped=2). Los symlinks omitidos se prueban en CI Linux.
+Compilación C local: no hay gcc/clang/emcc en PATH; WSL devolvió Wsl/E_ACCESSDENIED antes de ejecutar gcc. No hay test C local inventado.
+
+Ubuntu 24.04, CI 48548449417, GCC 13.3.0, job 149158719048; Clang 18.1.3 + ASan/UBSan, job 149158719128:
+Comando del workflow: cc -std=c11 -ffp-contract=off -Wall -Wextra -Werror -Wpedantic, unidades src/audio,bridge,music,storage,transfer,ui,firmware y tests/firmware/test_dev_sample_link.c. GCC -O2; Clang -O1 -fsanitize=address,undefined -fno-sanitize-recover=all.
+dev_sample_link: groups=9 checks=403 failures=0
+host state bytes: link=328 voice=288 descriptor=104
+vertical DEV: ataque, identidad, apagado, pánico y overflow de UI; estado host 8336 B
+usb_samples: groups=11 checks=12392 failures=0 state_bytes=19464 banks_bytes=16384
+
+Ubuntu 24.04, CI 48548449417, Emscripten 6.0.13, job 149158718739:
+Comando: node tests/firmware/dev_wasm.test.mjs build/ss_vertical/amb.wasm
+DEV WASM: Do 261.27 Hz y Re 292.85 Hz, apagados a cero, blits 35
+DEV WASM sostenido: 3600788 ms simulados, 4043 ráfagas, 127 reataques tras pánico
+USB DEV WASM: 4096 frames WAV PCM16, CRC 36595f41, generaciones 1 y 2, límite, cancelación y reconexión verificados
+USB/teclado WASM: A 261.629 Hz, PCM idéntico tras B, B 293.661 Hz/pico 0.0354, BUSY/liberación, C y pánico verificados
+
+Ubuntu 24.04, CI 48548449501, job 149158720753:
+Comando: python3 tools/firmware_overlay.py --upstream third_party/nachtfahrt --out .overlay/out --usb-samples
+CHECK VERTICAL: estado USB de muestras 19360 B
+CHECK VERTICAL: .ram_text: 1000 insns, no calls
+CHECK VERTICAL: no soft-double routines (single-precision FPU only)
+CHECK VERTICAL: image 393048 B; RAM .data+.bss 76296 B of 98304; pool 157328 B of 344064
+DEV image SHA256 6620d5d1b6908b46cd776c6e4de4c27b8368df4d41f083bb8c9717a87dfe7d88
+baseline SHA256 22ecdc8398adb324d2d3551cf4b39ea4d535e827c619a468f9a9bc185d073a81; inert_identical true
+V15 oficial: 699956 B, SHA256 db1642b2b6fa5c2cccb11ffd13878068bb28601678d3644049f99dc40e7edb8a
+
+Ubuntu 24.04, CI 48548450075, job 149158721280:
+node --test tests/web/*.test.mjs: 81 pass, 0 fail, 0 skipped.
+
+Baseline F1 CI 48548450234, job 149158722410: success.

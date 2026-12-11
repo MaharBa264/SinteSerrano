@@ -58,3 +58,9 @@ Los recuentos concretos de la última ejecución viven en [STATUS](../STATUS.md)
 - No convierte los vectores dorados C/JS en una prueba del endpoint USB del firmware, que todavía no existe.
 
 El runner común ejecuta las pruebas C de asset y SysEx y activa la voz principal de la escena. El backend de flash y el endpoint USB siguen siendo las siguientes etapas del recorrido de muestras en el FM‑1.
+
+## Actualización DEV — 10/12/2026
+
+Las filas anteriores registran la cobertura del 9 de diciembre. El endpoint USB CDC para SSXF y dos bancos RAM se integró luego en la aplicación DEV. La app cargó un WAV en el emulador, y el teclado DEV tocó esa muestra con raíz y cents del manifest. Un segundo envío durante sustain conservó el PCM de la nota anterior frame a frame; un tercero recibió BUSY hasta liberar el banco. Pasaron GCC, Clang ASan/UBSan, WASM y el enlace pi32v2. [Prueba de transferencia](f3-usb-endpoint-dev.md) · [prueba de reproducción](f3-usb-keyboard-dev.md).
+
+R06 y R07 tienen así una ruta de software verificada en el banco DEV. Permanecen abiertos para 1.0 porque la muestra aún reside sólo en RAM, la reproducción cubre sólo lead monofónico, falta el backend de flash auditado y no hay prueba física ni escucha aprobada. R03 y R08–R19 conservan sus pendientes propios.

@@ -87,3 +87,5 @@ python3 tools/firmware_overlay.py --upstream third_party/nachtfahrt --out .overl
 ~~~
 
 El gate WASM usa las funciones de Web Serial y SSXF del editor contra el receptor del firmware en memoria. La compilación pi32v2 prueba el enganche de CDC y el presupuesto de RAM. [Endpoint y límites](research/f3-usb-endpoint-dev.md).
+
+El mismo flujo de host/WASM prueba la selección de una muestra recibida por el teclado DEV. `test_dev_sample_link` verifica leases, bloqueo de una tercera carga y liberación tras sustain/release/pánico. `dev_wasm.test.mjs` carga por Web Serial en dos instancias, compara el PCM de la nota anterior frame a frame al publicar un reemplazo y prueba que la siguiente nota usa el sample nuevo. El overlay `--usb-samples` enlaza el handoff con la aplicación pi32v2 y registra su memoria. [Prueba y alcance del teclado](research/f3-usb-keyboard-dev.md).
