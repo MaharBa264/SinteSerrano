@@ -1,0 +1,26 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Chacarera · SinteSerrano</title>
+<style>body{background:#251f1b;color:#fff0db;font:18px system-ui;max-width:44rem;margin:8vh auto;padding:1rem}button,input{font:inherit;padding:.4em}button[aria-pressed=true]{background:#e7a851}label{display:inline-block;margin:.4em}#keys{display:flex;margin:1rem 0}#keys button{flex:1;touch-action:none;min-height:5rem}</style>
+<h1>Chacarera serrana</h1>
+<label>Semilla <input id="seed" type="number" min="0" max="4294967295" value="20903"></label>
+<button id="variation">Otra variación</button><label>Tempo <input id="tempo" type="number" min="60" max="180" value="120"> negras/min</label>
+<p><button id="play">Tocar</button> <label><input id="drum" type="checkbox" checked>Bombo</label><label><input id="strings" type="checkbox" checked>Guitarra</label></p>
+<div id="keys"></div><p>Melodía con las teclas A S D F G H J o tocando las notas.</p><output id="msg" role="status"></output>
+<script type="module">
+const el=id=>document.getElementById(id);
+let dev, ctx, pump, next, running=false;
+const held=new Set(), notes=['Do','Re','Mi','Fa','Sol','La','Si'], bits=[0,1,2,3,4,5,6], buttons=[];
+function key(i,down){if(i<0)return;down?held.add(i):held.delete(i);buttons[i].setAttribute('aria-pressed',String(down));dev?.web_keys([...held].reduce((m,n)=>m|(1<<bits[n]),0));}
+notes.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;buttons.push(b);el('keys').append(b);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);key(i,true)};b.onlostpointercapture=()=>key(i,false);});
+onkeydown=e=>{if(!e.repeat && e.target.tagName!=='INPUT')key('asdfghj'.indexOf(e.key),true)};
+onkeyup=e=>key('asdfghj'.indexOf(e.key),false);
+onblur=()=>{for(const i of [...held])key(i,false)};
+function configure(){dev?.web_chaca(Number(el('seed').value)>>>0,Number(el('drum').checked)+2*Number(el('strings').checked));dev?.web_chaca_tempo(Number(el('tempo').value));}
+for(const id of ['seed','drum','strings','tempo'])el(id).onchange=configure;
+el('variation').onclick=()=>{el('seed').value=crypto.getRandomValues(new Uint32Array(1))[0];configure()};
+function fill(){next=Math.max(next,ctx.currentTime);while(next<ctx.currentTime+.09){dev.web_render(1024);const b=ctx.createBuffer(1,1024,44100);b.copyToChannel(new Float32Array(dev.memory.buffer,dev.web_out_l(),1024),0);const s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start(next);next+=1024/44100;}}
+el('play').onclick=async()=>{const btn=el('play');btn.disabled=true;try{if(running){clearInterval(pump);await ctx.suspend();running=false;btn.textContent='Continuar';return}
+ctx??=new AudioContext();await ctx.resume();if(!dev){let memory;
+const wasi=new Proxy({clock_time_get(_c,_p,o){new DataView(memory.buffer).setBigUint64(o,0n,true);return 0},fd_write(){return 0}},{get:(v,k)=>v[k]??(()=>0)});
+const r=await fetch('amb.wasm');if(!r.ok)throw Error('Falta amb.wasm');const {instance}=await WebAssembly.instantiate(await r.arrayBuffer(),{wasi_snapshot_preview1:wasi,env:new Proxy({},{get:()=>()=>0})});dev=instance.exports;memory=dev.memory;dev._initialize?.();dev.web_master(4096);dev.web_boot();configure();next=ctx.currentTime;}
+fill();pump=setInterval(fill,20);running=true;btn.textContent='Pausar';}catch(e){el('msg').textContent=e.message}finally{btn.disabled=false}};
+</script></html>

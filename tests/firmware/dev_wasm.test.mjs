@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { verifyImportedPlaybackThroughSerial, verifySamplesThroughSerial } from './usb_wasm_port.mjs';
 
+import { verifyChaca } from './chaca_wasm.mjs';
+
 const wasmBytes = await readFile(process.argv[2]);
 
 async function bootDev() {
@@ -127,3 +129,5 @@ await verifySamplesThroughSerial(dev);
 // Instancias nuevas: no alteran el fixture ni la hora de regresión previa.
 // La referencia recibe A y los mismos gestos/renders; nunca recibe B ni C.
 await verifyImportedPlaybackThroughSerial(await bootDev(), await bootDev());
+
+await verifyChaca(bootDev);

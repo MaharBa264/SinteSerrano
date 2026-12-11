@@ -37,6 +37,16 @@ jobs:
             "$CC" -std=c11 -ffp-contract=off -Wall -Wextra -Werror -Wpedantic "${opt[@]}" "${includes[@]}" "${units[@]}" "tests/firmware/$test.c" -o "/tmp/$test"
             "/tmp/$test"
           done
+          if [[ "$CC" == gcc ]]; then
+            gcc -std=c11 -O2 "${includes[@]}" "${units[@]}" tests/firmware/chaca_wav.c -o /tmp/chaca
+            /tmp/chaca chacarera-serrana.wav
+          fi
+      - uses: actions/upload-artifact@v4
+        if: matrix.cc == 'gcc'
+        with:
+          name: chacarera-serrana
+          path: chacarera-serrana.wav
+          if-no-files-found: error
   wasm:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -78,3 +88,11 @@ jobs:
             -o build/ss_vertical/amb.wasm web/emu/amb_web.c "$patched" "${units[@]}" "$root/tests/firmware/usb_wasm_port.c"
           node "$root/tests/firmware/dev_wasm.test.mjs" build/ss_vertical/amb.wasm
           git diff --exit-code
+          cp "$root/tests/firmware/chacarera.html" build/ss_vertical/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chacarera-emulador
+          path: |
+            third_party/nachtfahrt/build/ss_vertical/index.html
+            third_party/nachtfahrt/build/ss_vertical/amb.wasm
+          if-no-files-found: error

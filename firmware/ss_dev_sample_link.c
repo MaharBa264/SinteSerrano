@@ -4,7 +4,12 @@
 #include "ss_mem.h"
 
 #define LINK_MAGIC UINT32_C(0x53534c31)
+#ifdef _MSC_VER
+#include <intrin.h>
+#define LINK_PUBLISH() _ReadWriteBarrier()
+#else
 #define LINK_PUBLISH() __asm__ __volatile__("" ::: "memory")
+#endif
 
 static ss_dev_sample_link_t global_link;
 

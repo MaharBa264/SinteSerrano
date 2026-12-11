@@ -26,6 +26,17 @@ bool ss_dev_vertical_attach_samples(ss_dev_vertical_t *dev, ss_dev_sample_link_t
     return true;
 }
 
+void ss_dev_vertical_chaca(ss_dev_vertical_t *dev, uint32_t seed, uint32_t mask)
+{
+    if (!dev || !dev->ready) return;
+    if (!dev->chaca_started || seed != dev->chaca_seed) {
+        ss_chaca_init(&dev->chaca, dev->rate, seed);
+        dev->chaca_seed = seed;
+        dev->chaca_started = true;
+    }
+    dev->chaca_mask = mask & 3u;
+}
+
 static void all_off(void *context)
 {
     ss_dev_vertical_t *dev = context;
@@ -96,6 +107,18 @@ static bool render_block(ss_dev_vertical_t *dev, int32_t *out, uint32_t n,
     ss_dev_voice_render(&dev->voice, out + 2 * at, n - at, gain_q12);
     if (dev->samples != NULL)
         (void)ss_dev_sample_link_audio_end(dev->samples, &dev->voice);
+    if (dev->chaca_started) {
+        int32_t gain = (int32_t)(gain_q12 > 4096u ? 4096u : gain_q12);
+        for (uint32_t i = 0; i < n; ++i) {
+            int32_t bombo, guitar;
+            ss_chaca_frame(&dev->chaca, &bombo, &guitar);
+            int32_t mix = ((dev->chaca_mask & 1u) ? bombo : 0)
+                        + ((dev->chaca_mask & 2u) ? guitar : 0);
+            mix = (mix / 16) * gain / 256;
+            out[i * 2] += mix;
+            out[i * 2 + 1] += mix;
+        }
+    }
     /* 120 negras/min × 96 ticks/negra; n nunca supera 256. */
     uint32_t phase = dev->phase + 192u * n;
     dev->whole_tick += phase / dev->rate;
