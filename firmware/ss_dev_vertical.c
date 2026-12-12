@@ -112,11 +112,13 @@ static bool render_block(ss_dev_vertical_t *dev, int32_t *out, uint32_t n,
         for (uint32_t i = 0; i < n; ++i) {
             int32_t bombo, guitar;
             ss_chaca_frame(&dev->chaca, &bombo, &guitar);
-            int32_t mix = ((dev->chaca_mask & 1u) ? bombo : 0)
-                        + ((dev->chaca_mask & 2u) ? guitar : 0);
+            /* Balance fijo de escena: el parche marca el cruce y el lead
+             * conserva su nivel al silenciar o reactivar otras partes. */
+            int32_t mix = ((dev->chaca_mask & 1u) ? bombo * 5 / 4 : 0)
+                        + ((dev->chaca_mask & 2u) ? guitar * 7 / 8 : 0);
             mix = (mix / 16) * gain / 256;
-            out[i * 2] += mix;
-            out[i * 2 + 1] += mix;
+            out[i * 2] = out[i * 2] * 3 / 4 + mix;
+            out[i * 2 + 1] = out[i * 2 + 1] * 3 / 4 + mix;
         }
     }
     /* 120 negras/min × 96 ticks/negra; n nunca supera 256. */

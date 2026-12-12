@@ -53,6 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          fetch-depth: 0
           submodules: true
           persist-credentials: false
       - name: Obtener Emsdk fijado
@@ -80,13 +81,27 @@ jobs:
           mkdir -p build/gen build/ss_vertical
           "$root/.audit/venv/bin/python" tools/gen_font.py build/gen/felucca_font.h >/dev/null
           python3 tools/gen_words.py firmware/words.tsv web/words build/gen/ann_words.h >/dev/null
-          emcc -O2 -ffp-contract=off -std=gnu11 -DEN_HOST -DEN_WEB '-DEN_VERSION="DEV"' \
+          build_emu() {
+            emcc -O2 -ffp-contract=off -std=gnu11 -DEN_HOST -DEN_WEB '-DEN_VERSION="DEV"' \
             -Ifirmware/src -Ifirmware/src/dsp -Ibuild/gen -I"$root/firmware" \
             -I"$root/src/platform" -I"$root/src/music" -I"$root/src/bridge" -I"$root/src/ui" -I"$root/src/audio" -I"$root/src/storage" -I"$root/src/transfer" \
             --no-entry -sSTANDALONE_WASM -sSTACK_SIZE=1048576 -sINITIAL_MEMORY=33554432 -sFILESYSTEM=0 \
             -sEXPORTED_FUNCTIONS=_en_panic \
-            -o build/ss_vertical/amb.wasm web/emu/amb_web.c "$patched" "${units[@]}" "$root/tests/firmware/usb_wasm_port.c"
-          node "$root/tests/firmware/dev_wasm.test.mjs" build/ss_vertical/amb.wasm
+            -o "$1" web/emu/amb_web.c "$patched" "${units[@]}" "$root/tests/firmware/usb_wasm_port.c"
+          }
+          build_emu build/ss_vertical/amb.wasm
+          previous=()
+          if [[ "${GITHUB_REF_NAME}" == ss/chacarera-alfa ]]; then
+            # Única unidad de producción que cambia en la comparación de mezcla.
+            before="$root/.audit/ss_dev_vertical.c"
+            git -C "$root" show 76fcb975f4ae1ac0be8a584e267693c8770fdfc4:firmware/ss_dev_vertical.c > "$before"
+            for i in "${!units[@]}"; do
+              if [[ "${units[i]}" == "$root/firmware/ss_dev_vertical.c" ]]; then units[i]="$before"; fi
+            done
+            build_emu build/ss_vertical/anterior.wasm
+            previous=(build/ss_vertical/anterior.wasm)
+          fi
+          node "$root/tests/firmware/dev_wasm.test.mjs" build/ss_vertical/amb.wasm "${previous[@]}"
           git diff --exit-code
           cp "$root/tests/firmware/chacarera.html" build/ss_vertical/index.html
       - uses: actions/upload-artifact@v4

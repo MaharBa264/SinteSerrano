@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { verifyImportedPlaybackThroughSerial, verifySamplesThroughSerial } from './usb_wasm_port.mjs';
 
+import { verifyBalance } from './chaca_balance.mjs';
 import { verifyChaca } from './chaca_wasm.mjs';
 
 const wasmBytes = await readFile(process.argv[2]);
 
-async function bootDev() {
+async function bootDev(bytes = wasmBytes) {
   let memory;
   const wasi = new Proxy({
     clock_time_get(_clock, _precision, out) {
@@ -19,7 +20,7 @@ async function bootDev() {
       return 0;
     },
   }, { get: (value, key) => value[key] ?? (() => 0) });
-  const { instance } = await WebAssembly.instantiate(wasmBytes,
+  const { instance } = await WebAssembly.instantiate(bytes,
     { wasi_snapshot_preview1: wasi, env: new Proxy({}, { get: () => () => 0 }) });
   const dev = instance.exports;
   memory = dev.memory;
@@ -143,3 +144,15 @@ await verifySamplesThroughSerial(dev);
 await verifyImportedPlaybackThroughSerial(await bootDev(), await bootDev());
 
 await verifyChaca(bootDev);
+
+const adjusted = await verifyBalance(bootDev);
+if (process.argv[3]) {
+  const previous = await readFile(process.argv[3]);
+  const original = await verifyBalance(() => bootDev(previous));
+  adjusted.forEach((row, index) => {
+    const old = original[index];
+    assert.equal(row.seed, old.seed);
+    for (const group of ['twoDb', 'threeDb'])
+      assert.ok(row[group] - old[group] > 3, `mejora insuficiente: ${row.seed} ${group}`);
+  });
+}
