@@ -13,6 +13,7 @@
  * reutilice exactamente el mismo pipeline (tests/music/test_scene.c). */
 #include "sample_voice.h"
 #include "ss_bridge.h"
+#include "ss_music_form.h"
 #include "ss_music_harmony.h"
 #include "ss_music_profile.h"
 #include "ss_safety.h"
@@ -61,7 +62,7 @@ typedef struct {
     uint64_t orphan_on;          /* ON sin OFF al terminar la cola. */
     uint64_t orphan_off;         /* OFF sin ON previo. */
     uint64_t closed_by_all_off;  /* Notas abiertas cerradas por ALL_OFF. */
-    uint64_t submitted, submit_capacity, submit_late, submit_other;
+    uint64_t submitted, submit_capacity, submit_late, submit_other, form_muted;
     uint64_t emit_capacity;      /* CAPACITY de ss_music_profile_emit (reanudado). */
     uint64_t all_off, discarded;
     uint64_t voice_steals, voice_errors, clipped;
@@ -213,17 +214,28 @@ static void make_timbres(void)
     ks_add(synth_scratch, LEN_BASS, 0, midi_hz((int)BASS_ROOT_MIDI), 1.0f, 0.9985f, 0.35f);
     to_pcm(synth_scratch, timbre_pcm_bass, LEN_BASS, 0.8f);
 
-    /* Parche de bombo: seno con caída de afinación + golpe de ruido grave. */
+    /* Parche de bombo legüero. v1 era un seno de 52 Hz casi puro: inaudible
+     * en parlantes chicos (notebook, el del propio FM-1). Ahora: fundamental
+     * de 82 Hz con caída de afinación, modos de membrana inarmónicos (1,59 y
+     * 2,14), saturación suave que agrega armónicos en 160-400 Hz para que el
+     * oído reconstruya la fundamental aunque el parlante no la dé, y el
+     * golpe de la maza de fieltro (ruido filtrado, ~1 kHz). */
     {
-        double phase = 0.0;
-        float lp = 0.0f;
+        double ph0 = 0.0, ph1 = 0.0, ph2 = 0.0;
+        float lp = 0.0f, lp2 = 0.0f;
         for (i = 0; i < LEN_PARCHE; ++i) {
             double t = (double)i / SCENE_RATE;
-            double hz = 52.0 + 60.0 * exp(-t / 0.03);
-            phase += tau * hz / SCENE_RATE;
-            lp += 0.08f * (noise() - lp);
-            synth_scratch[i] = (float)(sin(phase) * exp(-t / 0.25)) +
-                               lp * 2.5f * (float)exp(-t / 0.015);
+            double hz = 82.0 + 70.0 * exp(-t / 0.025), body;
+            float w = noise();
+            ph0 += tau * hz / SCENE_RATE;
+            ph1 += tau * hz * 1.59 / SCENE_RATE;
+            ph2 += tau * hz * 2.14 / SCENE_RATE;
+            body = sin(ph0) * exp(-t / 0.22) + 0.45 * sin(ph1) * exp(-t / 0.09) +
+                   0.25 * sin(ph2) * exp(-t / 0.05);
+            body = tanh(1.8 * body) / tanh(1.8);
+            lp += 0.25f * (w - lp);      /* Maza: ruido con paso bajo ~1 kHz. */
+            lp2 += 0.25f * (lp - lp2);
+            synth_scratch[i] = (float)(0.85 * body) + lp2 * 1.6f * (float)exp(-t / 0.012);
         }
         to_pcm(synth_scratch, timbre_pcm_parche, LEN_PARCHE, 0.9f);
     }
@@ -375,10 +387,23 @@ static void submit_block(scene_t *s, uint32_t frames)
             {
                 ss_music_profile_info_t info;
                 ss_music_chord_t chord = {0, SS_MUSIC_CHORD_MINOR};
-                if (ss_music_profile_info(s->config.profile, &info) != SS_MUSIC_OK ||
-                    ss_music_harmony_chord(s->config.profile,
-                        (e->nominal_tick - lane->request.anchor_tick) / info.anchor_ticks,
-                        &chord) != SS_MUSIC_OK) {
+                uint64_t bar;
+                if (ss_music_profile_info(s->config.profile, &info) != SS_MUSIC_OK) {
+                    ++s->stats->submit_other;
+                    break;
+                }
+                bar = (e->nominal_tick - lane->request.anchor_tick) / info.anchor_ticks;
+                if (!ss_music_form_layer_active(s->config.profile, bar, lane->request.layer)) {
+                    ++s->stats->form_muted; /* Silenciada por la forma (arreglo). */
+                    lane->head = (lane->head + 1u) % SCENE_QUEUE;
+                    --lane->count;
+                    if (lane->count + 16u <= SCENE_QUEUE && !lane_refill(s, lane)) {
+                        ++s->stats->submit_other;
+                        break;
+                    }
+                    continue;
+                }
+                if (ss_music_harmony_chord(s->config.profile, bar, &chord) != SS_MUSIC_OK) {
                     ++s->stats->submit_other;
                     break;
                 }

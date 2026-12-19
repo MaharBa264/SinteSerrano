@@ -25,6 +25,13 @@ voicing de guitarra y el registro los decide audio. Zamba, chacarera y
 libre en La menor; gato y chamamé en La mayor. Libre es modal, sin
 dominante. Las progresiones de cada ritmo están en su definición.
 
+## Forma
+
+`src/music/ss_music_form.c` (v1): la pieza es una lista de secciones que se
+repite; decide la progresión de cada compás y qué capas suenan. Chacarera:
+forma simple completa (ver su definición). Los demás perfiles: un bucle de
+8 compases hasta tener su investigación.
+
 ## Convenciones
 
 - Ticks PPQN 96: corchea 48, semicorchea 24, compás de 6/8 o 3/4 = 288.

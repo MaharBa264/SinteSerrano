@@ -2,7 +2,8 @@
 #ifndef SS_MUSIC_HARMONY_H
 #define SS_MUSIC_HARMONY_H
 
-/* Armonía por perfil, versión 1: un acorde por compás (ritmo armónico más
+/* Armonía por perfil, versión 2 (v2: progresión por sección de la forma,
+ * ss_music_form.h): un acorde por compás (ritmo armónico más
  * frecuente en el corpus de chacareras de Santillán, docs/ritmos), en
  * progresiones de 8 compases con cadencias V7–I. El motor sólo decide la
  * función: raíz relativa a la tónica y calidad. El voicing y el timbre los
@@ -13,7 +14,7 @@
 #include "ss_music_clock.h"
 #include "ss_music_profile.h"
 
-#define SS_MUSIC_HARMONY_VERSION 1u
+#define SS_MUSIC_HARMONY_VERSION 2u
 #define SS_MUSIC_HARMONY_MAX_TONES 4u
 
 typedef enum {
@@ -29,14 +30,14 @@ typedef struct {
 
 typedef struct {
     uint8_t minor_key;  /* 1: tónica menor; 0: mayor. */
-    uint8_t length;     /* Compases de la progresión (1..16). */
+    uint16_t length;    /* Período armónico en compases: una vuelta de la forma. */
 } ss_music_harmony_info_t;
 
 /* Información de la progresión del perfil. */
 ss_music_result_t ss_music_harmony_info(ss_music_profile_id_t profile,
                                         ss_music_harmony_info_t *out);
 
-/* Acorde del compás bar_index (0 = compás del ancla); la progresión se repite. */
+/* Acorde del compás bar_index (0 = compás del ancla), según la sección. */
 ss_music_result_t ss_music_harmony_chord(ss_music_profile_id_t profile, uint64_t bar_index,
                                          ss_music_chord_t *out);
 

@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#include "ss_music_form.h"
 #include "ss_music_harmony.h"
 
 #include <stdio.h>
@@ -26,7 +27,7 @@ static void test_progressions(void)
         uint64_t bar;
         unsigned v7_to_i = 0u, v7 = 0u;
         CHECK(ss_music_harmony_info((ss_music_profile_id_t)p, &info) == SS_MUSIC_OK);
-        CHECK(info.length >= 1u && info.length <= 16u);
+        CHECK(info.length >= 1u && info.length <= 64u);
         CHECK(ss_music_harmony_chord((ss_music_profile_id_t)p, 0u, &first) == SS_MUSIC_OK);
         CHECK(is_tonic(first, &info));
         CHECK(ss_music_harmony_chord((ss_music_profile_id_t)p, info.length - 1u, &c) == SS_MUSIC_OK);
@@ -81,22 +82,77 @@ static void test_intervals_and_invalid(void)
     CHECK(ss_music_harmony_chord(SS_MUSIC_PROFILE_ZAMBA, 0u, NULL) == SS_MUSIC_INVALID);
 }
 
-/* La chacarera cierra el ciclo de 8 compases en la tónica, justo después del
- * repique del bombo en el compás 8: la vuelta cae sobre el i. */
-static void test_chacarera_cadence(void)
+/* Forma de la chacarera simple: intro, estrofa, interludio, estrofa,
+ * interludio, estrofa, estribillo, 8 compases cada una, 56 en total. Cada
+ * estrofa cierra V7 -> i justo antes del repique-vuelta del bombo, y el
+ * bombo no suena en los primeros cuatro compases de la introducción. */
+static void test_chacarera_form(void)
 {
+    static const uint8_t expected[] = {SS_MUSIC_SECTION_INTRO, SS_MUSIC_SECTION_VERSE,
+        SS_MUSIC_SECTION_INTERLUDE, SS_MUSIC_SECTION_VERSE, SS_MUSIC_SECTION_INTERLUDE,
+        SS_MUSIC_SECTION_VERSE, SS_MUSIC_SECTION_CHORUS};
+    ss_music_form_info_t info;
+    ss_music_form_position_t pos;
     ss_music_chord_t c7, c8;
-    CHECK(ss_music_harmony_chord(SS_MUSIC_PROFILE_CHACARERA, 6u, &c7) == SS_MUSIC_OK);
-    CHECK(ss_music_harmony_chord(SS_MUSIC_PROFILE_CHACARERA, 7u, &c8) == SS_MUSIC_OK);
-    CHECK(c7.root == -5 && c7.quality == SS_MUSIC_CHORD_DOM7);
-    CHECK(c8.root == 0 && c8.quality == SS_MUSIC_CHORD_MINOR);
+    uint64_t bar;
+    CHECK(ss_music_form_info(SS_MUSIC_PROFILE_CHACARERA, &info) == SS_MUSIC_OK);
+    CHECK(info.total_bars == 56u && info.section_count == 7u);
+    for (bar = 0u; bar < 112u; ++bar) {
+        CHECK(ss_music_form_at(SS_MUSIC_PROFILE_CHACARERA, bar, &pos) == SS_MUSIC_OK);
+        CHECK(pos.section == expected[(bar % 56u) / 8u] && pos.section_bars == 8u);
+        CHECK(pos.bar_in_section == bar % 8u && pos.section_index == (bar % 56u) / 8u);
+        CHECK(ss_music_form_layer_active(SS_MUSIC_PROFILE_CHACARERA, bar, 3u) ==
+              !(bar % 56u < 4u));
+        CHECK(ss_music_form_layer_active(SS_MUSIC_PROFILE_CHACARERA, bar, 1u));
+        CHECK(ss_music_form_layer_active(SS_MUSIC_PROFILE_CHACARERA, bar, 2u));
+        if (pos.section == SS_MUSIC_SECTION_VERSE && pos.bar_in_section == 7u) {
+            CHECK(ss_music_harmony_chord(SS_MUSIC_PROFILE_CHACARERA, bar - 1u, &c7) == SS_MUSIC_OK);
+            CHECK(ss_music_harmony_chord(SS_MUSIC_PROFILE_CHACARERA, bar, &c8) == SS_MUSIC_OK);
+            CHECK(c7.root == -5 && c7.quality == SS_MUSIC_CHORD_DOM7);
+            CHECK(c8.root == 0 && c8.quality == SS_MUSIC_CHORD_MINOR);
+        }
+    }
+    /* Introducción e interludio comparten progresión; el estribillo difiere. */
+    CHECK(ss_music_harmony_chord(SS_MUSIC_PROFILE_CHACARERA, 2u, &c7) == SS_MUSIC_OK);
+    CHECK(ss_music_harmony_chord(SS_MUSIC_PROFILE_CHACARERA, 18u, &c8) == SS_MUSIC_OK);
+    CHECK(c7.root == c8.root && c7.quality == c8.quality);
+    CHECK(ss_music_harmony_chord(SS_MUSIC_PROFILE_CHACARERA, 48u, &c7) == SS_MUSIC_OK);
+    CHECK(c7.root == -2 && c7.quality == SS_MUSIC_CHORD_DOM7);
+}
+
+/* Los demás perfiles: un bucle de 8, todas las capas activas. */
+static void test_loop_forms(void)
+{
+    static const ss_music_profile_id_t loops[] = {SS_MUSIC_PROFILE_ZAMBA, SS_MUSIC_PROFILE_GATO,
+        SS_MUSIC_PROFILE_CHAMAME, SS_MUSIC_PROFILE_LIBRE};
+    ss_music_form_info_t info;
+    ss_music_form_position_t pos;
+    size_t i;
+    uint8_t layer;
+    for (i = 0u; i < sizeof loops / sizeof loops[0]; ++i) {
+        CHECK(ss_music_form_info(loops[i], &info) == SS_MUSIC_OK);
+        CHECK(info.total_bars == 8u && info.section_count == 1u);
+        CHECK(ss_music_form_at(loops[i], 13u, &pos) == SS_MUSIC_OK);
+        CHECK(pos.section == SS_MUSIC_SECTION_LOOP && pos.bar_in_section == 5u);
+        for (layer = 1u; layer < SS_MUSIC_PROFILE_LAYERS; ++layer)
+            CHECK(ss_music_form_layer_active(loops[i], 0u, layer));
+        CHECK(!ss_music_form_layer_active(loops[i], 0u, 0u));
+        CHECK(!ss_music_form_layer_active(loops[i], 0u, SS_MUSIC_PROFILE_LAYERS));
+    }
+    CHECK(ss_music_form_info((ss_music_profile_id_t)6, &info) == SS_MUSIC_INVALID);
+    CHECK(ss_music_form_at((ss_music_profile_id_t)0, 0u, &pos) == SS_MUSIC_INVALID);
+    CHECK(ss_music_form_at(SS_MUSIC_PROFILE_ZAMBA, 0u, NULL) == SS_MUSIC_INVALID);
+    CHECK(!ss_music_form_layer_active((ss_music_profile_id_t)6, 0u, 1u));
+    CHECK(ss_music_form_at(SS_MUSIC_PROFILE_CHACARERA, UINT64_MAX, &pos) == SS_MUSIC_OK);
+    CHECK(pos.section_index == (UINT64_MAX % 56u) / 8u);
 }
 
 int main(void)
 {
     test_progressions();
     test_intervals_and_invalid();
-    test_chacarera_cadence();
-    printf("harmony: checks=%u failures=0\n", checks);
+    test_chacarera_form();
+    test_loop_forms();
+    printf("harmony+form: checks=%u failures=0\n", checks);
     return EXIT_SUCCESS;
 }

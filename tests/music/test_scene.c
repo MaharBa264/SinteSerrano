@@ -21,6 +21,19 @@ static unsigned checks;
 
 /* Cota por capa: mayor distancia nominal entre ataques consecutivos del
  * ciclo (con vuelta), más 2*humanize ticks, en frames (techo) + 1 bloque. */
+/* Compases consecutivos que la forma silencia la capa (0 si nunca). */
+static uint32_t form_muted_run(ss_music_profile_id_t p, uint8_t layer)
+{
+    ss_music_form_info_t form;
+    uint32_t bar, run = 0u, worst = 0u;
+    CHECK(ss_music_form_info(p, &form) == SS_MUSIC_OK);
+    for (bar = 0u; bar < 2u * form.total_bars; ++bar) {
+        run = ss_music_form_layer_active(p, bar, layer) ? 0u : run + 1u;
+        if (run > worst) worst = run;
+    }
+    return worst;
+}
+
 static uint64_t layer_gap_bound(ss_music_profile_id_t p, uint8_t layer, uint8_t humanize)
 {
     ss_music_profile_info_t info;
@@ -40,6 +53,8 @@ static uint64_t layer_gap_bound(ss_music_profile_id_t p, uint8_t layer, uint8_t 
     for (i = 1; i < n; ++i)
         if (ev[i].tick - ev[i - 1u].tick > max_gap) max_gap = ev[i].tick - ev[i - 1u].tick;
     max_gap += 2u * humanize;
+    /* La forma puede silenciar la capa compases enteros (arreglo). */
+    max_gap += (uint64_t)form_muted_run(p, layer) * info.anchor_ticks;
     ticks_per_min = (uint64_t)info.default_bpm_milli * (uint32_t)info.pulse / 1000u;
     /* frames = ticks * 60 * rate / ticks_por_minuto, con techo. */
     return (max_gap * 60u * SCENE_RATE + ticks_per_min - 1u) / ticks_per_min + 256u;
@@ -64,7 +79,10 @@ static void check_run(const ss_scene_config_t *c, const ss_scene_stats_t *st)
         if (li.count == 0u) { CHECK(st->layer_ons[layer] == 0u); continue; }
         CHECK(st->layer_ons[layer] > 0u);
         CHECK(st->max_gap_frames[layer] <= layer_gap_bound(c->profile, layer, c->humanize));
-        CHECK(st->max_gap_frames[layer] <= (uint64_t)SILENCE_N_SECONDS * SCENE_RATE);
+        /* Una capa sin silencios de forma no calla más de N s; una que la
+         * forma silencia queda acotada arriba por layer_gap_bound. */
+        if (form_muted_run(c->profile, layer) == 0u)
+            CHECK(st->max_gap_frames[layer] <= (uint64_t)SILENCE_N_SECONDS * SCENE_RATE);
     }
     if (c->render_audio) {
         CHECK(st->peak > 0.05f && st->peak <= 1.0f);

@@ -71,9 +71,10 @@ store=src/storage/ss_sample_store.c
     src/music/ss_music_profile.c tests/music/test_profile.c -o "$output/test_profile"
 "$output/test_profile"
 "$compiler" "${flags[@]}" -Isrc/music src/music/ss_music_clock.c \
-    src/music/ss_music_harmony.c tests/music/test_harmony.c -o "$output/test_harmony"
+    src/music/ss_music_form.c src/music/ss_music_harmony.c tests/music/test_harmony.c -o "$output/test_harmony"
 "$output/test_harmony"
-scene_src=(src/music/ss_music_clock.c src/music/ss_music_profile.c src/music/ss_music_harmony.c \
+scene_src=(src/music/ss_music_clock.c src/music/ss_music_profile.c src/music/ss_music_form.c \
+    src/music/ss_music_harmony.c \
     "${audio[@]}" src/audio/sample_voice.c \
     src/bridge/ss_bridge.c src/bridge/ss_safety.c)
 "$compiler" "${flags[@]}" -Isrc/music -Isrc/audio -Isrc/bridge "${scene_src[@]}" \
