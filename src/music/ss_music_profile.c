@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "ss_music_profile.h"
 
-/* Tablas v2: PROPUESTA PENDIENTE DE ESCUCHA HUMANA (docs/research/f2-profiles.md).
- * Ticks PPQN96: corchea 48, semicorchea 24, compás 3/4 o 6/8 = 288, 2/4 = 192. */
+/* Tablas v3: PROPUESTA PENDIENTE DE ESCUCHA HUMANA (docs/research/f2-profiles.md).
+ * Ticks PPQN96: corchea 48, semicorchea 24, compás 3/4 o 6/8 = 288. */
 
 typedef struct {
     uint16_t offset;
@@ -36,74 +36,94 @@ typedef struct {
 #define LAYER(a, c, g) {a, N_OF(a), c, g}
 #define NONE {0, 0u, 0u, SS_MUSIC_FREE}
 
-/* Zamba: rasguido en 6/8 (chasquido en la 4.a corchea), bajo y parche en 3/4. */
+/* v3 (2026-12-19): tras la primera escucha del propietario se quitan vidala,
+ * baguala y huayno, se agregan gato y chamamé y se reescriben zamba y
+ * chacarera según el reparto de registros de la familia de la chacarera:
+ * agudos (chasquido, aro) sobre las negras con punto del 6/8 y graves
+ * (bordón, parche) sobre la 2.a y 3.a negra del 3/4, el "dos-tres", con la
+ * 1.a negra del 3/4 vacía en el grave (Taján, UNLP; Mola, UNLP). */
+
+/* Zamba: 6/8 lento. Bordón y golpe en el 1, chasquido en la 4.a corchea y
+ * la "tumbada" de la 3.a negra del 3/4 en el grave. */
 static const step_t zamba_strum[] = {
-    {0u, 40u, 0, DN, 96u, 1u}, {48u, 20u, 0, UP, 64u, 0u}, {96u, 40u, 0, DN, 72u, 0u},
-    {144u, 16u, 0, CH, 110u, 1u}, {192u, 20u, 0, UP, 64u, 0u}, {240u, 40u, 0, DN, 72u, 0u}
+    {0u, 44u, 0, DN, 104u, 1u}, {48u, 16u, 0, DN, 50u, 0u}, {96u, 24u, 0, UP, 66u, 0u},
+    {144u, 14u, 0, CH, 118u, 1u}, {192u, 40u, 0, DN, 84u, 0u}, {240u, 20u, 0, UP, 60u, 0u}
 };
-static const step_t zamba_bass[] = {{0u, 136u, 0, BA, 100u, 1u}, {192u, 90u, -5, BA, 80u, 1u}};
+static const step_t zamba_bass[] = {{0u, 180u, 0, BA, 96u, 1u}, {192u, 90u, -5, BA, 106u, 1u}};
+/* Aro en las negras con punto, parche en el "dos-tres" del 3/4. */
 static const step_t zamba_drum[] = {
-    {0u, 40u, 0, PA, 112u, 1u}, {48u, 24u, 0, AR, 56u, 0u}, {96u, 40u, 0, PA, 92u, 1u},
-    {144u, 24u, 0, AR, 70u, 0u}, {192u, 40u, 0, PA, 92u, 1u}, {240u, 24u, 0, AR, 56u, 0u}
+    {0u, 24u, 0, AR, 100u, 1u}, {96u, 40u, 0, PA, 98u, 1u}, {144u, 24u, 0, AR, 80u, 0u},
+    {192u, 48u, 0, PA, 114u, 1u}, {240u, 20u, 0, AR, 52u, 0u}
 };
 
-/* Chacarera: rasguido 6/8; bombo de dos compases 6/8 | 3/4 (ciclo 576). */
+/* Chacarera v3.1 (docs/ritmos/chacarera.md). Modo tético 1 de Taján: sólo
+ * cuatro golpes. Chasquido agudo en las corcheas 1 y 4 (las negras con punto
+ * del 6/8) y rasgueo de bordonas en el "dos-tres" del 3/4: la 2.a negra hacia
+ * arriba (de agudas a graves) y la 3.a hacia abajo, la más fuerte. El primer
+ * golpe del compás no es el más fuerte. La rejilla de acentos es la del 3/4:
+ * marca 0, 96 y 192; el segundo chasquido queda fuera y es el más suave. */
 static const step_t chacarera_strum[] = {
-    {0u, 40u, 0, DN, 100u, 1u}, {48u, 20u, 0, DN, 70u, 0u}, {96u, 20u, 0, UP, 66u, 0u},
-    {144u, 16u, 0, CH, 112u, 1u}, {192u, 40u, 0, DN, 74u, 0u}, {240u, 20u, 0, UP, 66u, 0u}
+    {0u, 14u, 0, CH, 90u, 1u}, {96u, 40u, 0, UP, 98u, 1u},
+    {144u, 14u, 0, CH, 84u, 0u}, {192u, 48u, 0, DN, 110u, 1u}
 };
-static const step_t chacarera_bass[] = {{0u, 130u, 0, BA, 100u, 1u}, {144u, 130u, -5, BA, 84u, 1u}};
+/* Bajo en el "dos-tres": nada en la 1.a negra del 3/4. */
+static const step_t chacarera_bass[] = {{96u, 90u, 0, BA, 100u, 1u}, {192u, 90u, -5, BA, 110u, 1u}};
+/* Bombo "llamador" de ocho compases: eje estructural aro (1 y 4) y parche
+ * (3 y 5) intacto en todos; un adorno interno al final del compás 4 y un
+ * repique de semicorcheas en el 8 que anuncia la vuelta. Los adornos van en
+ * posiciones candidatas de la rejilla de 12 semicorcheas y nunca desplazan
+ * el eje (Mola; Guevara en Cajita de Música Argentina). */
+#define CHAC_BAR(b) {(b) * 288u + 0u, 24u, 0, AR, 92u, 1u}, \
+    {(b) * 288u + 96u, 40u, 0, PA, 103u, 1u}, {(b) * 288u + 144u, 24u, 0, AR, 84u, 0u}, \
+    {(b) * 288u + 192u, 48u, 0, PA, 112u, 1u}
 static const step_t chacarera_drum[] = {
-    {0u, 40u, 0, PA, 112u, 1u}, {48u, 24u, 0, AR, 56u, 0u}, {96u, 24u, 0, AR, 60u, 0u},
-    {144u, 40u, 0, PA, 100u, 1u}, {192u, 24u, 0, AR, 56u, 0u}, {240u, 24u, 0, AR, 60u, 0u},
-    {288u, 40u, 0, PA, 108u, 1u}, {336u, 24u, 0, AR, 56u, 0u}, {384u, 40u, 0, PA, 96u, 1u},
-    {432u, 24u, 0, AR, 60u, 0u}, {480u, 40u, 0, PA, 96u, 1u}, {528u, 24u, 0, AR, 56u, 0u}
+    CHAC_BAR(0u), CHAC_BAR(1u), CHAC_BAR(2u), CHAC_BAR(3u),
+    {3u * 288u + 264u, 20u, 0, PA, 62u, 0u},
+    CHAC_BAR(4u), CHAC_BAR(5u), CHAC_BAR(6u), CHAC_BAR(7u),
+    {7u * 288u + 216u, 20u, 0, PA, 64u, 0u}, {7u * 288u + 240u, 20u, 0, PA, 72u, 0u},
+    {7u * 288u + 264u, 20u, 0, PA, 80u, 0u}
+};
+#undef CHAC_BAR
+
+/* Gato: misma familia, más rápido y liviano. Tético, con golpe y bordón en
+ * el 1, chasquido en la 4.a corchea, bajo "uno-tres" y bombo sin repique. */
+static const step_t gato_strum[] = {
+    {0u, 36u, 0, DN, 108u, 1u}, {48u, 12u, 0, UP, 48u, 0u}, {96u, 28u, 0, UP, 80u, 0u},
+    {144u, 14u, 0, CH, 114u, 1u}, {192u, 36u, 0, DN, 88u, 0u}, {240u, 16u, 0, UP, 56u, 0u}
+};
+static const step_t gato_bass[] = {{0u, 90u, 0, BA, 100u, 1u}, {192u, 80u, -5, BA, 104u, 1u}};
+static const step_t gato_drum[] = {
+    {0u, 24u, 0, AR, 100u, 1u}, {96u, 36u, 0, PA, 96u, 1u},
+    {144u, 24u, 0, AR, 76u, 0u}, {192u, 44u, 0, PA, 108u, 1u}
 };
 
-/* Vidala: 3/4 lento, caja con anacrusa suave, rasguido escaso. */
-static const step_t vidala_strum[] = {{0u, 180u, 0, DN, 78u, 1u}, {192u, 80u, 0, UP, 62u, 1u}};
-static const step_t vidala_bass[] = {{0u, 270u, 0, BA, 88u, 1u}};
-static const step_t vidala_drum[] = {
-    {0u, 40u, 0, CJ, 108u, 1u}, {96u, 32u, 0, CJ, 72u, 1u},
-    {192u, 32u, 0, CJ, 76u, 1u}, {240u, 24u, 0, CJ, 52u, 0u}
+/* Chamamé: 3/4 (Troitiño, UNLP: cinco sonidos de altura entre bordonas y
+ * primas y un golpe percusivo acentuado de la palma sobre las bordonas).
+ * El golpe usa el rol CHASQUIDO por ser el apagado disponible; el timbre lo
+ * decide audio. Bordón en 1 y 3, primas hacia arriba, sin bombo. */
+static const step_t chamame_strum[] = {
+    {48u, 20u, 0, UP, 58u, 0u}, {96u, 16u, 0, CH, 114u, 1u},
+    {144u, 22u, 0, UP, 66u, 0u}, {240u, 22u, 0, UP, 62u, 0u}
 };
-
-/* Baguala: sólo caja, golpe regular por negra (voz y caja). */
-static const step_t baguala_drum[] = {
-    {0u, 40u, 0, CJ, 104u, 1u}, {96u, 40u, 0, CJ, 88u, 1u}, {192u, 40u, 0, CJ, 88u, 1u}
-};
-
-/* Huayno: binario en 2/4 (192 ticks, acentos 0/96). Célula por negra:
- * corchea + dos semicorcheas. Desde v2 un ciclo es un compás de 2/4; v1 lo
- * escribía dos veces dentro de un 4/4 de 384 ticks (ADR-0003 punto 2). */
-static const step_t huayno_strum[] = {
-    {0u, 40u, 0, DN, 100u, 1u}, {48u, 20u, 0, UP, 60u, 0u}, {72u, 20u, 0, DN, 64u, 0u},
-    {96u, 40u, 0, DN, 84u, 0u}, {144u, 20u, 0, UP, 60u, 0u}, {168u, 20u, 0, DN, 64u, 0u}
-};
-static const step_t huayno_bass[] = {{0u, 90u, 0, BA, 96u, 1u}, {96u, 90u, -5, BA, 76u, 0u}};
-static const step_t huayno_drum[] = {
-    {0u, 40u, 0, PA, 108u, 1u}, {96u, 30u, 0, PA, 80u, 0u}, {144u, 20u, 0, AR, 60u, 0u}
-};
+static const step_t chamame_bass[] = {{0u, 90u, 0, BA, 102u, 1u}, {192u, 80u, -5, BA, 94u, 1u}};
 
 /* Libre: sin compás; ventana de 288 ticks sólo como referencia, sin acentos. */
 static const step_t libre_strum[] = {{0u, 200u, 0, DN, 72u, 0u}, {120u, 140u, 0, UP, 58u, 0u}};
 static const step_t libre_bass[] = {{0u, 280u, 0, BA, 70u, 0u}};
 
 static const profile_t profiles[] = {
-    {{SS_MUSIC_6_8, SS_MUSIC_DOTTED_QUARTER, 54000u, 288u, "Zamba"},
+    {{SS_MUSIC_6_8, SS_MUSIC_DOTTED_QUARTER, 60000u, 288u, "Zamba"},
      {NONE, LAYER(zamba_strum, 288u, SS_MUSIC_6_8), LAYER(zamba_bass, 288u, SS_MUSIC_3_4),
       LAYER(zamba_drum, 288u, SS_MUSIC_3_4), NONE, NONE}},
-    {{SS_MUSIC_6_8, SS_MUSIC_DOTTED_QUARTER, 80000u, 288u, "Chacarera"},
-     {NONE, LAYER(chacarera_strum, 288u, SS_MUSIC_6_8), LAYER(chacarera_bass, 288u, SS_MUSIC_6_8),
-      LAYER(chacarera_drum, 576u, SS_MUSIC_6_8), NONE, NONE}},
-    {{SS_MUSIC_3_4, SS_MUSIC_QUARTER, 66000u, 288u, "Vidala"},
-     {NONE, LAYER(vidala_strum, 288u, SS_MUSIC_3_4), LAYER(vidala_bass, 288u, SS_MUSIC_3_4),
-      LAYER(vidala_drum, 288u, SS_MUSIC_3_4), NONE, NONE}},
-    {{SS_MUSIC_3_4, SS_MUSIC_QUARTER, 60000u, 288u, "Baguala"},
-     {NONE, NONE, NONE, LAYER(baguala_drum, 288u, SS_MUSIC_3_4), NONE, NONE}},
-    {{SS_MUSIC_2_4, SS_MUSIC_QUARTER, 100000u, 192u, "Huayno"},
-     {NONE, LAYER(huayno_strum, 192u, SS_MUSIC_2_4), LAYER(huayno_bass, 192u, SS_MUSIC_2_4),
-      LAYER(huayno_drum, 192u, SS_MUSIC_2_4), NONE, NONE}},
+    {{SS_MUSIC_6_8, SS_MUSIC_DOTTED_QUARTER, 108000u, 288u, "Chacarera"},
+     {NONE, LAYER(chacarera_strum, 288u, SS_MUSIC_3_4), LAYER(chacarera_bass, 288u, SS_MUSIC_3_4),
+      LAYER(chacarera_drum, 2304u, SS_MUSIC_3_4), NONE, NONE}},
+    {{SS_MUSIC_6_8, SS_MUSIC_DOTTED_QUARTER, 92000u, 288u, "Gato"},
+     {NONE, LAYER(gato_strum, 288u, SS_MUSIC_6_8), LAYER(gato_bass, 288u, SS_MUSIC_3_4),
+      LAYER(gato_drum, 288u, SS_MUSIC_3_4), NONE, NONE}},
+    {{SS_MUSIC_3_4, SS_MUSIC_QUARTER, 168000u, 288u, "Chamame"},
+     {NONE, LAYER(chamame_strum, 288u, SS_MUSIC_3_4), LAYER(chamame_bass, 288u, SS_MUSIC_3_4),
+      NONE, NONE, NONE}},
     {{SS_MUSIC_FREE, SS_MUSIC_QUARTER, 60000u, SS_MUSIC_PROFILE_FREE_WINDOW, "Libre"},
      {NONE, LAYER(libre_strum, 288u, SS_MUSIC_FREE), LAYER(libre_bass, 288u, SS_MUSIC_FREE),
       NONE, NONE, NONE}}

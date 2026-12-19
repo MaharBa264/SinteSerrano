@@ -1,5 +1,7 @@
 # F2 — Perfiles rítmicos folklóricos deterministas (A08-perfiles)
 
+> **Nota (2026-12-19):** las tablas vigentes son v3; ver [docs/ritmos](../ritmos/README.md) y [ADR-0006](../decisions/0006-perfiles-v3-folklore.md). Lo que sigue documenta v1/v2.
+
 Estado: **implementación v1 con pruebas host; TODAS las tablas son propuesta pendiente de escucha humana.** Ningún perfil se declara estilo auténtico (contrato §3): son perfiles sintéticos 3/4, 6/8, binario y libre con nombres de trabajo, a validar por escucha y referencias en F4.
 
 Código: `src/music/ss_music_profile.{h,c}`; pruebas: `tests/music/test_profile.c`; render textual: `tests/music/render_profiles.c`.

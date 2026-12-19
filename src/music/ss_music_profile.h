@@ -7,11 +7,12 @@
 
 #include "ss_music_clock.h"
 
-/* Perfiles rítmicos F2, versión de algoritmo/tablas 2 (v2: huayno en 2/4,
- * ciclo 192; cambia sus renders respecto de v1 con la misma semilla).
- * IDs estables (no reordenar; cero reservado como inválido). Las tablas son
+/* Perfiles rítmicos F2, versión de algoritmo/tablas 3 (v3: zamba, chacarera,
+ * gato, chamamé y libre; vidala, baguala y huayno retirados tras la primera
+ * escucha). Los IDs se renumeraron en v3 porque no hubo release; desde aquí
+ * vuelven a ser estables (no reordenar; cero reservado como inválido). Las tablas son
  * PROPUESTA PENDIENTE DE ESCUCHA HUMANA: ver docs/research/f2-profiles.md. */
-#define SS_MUSIC_PROFILE_VERSION 2u
+#define SS_MUSIC_PROFILE_VERSION 3u
 #define SS_MUSIC_PROFILE_HUMANIZE_MAX 3u
 #define SS_MUSIC_PROFILE_FREE_WINDOW 288u
 #define SS_MUSIC_PROFILE_LAYERS 6u
@@ -19,10 +20,9 @@
 typedef enum {
     SS_MUSIC_PROFILE_ZAMBA = 1,
     SS_MUSIC_PROFILE_CHACARERA = 2,
-    SS_MUSIC_PROFILE_VIDALA = 3,
-    SS_MUSIC_PROFILE_BAGUALA = 4,
-    SS_MUSIC_PROFILE_HUAYNO = 5,
-    SS_MUSIC_PROFILE_LIBRE = 6
+    SS_MUSIC_PROFILE_GATO = 3,
+    SS_MUSIC_PROFILE_CHAMAME = 4,
+    SS_MUSIC_PROFILE_LIBRE = 5
 } ss_music_profile_id_t;
 
 /* Rol de ejecución del ataque; audio/bridge decide timbre. */
@@ -33,7 +33,7 @@ typedef enum {
     SS_MUSIC_ROLE_BASS = 4,       /* Bajo/bordón; rel_pitch en semitonos. */
     SS_MUSIC_ROLE_PARCHE = 5,     /* Bombo: parche (grave). */
     SS_MUSIC_ROLE_ARO = 6,        /* Bombo: aro/madera (agudo). */
-    SS_MUSIC_ROLE_CAJA = 7        /* Caja (vidala/baguala). */
+    SS_MUSIC_ROLE_CAJA = 7        /* Caja; sin uso en v3, se conserva el ID. */
 } ss_music_role_t;
 
 typedef struct {

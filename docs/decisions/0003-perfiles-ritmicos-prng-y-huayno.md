@@ -1,5 +1,7 @@
 # ADR-0003 — Perfiles rítmicos: PRNG por contador, huayno y resultado CAPACITY
 
+> **Reemplazada en parte (2026-12-19)** por [ADR-0006](0006-perfiles-v3-folklore.md): huayno se retiró en v3.
+
 Fecha: 2026-12-09. Estado: aceptada y reversible. Afecta `src/music/ss_music_profile.*` y `ss_music_clock.h`.
 
 ## Contexto

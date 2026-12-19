@@ -26,7 +26,7 @@ static uint64_t layer_gap_bound(ss_music_profile_id_t p, uint8_t layer, uint8_t 
     ss_music_profile_info_t info;
     ss_music_profile_layer_info_t li;
     ss_music_profile_request_t r;
-    ss_music_profile_event_t ev[64];
+    ss_music_profile_event_t ev[128];
     size_t n = 0, i;
     uint64_t resume, max_gap = 0, ticks_per_min;
     CHECK(ss_music_profile_info(p, &info) == SS_MUSIC_OK);
@@ -35,7 +35,7 @@ static uint64_t layer_gap_bound(ss_music_profile_id_t p, uint8_t layer, uint8_t 
     r.profile = p;
     r.layer = layer;
     r.seed = 1u;
-    CHECK(ss_music_profile_emit(&r, 0u, 2u * li.cycle_ticks, ev, 64u, &n, &resume) == SS_MUSIC_OK);
+    CHECK(ss_music_profile_emit(&r, 0u, 2u * li.cycle_ticks, ev, 128u, &n, &resume) == SS_MUSIC_OK);
     CHECK(n == 2u * li.count && n >= 2u);
     for (i = 1; i < n; ++i)
         if (ev[i].tick - ev[i - 1u].tick > max_gap) max_gap = ev[i].tick - ev[i - 1u].tick;

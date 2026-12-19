@@ -57,9 +57,9 @@ static size_t emit_all(const ss_music_profile_request_t *r, uint64_t from, uint6
 
 static void test_info(void)
 {
-    static const ss_music_meter_t meters[] = {SS_MUSIC_6_8, SS_MUSIC_6_8, SS_MUSIC_3_4,
-                                              SS_MUSIC_3_4, SS_MUSIC_2_4, SS_MUSIC_FREE};
-    static const uint32_t anchors[] = {288u, 288u, 288u, 288u, 192u, 288u};
+    static const ss_music_meter_t meters[] = {SS_MUSIC_6_8, SS_MUSIC_6_8, SS_MUSIC_6_8,
+                                              SS_MUSIC_3_4, SS_MUSIC_FREE};
+    static const uint32_t anchors[] = {288u, 288u, 288u, 288u, 288u};
     ss_music_profile_info_t info;
     ss_music_profile_layer_info_t li;
     int p;
@@ -79,12 +79,12 @@ static void test_info(void)
         }
     }
     CHECK(ss_music_profile_info((ss_music_profile_id_t)0, &info) == SS_MUSIC_INVALID);
-    CHECK(ss_music_profile_info((ss_music_profile_id_t)7, &info) == SS_MUSIC_INVALID);
+    CHECK(ss_music_profile_info((ss_music_profile_id_t)6, &info) == SS_MUSIC_INVALID);
     CHECK(ss_music_profile_info(SS_MUSIC_PROFILE_ZAMBA, NULL) == SS_MUSIC_INVALID);
     CHECK(ss_music_profile_layer(SS_MUSIC_PROFILE_ZAMBA, 6u, &li) == SS_MUSIC_INVALID);
     CHECK(ss_music_profile_layer(SS_MUSIC_PROFILE_ZAMBA, 1u, NULL) == SS_MUSIC_INVALID);
     /* Ninguna métrica igual para todos: hay al menos tres distintas. */
-    CHECK(meters[0] != meters[2] && meters[2] != meters[4] && meters[4] != meters[5]);
+    CHECK(meters[0] != meters[3] && meters[3] != meters[4] && meters[0] != meters[4]);
 }
 
 /* Un ciclo sin humanizar: pertenencia, orden, rangos de datos. */
@@ -128,16 +128,13 @@ static void test_accents(void)
         {SS_MUSIC_PROFILE_ZAMBA, 1u, 2u, {0u, 144u}},
         {SS_MUSIC_PROFILE_ZAMBA, 2u, 2u, {0u, 192u}},
         {SS_MUSIC_PROFILE_ZAMBA, 3u, 3u, {0u, 96u, 192u}},
-        {SS_MUSIC_PROFILE_CHACARERA, 1u, 2u, {0u, 144u}},
-        {SS_MUSIC_PROFILE_CHACARERA, 2u, 2u, {0u, 144u}},
-        {SS_MUSIC_PROFILE_CHACARERA, 3u, 5u, {0u, 144u, 288u, 384u, 480u}},
-        {SS_MUSIC_PROFILE_VIDALA, 1u, 2u, {0u, 192u}},
-        {SS_MUSIC_PROFILE_VIDALA, 2u, 1u, {0u}},
-        {SS_MUSIC_PROFILE_VIDALA, 3u, 3u, {0u, 96u, 192u}},
-        {SS_MUSIC_PROFILE_BAGUALA, 3u, 3u, {0u, 96u, 192u}},
-        {SS_MUSIC_PROFILE_HUAYNO, 1u, 1u, {0u}},
-        {SS_MUSIC_PROFILE_HUAYNO, 2u, 1u, {0u}},
-        {SS_MUSIC_PROFILE_HUAYNO, 3u, 1u, {0u}},
+        {SS_MUSIC_PROFILE_CHACARERA, 1u, 3u, {0u, 96u, 192u}},
+        {SS_MUSIC_PROFILE_CHACARERA, 2u, 2u, {96u, 192u}},
+        {SS_MUSIC_PROFILE_GATO, 1u, 2u, {0u, 144u}},
+        {SS_MUSIC_PROFILE_GATO, 2u, 2u, {0u, 192u}},
+        {SS_MUSIC_PROFILE_GATO, 3u, 3u, {0u, 96u, 192u}},
+        {SS_MUSIC_PROFILE_CHAMAME, 1u, 1u, {96u}},
+        {SS_MUSIC_PROFILE_CHAMAME, 2u, 2u, {0u, 192u}},
         {SS_MUSIC_PROFILE_LIBRE, 1u, 0u, {0u}},
         {SS_MUSIC_PROFILE_LIBRE, 2u, 0u, {0u}}
     };
@@ -189,47 +186,72 @@ static void test_m04_cross(void)
         if (m.tick_in_bar == 144u) CHECK(m.is_accent && !buf[i].accent);
         CHECK(m.bar_index == buf[i].cycle_index);
     }
-    /* Chacarera: bombo de 576 contra rasguido de 288 con el mismo ancla. */
+    /* Chacarera: bombo llamador de 8 compases (3/4) contra rasguido de 288
+     * con el mismo ancla. El eje aro 0/144 y parche 96/192 está en todos los
+     * compases; los adornos sólo en el 4 y el 8, más suaves que el eje. */
     CHECK(ss_music_profile_layer(SS_MUSIC_PROFILE_CHACARERA, 3u, &drum) == SS_MUSIC_OK);
     CHECK(ss_music_profile_layer(SS_MUSIC_PROFILE_CHACARERA, 1u, &strum) == SS_MUSIC_OK);
-    CHECK(drum.cycle_ticks == 576u && strum.cycle_ticks == 288u);
+    CHECK(drum.cycle_ticks == 2304u && strum.cycle_ticks == 288u && drum.count == 36u);
     r = req(SS_MUSIC_PROFILE_CHACARERA, 3u, 0u, 1u, anchor);
-    n = emit_all(&r, anchor, anchor + 576u * 10u, buf, MAXEV);
-    CHECK(n == 120u);
-    for (i = 0u; i < n; ++i) {
-        CHECK(ss_music_metric_at(SS_MUSIC_6_8, anchor, buf[i].tick, &m) == SS_MUSIC_OK);
-        CHECK(m.bar_index == buf[i].cycle_index * 2u + (buf[i].index >= 6u));
-        if (m.bar_index % 2u == 1u) CHECK(buf[i].accent == (m.tick_in_bar % 96u == 0u));
-        else CHECK(buf[i].accent == (m.tick_in_bar % 144u == 0u));
+    n = emit_all(&r, anchor, anchor + 2304u * 10u, buf, MAXEV);
+    CHECK(n == 360u);
+    {
+        unsigned axis[80] = {0};
+        for (i = 0u; i < n; ++i) {
+            const uint64_t t = (buf[i].tick - anchor) % 288u;
+            const int is_axis = t == 0u || t == 96u || t == 144u || t == 192u;
+            CHECK(ss_music_metric_at(SS_MUSIC_6_8, anchor, buf[i].tick, &m) == SS_MUSIC_OK);
+            CHECK(m.bar_index == buf[i].cycle_index * 8u + m.bar_index % 8u);
+            CHECK(buf[i].accent == (m.tick_in_bar % 96u == 0u));
+            if (is_axis) ++axis[m.bar_index];
+            else CHECK(m.bar_index % 8u == 3u || m.bar_index % 8u == 7u);
+            if (!is_axis) CHECK(buf[i].velocity < 84u);
+        }
+        for (i = 0u; i < 80u; ++i) CHECK(axis[i] == 4u);
     }
 }
 
-/* Huayno v2: compás global 2/4, un ciclo por compás y célula conservada
- * (corchea + dos semicorcheas por negra en el rasguido). */
-static void test_huayno_two_four(void)
+/* Familia de la chacarera: chasquido sobre las negras con punto del 6/8 y,
+ * en chacarera, bajo sólo en el "dos-tres" del 3/4 (nada en la 1.a negra).
+ * Chamamé: 3/4 con el golpe de palma en la 2.a negra y bordón en 1 y 3. */
+static void test_rhythm_identity(void)
 {
-    static const uint16_t cell[] = {0u, 48u, 72u, 96u, 144u, 168u};
+    static const ss_music_profile_id_t family[] = {SS_MUSIC_PROFILE_ZAMBA,
+        SS_MUSIC_PROFILE_CHACARERA, SS_MUSIC_PROFILE_GATO};
     ss_music_profile_info_t info;
-    ss_music_metric_position_t m;
-    const uint64_t anchor = 321u;
-    uint8_t layer;
-    size_t n, i;
-    ss_music_profile_request_t r = req(SS_MUSIC_PROFILE_HUAYNO, 1u, 0u, 5u, anchor);
-    CHECK(ss_music_profile_info(SS_MUSIC_PROFILE_HUAYNO, &info) == SS_MUSIC_OK);
-    CHECK(info.meter == SS_MUSIC_2_4 && info.anchor_ticks == 192u);
-    n = emit_all(&r, anchor, anchor + 192u * 2u, buf, MAXEV);
-    CHECK(n == 12u);
-    for (i = 0u; i < n; ++i) CHECK(buf[i].tick - anchor == cell[i % 6u] + 192u * (i / 6u));
-    for (layer = 1u; layer <= 3u; ++layer) {
-        r = req(SS_MUSIC_PROFILE_HUAYNO, layer, 3u, 77u, anchor);
-        n = emit_all(&r, anchor, anchor + 192u * 200u, buf, MAXEV);
-        CHECK(n > 0u);
+    ss_music_profile_request_t r;
+    size_t n, i, f;
+    for (f = 0u; f < sizeof family / sizeof family[0]; ++f) {
+        unsigned ch = 0u;
+        r = req(family[f], 1u, 0u, 5u, 0u);
+        n = emit_all(&r, 0u, 288u, buf, MAXEV);
         for (i = 0u; i < n; ++i) {
-            CHECK(ss_music_metric_at(info.meter, anchor, buf[i].tick, &m) == SS_MUSIC_OK);
-            CHECK(m.bar_index == buf[i].cycle_index);
-            if (buf[i].accent) CHECK(m.is_bar && buf[i].tick == buf[i].nominal_tick);
+            if (buf[i].role != SS_MUSIC_ROLE_CHASQUIDO) continue;
+            CHECK(buf[i].tick % 144u == 0u);
+            ++ch;
         }
+        CHECK(ch >= 1u);
     }
+    /* Chacarera: cuatro golpes; el 3.er tiempo del 3/4 es el más fuerte y el
+     * primer golpe no lo es. */
+    r = req(SS_MUSIC_PROFILE_CHACARERA, 1u, 0u, 5u, 0u);
+    n = emit_all(&r, 0u, 288u, buf, MAXEV);
+    CHECK(n == 4u && buf[3].tick == 192u && buf[3].role == SS_MUSIC_ROLE_STRUM_DOWN);
+    CHECK(buf[1].tick == 96u && buf[1].role == SS_MUSIC_ROLE_STRUM_UP);
+    for (i = 0u; i < 3u; ++i) CHECK(buf[i].velocity < buf[3].velocity);
+    CHECK(buf[0].velocity < buf[1].velocity);
+    r = req(SS_MUSIC_PROFILE_CHACARERA, 2u, 0u, 5u, 0u);
+    n = emit_all(&r, 0u, 288u * 4u, buf, MAXEV);
+    CHECK(n == 8u);
+    for (i = 0u; i < n; ++i) CHECK(buf[i].tick % 288u == 96u || buf[i].tick % 288u == 192u);
+    CHECK(ss_music_profile_info(SS_MUSIC_PROFILE_CHAMAME, &info) == SS_MUSIC_OK);
+    CHECK(info.meter == SS_MUSIC_3_4 && info.anchor_ticks == 288u);
+    r = req(SS_MUSIC_PROFILE_CHAMAME, 1u, 0u, 5u, 0u);
+    n = emit_all(&r, 0u, 288u, buf, MAXEV);
+    for (i = 0u; i < n; ++i)
+        CHECK((buf[i].role == SS_MUSIC_ROLE_CHASQUIDO) == (buf[i].tick == 96u));
+    r = req(SS_MUSIC_PROFILE_CHAMAME, 3u, 3u, 5u, 0u);
+    CHECK(emit_all(&r, 0u, 288u * 8u, buf, MAXEV) == 0u); /* Sin bombo. */
 }
 
 /* M05: libre declara FREE, sin BAR/BEAT ni acentos. */
@@ -375,7 +397,7 @@ static void test_invalid(void)
     CHECK(ss_music_profile_emit(&r, 0u, 10u, NULL, 4u, &n, &resume) == SS_MUSIC_INVALID);
     bad = r; bad.profile = (ss_music_profile_id_t)0;
     CHECK(ss_music_profile_emit(&bad, 0u, 10u, buf, 4u, &n, &resume) == SS_MUSIC_INVALID);
-    bad.profile = (ss_music_profile_id_t)7;
+    bad.profile = (ss_music_profile_id_t)6;
     CHECK(ss_music_profile_emit(&bad, 0u, 10u, buf, 4u, &n, &resume) == SS_MUSIC_INVALID);
     bad = r; bad.layer = 6u;
     CHECK(ss_music_profile_emit(&bad, 0u, 10u, buf, 4u, &n, &resume) == SS_MUSIC_INVALID);
@@ -386,7 +408,7 @@ static void test_invalid(void)
     /* Capas sin patrón: OK vacío. */
     bad = r; bad.layer = 0u;
     CHECK(ss_music_profile_emit(&bad, 0u, 1000u, buf, 4u, &n, &resume) == SS_MUSIC_OK && n == 0u);
-    bad = req(SS_MUSIC_PROFILE_BAGUALA, 1u, 3u, 1u, 0u);
+    bad = req(SS_MUSIC_PROFILE_CHAMAME, 3u, 3u, 1u, 0u);
     CHECK(ss_music_profile_emit(&bad, 0u, UINT64_MAX, buf, 4u, &n, &resume) == SS_MUSIC_OK && n == 0u);
     /* Rango vacío y rango antes del ancla. */
     CHECK(ss_music_profile_emit(&r, 10u, 10u, buf, 4u, &n, &resume) == SS_MUSIC_OK && n == 0u);
@@ -441,7 +463,7 @@ int main(void)
     test_tables();
     test_accents();
     test_m04_cross();
-    test_huayno_two_four();
+    test_rhythm_identity();
     test_m05_free();
     test_m14_humanize();
     test_partitions();
