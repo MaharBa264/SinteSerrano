@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 output=$(mktemp -d)
-trap 'rm -f -- "$output/test_div64" "$output/test_music" "$output/test_audio" "$output/test_core" "$output/test_bridge" "$output/test_safety" "$output/test_control" "$output/test_phrase" "$output/test_voice" "$output/test_live" "$output/test_sample_store" "$output/test_sample_transfer" "$output/test_f23" "$output/test_serrana" "$output/test_profile" "$output/test_scene" "$output/render_phrase" "$output/phrase.wav"; rmdir -- "$output"' EXIT
+trap 'rm -f -- "$output/test_div64" "$output/test_music" "$output/test_audio" "$output/test_core" "$output/test_bridge" "$output/test_safety" "$output/test_control" "$output/test_phrase" "$output/test_voice" "$output/test_live" "$output/test_sample_store" "$output/test_sample_transfer" "$output/test_f23" "$output/test_serrana" "$output/test_profile" "$output/test_harmony" "$output/test_scene" "$output/render_phrase" "$output/phrase.wav"; rmdir -- "$output"' EXIT
 
 compiler=${CC:-cc}
 flags=(-std=c11 -g -Wall -Wextra -Wpedantic -Werror -Isrc/platform)
@@ -70,7 +70,11 @@ store=src/storage/ss_sample_store.c
 "$compiler" "${flags[@]}" -Isrc/music src/music/ss_music_clock.c \
     src/music/ss_music_profile.c tests/music/test_profile.c -o "$output/test_profile"
 "$output/test_profile"
-scene_src=(src/music/ss_music_clock.c src/music/ss_music_profile.c "${audio[@]}" src/audio/sample_voice.c \
+"$compiler" "${flags[@]}" -Isrc/music src/music/ss_music_clock.c \
+    src/music/ss_music_harmony.c tests/music/test_harmony.c -o "$output/test_harmony"
+"$output/test_harmony"
+scene_src=(src/music/ss_music_clock.c src/music/ss_music_profile.c src/music/ss_music_harmony.c \
+    "${audio[@]}" src/audio/sample_voice.c \
     src/bridge/ss_bridge.c src/bridge/ss_safety.c)
 "$compiler" "${flags[@]}" -Isrc/music -Isrc/audio -Isrc/bridge "${scene_src[@]}" \
     tests/music/test_scene.c -lm -o "$output/test_scene"

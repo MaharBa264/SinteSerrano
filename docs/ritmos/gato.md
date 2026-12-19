@@ -14,6 +14,10 @@ con punto.
 
 - Tético, con golpe y bordón en el 1; bajo "uno-tres"; bombo sin repique.
 
-Pendiente: investigación propia (incluido el gato cuyano), forma y
-armonía. Revisar si conviene acercar el tempo a la chacarera, ahora que esta
+## Armonía (v1)
+
+La mayor, un acorde por compás: A | A | E7 | A | A | D | E7 | A
+(I I V7 I | I IV V7 I).
+
+Pendiente: investigación propia (incluido el gato cuyano) y forma. Revisar si conviene acercar el tempo a la chacarera, ahora que esta
 anda en 108.

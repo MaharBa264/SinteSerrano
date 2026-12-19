@@ -15,5 +15,10 @@ Sin informe de investigación propio todavía.
 - La tercera negra del 3/4 pesa en el grave (la "tumbada").
 - Aro sobre las negras con punto, parche en el "dos-tres".
 
-Pendiente: armonía, forma (introducción, estrofas, estribillo) y una
+## Armonía (v1)
+
+La menor, un acorde por compás: Am | G7 | C | E7 | Am | Dm | E7 | Am
+(i VII7 III V7 | i iv V7 i).
+
+Pendiente: forma (introducción, estrofas, estribillo) y una
 investigación como la de la chacarera.

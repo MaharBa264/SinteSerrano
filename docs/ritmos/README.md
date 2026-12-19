@@ -16,6 +16,15 @@ fuentes de las decisiones de diseño.
 Vidala, baguala y huayno se retiraron en v3 tras la primera escucha del
 propietario (2026-12-19); ver [ADR-0006](../decisions/0006-perfiles-v3-folklore.md).
 
+## Armonía
+
+`src/music/ss_music_harmony.c` (v1): un acorde por compás en progresiones
+de 8 compases, alineadas con el ancla del perfil. El motor entrega raíz
+relativa a la tónica y calidad (mayor, menor, séptima de dominante); el
+voicing de guitarra y el registro los decide audio. Zamba, chacarera y
+libre en La menor; gato y chamamé en La mayor. Libre es modal, sin
+dominante. Las progresiones de cada ritmo están en su definición.
+
 ## Convenciones
 
 - Ticks PPQN 96: corchea 48, semicorchea 24, compás de 6/8 o 3/4 = 288.

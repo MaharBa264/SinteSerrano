@@ -18,5 +18,9 @@ pantalla.
   su ubicación.
 - El golpe usa el rol `CHASQUIDO` por ser el apagado disponible.
 
-Pendiente: investigación propia (marcación, sapucay, variantes), forma y
-armonía.
+## Armonía (v1)
+
+La mayor, un acorde por compás: A | A | D | E7 | E7 | E7 | A | A
+(I I IV V7 | V7 V7 I I).
+
+Pendiente: investigación propia (marcación, sapucay, variantes) y forma.

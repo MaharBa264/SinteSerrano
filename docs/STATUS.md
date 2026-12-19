@@ -105,6 +105,6 @@ Rama de integración `ss/f23-continue`, a fusionar en `develop` tras la CI verde
 2. **music_engine.** Integrar los perfiles con bridge y voces y renderizar 2–5 minutos por perfil (M15) para escucha humana. Agregar variación por frase y humanización de velocity.
 3. **sample_audio.** Llevar el registro del almacén al schema v2, con manifest persistido (asset_id, nombre, raíz, cents y loop) y prueba de corte. Proponer el mapeo SysEx de 7 bits o USB y su presupuesto.
 
-Música, próxima: armonía (un acorde por compás, V–I) en el render y el motor; luego forma y trunca de la chacarera (docs/ritmos/chacarera.md).
+Música: armonía por compás integrada en motor y render ([ADR-0007](decisions/0007-armonia-por-compas.md)), pendiente de escucha. Próxima: forma (intro, estrofas, interludios) y trunca de la chacarera (docs/ritmos/chacarera.md).
 
 Bloqueos humanos, sin flasheo automático: escuchar la chacarera v3.1 y el WAV de frase; medir CPU, stack y underruns en el FM‑1; auditar la región de flash para muestras antes de cualquier backend físico.

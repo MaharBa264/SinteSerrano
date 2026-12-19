@@ -13,6 +13,7 @@
  * reutilice exactamente el mismo pipeline (tests/music/test_scene.c). */
 #include "sample_voice.h"
 #include "ss_bridge.h"
+#include "ss_music_harmony.h"
 #include "ss_music_profile.h"
 #include "ss_safety.h"
 
@@ -40,8 +41,9 @@ enum {
     LEN_BASS = SCENE_RATE * 2, LEN_PARCHE = SCENE_RATE * 6 / 10,
     LEN_ARO = SCENE_RATE / 8, LEN_CAJA = SCENE_RATE * 4 / 10
 };
-#define BASS_ROOT_MIDI 45u   /* La2: raíz fija del bajo; rel_pitch del perfil. */
-#define STRUM_PITCH_MIDI 57u /* La3: acorde fijo de La menor (sin armonía aún). */
+#define BASS_ROOT_MIDI 45u   /* La2: tónica del bajo; + raíz del acorde + rel_pitch. */
+#define STRUM_PITCH_MIDI 57u /* La3: tónica; el rasguido usa el acorde del compás. */
+#define CHORD_KEYS 36u       /* (raíz -6..+5) x 3 calidades. */
 
 typedef struct {
     ss_music_profile_id_t profile;
@@ -83,6 +85,10 @@ static int16_t timbre_pcm_parche[LEN_PARCHE], timbre_pcm_aro[LEN_ARO], timbre_pc
 static ss_pcm_source_t timbre_source[T_COUNT];
 static float synth_scratch[LEN_BASS];
 static int timbres_ready;
+/* Rasguidos por acorde, construidos la primera vez que se usan. */
+static int16_t strum_pcm[CHORD_KEYS][2][LEN_STRUM];
+static ss_pcm_source_t strum_source[CHORD_KEYS][2];
+static uint8_t strum_ready[CHORD_KEYS];
 
 static uint32_t noise_state = UINT32_C(0x2545F491);
 static float noise(void)
@@ -129,10 +135,30 @@ static void ks_add(float *acc, uint32_t n, uint32_t start, double hz, float amp,
 
 static double midi_hz(int midi) { return 440.0 * pow(2.0, (midi - 69) / 12.0); }
 
-static void make_strum(int16_t *out, int down, float amp_scale)
+static uint8_t chord_key(ss_music_chord_t c) { return (uint8_t)((c.root + 6) * 3 + c.quality); }
+
+/* Voicing de guitarra de cinco cuerdas: desde la raíz o la quinta más grave
+ * en o sobre Si2 (47), se apilan tonos del acorde hacia arriba. Da las
+ * posiciones abiertas habituales (Am 52-57-60-64-69, C 48-52-55-60-64,
+ * E7 47-50-52-56-59). */
+static void chord_voicing(ss_music_chord_t c, int notes[5])
 {
-    static const int chord[] = {52, 57, 60, 64, 69}; /* La menor: Mi3 La3 Do4 Mi4 La4. */
+    uint8_t iv[SS_MUSIC_HARMONY_MAX_TONES], n = 0, k;
+    int root_pc = ((int)STRUM_PITCH_MIDI + c.root) % 12, m, got = 0;
+    if (ss_music_chord_intervals(c, iv, &n) != SS_MUSIC_OK) { fprintf(stderr, "acorde inválido\n"); exit(EXIT_FAILURE); }
+    for (m = 47; got < 5 && m < 96; ++m) {
+        int rel = ((m - root_pc) % 12 + 12) % 12, tone = 0;
+        for (k = 0; k < n; ++k) tone |= rel == iv[k];
+        if (!tone || (got == 0 && rel != 0 && rel != 7)) continue;
+        notes[got++] = m;
+    }
+}
+
+static void make_strum(int16_t *out, int down, float amp_scale, ss_music_chord_t c)
+{
+    int chord[5];
     uint32_t s;
+    chord_voicing(c, chord);
     memset(synth_scratch, 0, sizeof synth_scratch);
     for (s = 0; s < 5u; ++s) {
         uint32_t order = down ? s : 4u - s;
@@ -144,14 +170,35 @@ static void make_strum(int16_t *out, int down, float amp_scale)
     to_pcm(synth_scratch, out, LEN_STRUM, 0.8f * amp_scale);
 }
 
+static const ss_pcm_source_t *strum_for(uint8_t key, int down)
+{
+    if (key >= CHORD_KEYS) return 0;
+    if (!strum_ready[key]) {
+        ss_music_chord_t c;
+        int d;
+        c.root = (int8_t)(key / 3u) - 6;
+        c.quality = (uint8_t)(key % 3u);
+        for (d = 0; d < 2; ++d) {
+            make_strum(strum_pcm[key][d], d, d ? 1.0f : 0.85f, c);
+            if (ss_pcm_source_init(&strum_source[key][d], strum_pcm[key][d], LEN_STRUM,
+                                   SCENE_RATE) != SS_AUDIO_OK) return 0;
+        }
+        strum_ready[key] = 1u;
+    }
+    return &strum_source[key][down ? 1 : 0];
+}
+
 static void make_timbres(void)
 {
     uint32_t i;
     const double tau = 6.2831853071795864769;
     if (timbres_ready) return;
     noise_state = UINT32_C(0x2545F491); /* Determinista entre corridas. */
-    make_strum(timbre_pcm_strum_down, 1, 1.0f);
-    make_strum(timbre_pcm_strum_up, 0, 0.85f);
+    {
+        const ss_music_chord_t tonic = {0, SS_MUSIC_CHORD_MINOR}; /* Fuente por defecto. */
+        make_strum(timbre_pcm_strum_down, 1, 1.0f, tonic);
+        make_strum(timbre_pcm_strum_up, 0, 0.85f, tonic);
+    }
 
     /* Chasquido: cuerdas muy apagadas + chasquido de ruido corto. */
     memset(synth_scratch, 0, sizeof synth_scratch);
@@ -245,6 +292,7 @@ typedef struct {
     scene_lane_t lanes[SCENE_LAYERS];
     uint8_t role_by_id[SCENE_ROLE_TABLE]; /* Tabla lateral: el evento no lleva rol. */
     uint64_t role_id[SCENE_ROLE_TABLE];
+    uint8_t chord_by_id[SCENE_ROLE_TABLE]; /* Acorde del compás de cada nota. */
     uint64_t open_ids[SCENE_OPEN];
     scene_voice_t voices[SCENE_VOICES];
     uint64_t voice_clock;
@@ -286,10 +334,12 @@ static int lane_refill(scene_t *s, scene_lane_t *lane)
     return 1;
 }
 
-static uint8_t pitch_for(const ss_music_profile_event_t *e)
+static uint8_t pitch_for(const ss_music_profile_event_t *e, ss_music_chord_t c)
 {
     switch (e->role) {
-    case SS_MUSIC_ROLE_BASS: return (uint8_t)((int)BASS_ROOT_MIDI + e->rel_pitch);
+    case SS_MUSIC_ROLE_BASS: return (uint8_t)((int)BASS_ROOT_MIDI + c.root + e->rel_pitch);
+    case SS_MUSIC_ROLE_STRUM_DOWN:
+    case SS_MUSIC_ROLE_STRUM_UP: return (uint8_t)((int)STRUM_PITCH_MIDI + c.root);
     case SS_MUSIC_ROLE_PARCHE: return 36u; /* Mapa GM de percusión, sólo informativo. */
     case SS_MUSIC_ROLE_ARO: return 37u;
     case SS_MUSIC_ROLE_CAJA: return 38u;
@@ -323,12 +373,22 @@ static void submit_block(scene_t *s, uint32_t frames)
             }
             if (on_frame >= end || on_frame >= s->stats->scene_frames) break;
             {
+                ss_music_profile_info_t info;
+                ss_music_chord_t chord = {0, SS_MUSIC_CHORD_MINOR};
+                if (ss_music_profile_info(s->config.profile, &info) != SS_MUSIC_OK ||
+                    ss_music_harmony_chord(s->config.profile,
+                        (e->nominal_tick - lane->request.anchor_tick) / info.anchor_ticks,
+                        &chord) != SS_MUSIC_OK) {
+                    ++s->stats->submit_other;
+                    break;
+                }
                 ss_bridge_note_t note = {
                     .on_tick = e->tick, .off_tick = e->tick + e->gate_ticks,
                     .origin = SS_BRIDGE_AUTO, .layer_id = layer,
-                    .pitch_midi = pitch_for(e), .velocity = e->velocity
+                    .pitch_midi = pitch_for(e, chord), .velocity = e->velocity
                 };
                 r = ss_bridge_submit(&s->bridge, note, &id);
+                if (r == SS_BRIDGE_OK) s->chord_by_id[id % SCENE_ROLE_TABLE] = chord_key(chord);
             }
             if (r == SS_BRIDGE_CAPACITY || r == SS_BRIDGE_BUSY) {
                 ++s->stats->submit_capacity; /* Reintento en el próximo bloque. */
@@ -392,7 +452,13 @@ static void voice_on(scene_t *s, const ss_bridge_event_t *ev)
         ? s->role_by_id[ev->note_id % SCENE_ROLE_TABLE] : 0u;
     float gain;
     int timbre = timbre_for(role, &release, &attack, &gain);
+    const ss_pcm_source_t *source;
     if (timbre < 0) { ++s->stats->voice_errors; return; }
+    source = &timbre_source[timbre];
+    if (timbre == T_STRUM_DOWN || timbre == T_STRUM_UP) {
+        source = strum_for(s->chord_by_id[ev->note_id % SCENE_ROLE_TABLE], timbre == T_STRUM_DOWN);
+        if (!source) { ++s->stats->voice_errors; return; }
+    }
     for (i = 0; i < SCENE_VOICES; ++i) {
         if (!s->voices[i].voice.cursor.active) { if (pick == SCENE_VOICES) pick = i; }
         else ++active;
@@ -412,7 +478,7 @@ static void voice_on(scene_t *s, const ss_bridge_event_t *ev)
             .loop = {0, 0, 0, 0}, .attack_frames = attack, .release_frames = release,
             .gain = gain * (float)ev->velocity / 127.0f
         };
-        if (ss_sample_voice_prepare(&s->voices[pick].voice, &timbre_source[timbre], SCENE_RATE,
+        if (ss_sample_voice_prepare(&s->voices[pick].voice, source, SCENE_RATE,
                                     &pitch, &config) != SS_AUDIO_OK) {
             ++s->stats->voice_errors;
             s->voices[pick].note_id = 0u;

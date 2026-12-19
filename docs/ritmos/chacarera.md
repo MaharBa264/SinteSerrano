@@ -30,13 +30,19 @@ Tempo por defecto: 108 negras con punto (medias de corpus de Mola:
   parche al final del compás 4 y un repique de tres semicorcheas
   (corcheas 5½, 6 y 6½) en el 8, en crescendo, que anuncia la vuelta.
 
+## Armonía (v1)
+
+La menor, un acorde por compás (Santillán): Am | Am | E7 | Am | G7 | C |
+E7 | Am (i i V7 i | VII7 III V7 i). El ciclo coincide con el del bombo:
+el repique del compás 8 cae sobre el i y anuncia la vuelta.
+
 ## Pendiente (no implementado)
 
 Requiere capas que el motor aún no tiene; ver la especificación del
 informe.
 
-- Armonía: un acorde por compás con cadencias V–I. Hoy el renderizador
-  toca un La menor fijo.
+- Armonía contextual: la v1 es una progresión fija; falta que responda a la
+  forma (secciones, trunca) y sume dominantes secundarias.
 - Forma: introducción e interludios de 6 u 8 compases (fijos por pieza),
   estrofas de 8 (simple) o 12 (doble), estribillo.
 - Trunca como eje ortogonal a simple/doble: cierre de grupos de dos
