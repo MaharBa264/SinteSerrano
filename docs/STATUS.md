@@ -1,6 +1,6 @@
 # Estado — 2026-12-19
 
-**Escucha de perfiles (2026-12-19, rama `claude/perfiles-v3-ritmos`).** El propietario aprobó el timbre de guitarra; los ritmos v2 se acercaban sin llegar. Perfiles v3: Zamba, Chacarera, Gato, Chamamé y Libre (vidala, baguala y huayno retirados). Zamba, gato y chamamé aprobados en la segunda escucha; chacarera reescrita (v3.1) según [docs/ritmos](ritmos/README.md), pendiente de escucha. Suite host local completa en verde (profile 635 428 checks; escena 60 min por perfil, 0 huérfanas). [ADR-0006](decisions/0006-perfiles-v3-folklore.md).
+**Escucha de perfiles (2026-12-19, rama `claude/perfiles-v3-ritmos`).** El propietario aprobó el timbre de guitarra; los ritmos v2 se acercaban sin llegar. Perfiles v3: Zamba, Chacarera, Gato, Chamamé y Libre (vidala, baguala y huayno retirados). Zamba, gato y chamamé aprobados en la segunda escucha; chacarera reescrita (v3.1) según [docs/ritmos](ritmos/README.md), aprobada en la tercera escucha. Suite host local completa en verde (profile 635 428 checks; escena 60 min por perfil, 0 huérfanas). [ADR-0006](decisions/0006-perfiles-v3-folklore.md).
 
 ## Resultado
 **Tramo 5: camino al firmware (en curso).** Los módulos de música, bridge y UI **ya enlazan en la imagen DEV de NACHTFAHRT** y pasan sus verificadores. La imagen ocupa 440 892 B, 11 384 B más que el baseline. Sin referencias a nuestro código, la imagen es idéntica byte a byte al baseline (429 508 B). Con el audio en punto fijo, **los 15 módulos compilan en pi32v2 y enlazan los 15 símbolos públicos**: la imagen pesa 449 872 B, 20 364 B más, y ocupa el 13 % del margen. Desde `aaf51cd`, la sonda y el overlay son gates bloqueantes de CI. Detalle en [sonda y overlay](research/f5-firmware-probe.md) y [ADR-0005](decisions/0005-restricciones-pi32v2-y-articulacion.md).
@@ -81,7 +81,7 @@ PCB pendiente no bloquea. No se repitió identificación hoy; no hubo escritura 
 | A07 contratos y mapa de extracción | completada para F1 | docs/contracts; extracción funcional incremental en F2/F3, sin refactor prematuro |
 | A08 reloj, escalas y perfiles | captura manual, prioridad, cambio diferido y respuesta en host. Perfiles y UI pendientes | `codex/f2-live`, `codex/f23-capture-store` |
 | A09 sampler offline y afinación | PCM16 afinado, bucle y archivo WAV. Reemplazo y recuperación en RAM simulada. Backend físico, antialias y otras opciones de importación pendientes | `codex/f3-voice`, `codex/f3-store` |
-| A08-perfiles | v3: cinco perfiles; zamba, gato y chamamé aprobados por escucha, chacarera v3.1 pendiente | `claude/perfiles-v3-ritmos` |
+| A08-perfiles | v3: cinco perfiles; los cinco aprobados por escucha; armonía v1 pendiente de escucha | `claude/perfiles-v3-ritmos` |
 | A09-transfer | SSXF v1.0 host C/JS, cortes y fuzz; persistencia del manifest y transporte físico pendientes | `ss/f23-audio` `d88b383` |
 | A10a control y seguridad | ALL_OFF/ACK, anillo, cola UI, pánico; adaptador de teclado físico pendiente | `ss/f23-continue` `543c62d` |
 | A11 aplicación web y conexión | teclado, WAV y exportación local. Protocolo de archivos y validación física pendientes | `codex/web-companion` |
@@ -107,4 +107,4 @@ Rama de integración `ss/f23-continue`, a fusionar en `develop` tras la CI verde
 
 Música: armonía por compás integrada en motor y render ([ADR-0007](decisions/0007-armonia-por-compas.md)), pendiente de escucha. Próxima: forma (intro, estrofas, interludios) y trunca de la chacarera (docs/ritmos/chacarera.md).
 
-Bloqueos humanos, sin flasheo automático: escuchar la chacarera v3.1 y el WAV de frase; medir CPU, stack y underruns en el FM‑1; auditar la región de flash para muestras antes de cualquier backend físico.
+Bloqueos humanos, sin flasheo automático: escuchar los perfiles con armonía y el WAV de frase; medir CPU, stack y underruns en el FM‑1; auditar la región de flash para muestras antes de cualquier backend físico.
