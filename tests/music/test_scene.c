@@ -76,6 +76,12 @@ static void check_run(const ss_scene_config_t *c, const ss_scene_stats_t *st)
     for (layer = 1; layer < SCENE_LAYERS; ++layer) {
         ss_music_profile_layer_info_t li;
         CHECK(ss_music_profile_layer(c->profile, layer, &li) == SS_MUSIC_OK);
+        if (layer == 4u) { /* Lead: melodía generada, sin tabla. */
+            if (!ss_music_melody_available(c->profile)) { CHECK(st->layer_ons[layer] == 0u); continue; }
+            CHECK(st->layer_ons[layer] > 0u);
+            CHECK(st->max_gap_frames[layer] <= (uint64_t)SILENCE_N_SECONDS * SCENE_RATE);
+            continue;
+        }
         if (li.count == 0u) { CHECK(st->layer_ons[layer] == 0u); continue; }
         CHECK(st->layer_ons[layer] > 0u);
         CHECK(st->max_gap_frames[layer] <= layer_gap_bound(c->profile, layer, c->humanize));

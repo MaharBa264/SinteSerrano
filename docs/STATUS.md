@@ -81,7 +81,7 @@ PCB pendiente no bloquea. No se repitió identificación hoy; no hubo escritura 
 | A07 contratos y mapa de extracción | completada para F1 | docs/contracts; extracción funcional incremental en F2/F3, sin refactor prematuro |
 | A08 reloj, escalas y perfiles | captura manual, prioridad, cambio diferido y respuesta en host. Perfiles y UI pendientes | `codex/f2-live`, `codex/f23-capture-store` |
 | A09 sampler offline y afinación | PCM16 afinado, bucle y archivo WAV. Reemplazo y recuperación en RAM simulada. Backend físico, antialias y otras opciones de importación pendientes | `codex/f3-voice`, `codex/f3-store` |
-| A08-perfiles | v3: cinco perfiles; los cinco y la armonía aprobados; forma y parche nuevo pendientes de escucha | `claude/perfiles-v3-ritmos` |
+| A08-perfiles | v3: cinco perfiles; perfiles, armonía y forma aprobados; melodía pendiente de escucha | `claude/perfiles-v3-ritmos` |
 | A09-transfer | SSXF v1.0 host C/JS, cortes y fuzz; persistencia del manifest y transporte físico pendientes | `ss/f23-audio` `d88b383` |
 | A10a control y seguridad | ALL_OFF/ACK, anillo, cola UI, pánico; adaptador de teclado físico pendiente | `ss/f23-continue` `543c62d` |
 | A11 aplicación web y conexión | teclado, WAV y exportación local. Protocolo de archivos y validación física pendientes | `codex/web-companion` |
@@ -105,6 +105,6 @@ Rama de integración `ss/f23-continue`, a fusionar en `develop` tras la CI verde
 2. **music_engine.** Integrar los perfiles con bridge y voces y renderizar 2–5 minutos por perfil (M15) para escucha humana. Agregar variación por frase y humanización de velocity.
 3. **sample_audio.** Llevar el registro del almacén al schema v2, con manifest persistido (asset_id, nombre, raíz, cents y loop) y prueba de corte. Proponer el mapeo SysEx de 7 bits o USB y su presupuesto.
 
-Música: armonía por compás aprobada ([ADR-0007](decisions/0007-armonia-por-compas.md)); forma por perfil con chacarera simple completa y parche audible en parlantes chicos ([ADR-0008](decisions/0008-forma-por-perfil.md)), pendientes de escucha. Próxima: melodía por motivos de dos compases sobre la forma; después trunca.
+Música: armonía ([ADR-0007](decisions/0007-armonia-por-compas.md)) y forma de chacarera con parche audible ([ADR-0008](decisions/0008-forma-por-perfil.md)) aprobadas; melodía generativa en la capa lead ([ADR-0009](decisions/0009-melodia-generativa.md)), pendiente de escucha. Próxima: llevar forma y melodía a zamba (investigación propia primero); después trunca y bombo contextual.
 
-Bloqueos humanos, sin flasheo automático: escuchar la chacarera con forma, el parche nuevo (también en el parlante del FM‑1) y el WAV de frase; medir CPU, stack y underruns en el FM‑1; auditar la región de flash para muestras antes de cualquier backend físico.
+Bloqueos humanos, sin flasheo automático: escuchar la chacarera con melodía, el parche en el parlante del FM‑1 y el WAV de frase; medir CPU, stack y underruns en el FM‑1; auditar la región de flash para muestras antes de cualquier backend físico.

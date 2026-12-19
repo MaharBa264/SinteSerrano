@@ -49,14 +49,33 @@ Todas las secciones miden 8, el ciclo del bombo llamador: su repique del
 compás 8 anuncia siempre un cambio de sección. Cada estrofa cierra
 E7 → Am. Introducción de 8 fija para toda la pieza, como pide el informe.
 
+## Melodía (v1)
+
+`src/music/ss_music_melody.c`, capa 4 (lead), timbre de violín en el
+render. Generativa por semilla y determinista. Reglas, todas verificadas por
+`tests/music/test_melody.c`:
+
+- Grupos de cuatro compases: el 1 es el más denso, el 2 empieza con la
+  síncopa ligada desde la 6.a corchea del 1, el 3 continúa y el 4 resuelve
+  con una nota larga (Mola: densidad máxima en 1 y 5, síncopa entre 1–2 y
+  5–6).
+- Los compases 5 y 6 repiten el ritmo y el contorno de 1 y 2, reajustados
+  a la armonía (repetición fragmentaria con cambio de cierre, Santillán).
+- Anacrusa de dos corcheas por grados conjuntos hacia el inicio de la frase
+  siguiente; la estrofa cierra en La.
+- Movimiento por segundas, terceras y cuartas (96 % hasta una cuarta en 64
+  semillas), saltos de hasta una sexta mayor, ámbito Re4–Fa5, apoyos en tonos
+  del acorde (≥ 80 %), Sol# sobre E7.
+- Las estrofas comparten melodía; introducción e interludios comparten tema;
+  el estribillo tiene la suya.
+
 ## Pendiente (no implementado)
 
 Requiere capas que el motor aún no tiene; ver la especificación del
 informe.
 
-- Melodía: sin ella, estrofa e interludio se distinguen sólo por armonía.
-  Motivos de dos compases, densidad máxima en los compases 1 y 5, síncopa
-  entre 1–2 y 5–6.
+- Melodía: ornamentos (Santillán), semicorcheas que imiten repiques al
+  inicio o cierre de frase, y que el bombo "cantador" dialogue con sus huecos.
 - Forma doble (12 compases) e introducción de 6; dominantes secundarias.
 - Trunca como eje ortogonal a simple/doble: cierre de grupos de dos
   compases en el tercer pulso del 3/4, con remate y armonía en el mismo

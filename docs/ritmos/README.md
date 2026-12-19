@@ -32,6 +32,11 @@ repite; decide la progresión de cada compás y qué capas suenan. Chacarera:
 forma simple completa (ver su definición). Los demás perfiles: un bucle de
 8 compases hasta tener su investigación.
 
+## Melodía
+
+`src/music/ss_music_melody.c` (v1): melodía generativa por sección en la
+capa 4 (lead). Sólo chacarera; reglas en su definición.
+
 ## Convenciones
 
 - Ticks PPQN 96: corchea 48, semicorchea 24, compás de 6/8 o 3/4 = 288.

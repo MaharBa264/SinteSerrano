@@ -33,7 +33,8 @@ typedef enum {
     SS_MUSIC_ROLE_BASS = 4,       /* Bajo/bordón; rel_pitch en semitonos. */
     SS_MUSIC_ROLE_PARCHE = 5,     /* Bombo: parche (grave). */
     SS_MUSIC_ROLE_ARO = 6,        /* Bombo: aro/madera (agudo). */
-    SS_MUSIC_ROLE_CAJA = 7        /* Caja; sin uso en v3, se conserva el ID. */
+    SS_MUSIC_ROLE_CAJA = 7,       /* Caja; sin uso en v3, se conserva el ID. */
+    SS_MUSIC_ROLE_LEAD = 8        /* Melodía (capa 4, ss_music_melody); no sale de las tablas. */
 } ss_music_role_t;
 
 typedef struct {

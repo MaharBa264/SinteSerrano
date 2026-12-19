@@ -15,6 +15,7 @@
 #include "ss_bridge.h"
 #include "ss_music_form.h"
 #include "ss_music_harmony.h"
+#include "ss_music_melody.h"
 #include "ss_music_profile.h"
 #include "ss_safety.h"
 
@@ -32,16 +33,18 @@ enum {
     SCENE_OPEN = 64,
     SCENE_MAX_MINUTES = 240,
     SCENE_TAIL_MAX = SCENE_RATE * 10,
-    SCENE_LAYERS = 4           /* Índices 1..3 usados. */
+    SCENE_LAYERS = 5           /* Índices 1..4 usados; 4 = lead (melodía). */
 };
 
 /* Timbres. */
-enum { T_STRUM_DOWN, T_STRUM_UP, T_CHASQUIDO, T_BASS, T_PARCHE, T_ARO, T_CAJA, T_COUNT };
+enum { T_STRUM_DOWN, T_STRUM_UP, T_CHASQUIDO, T_BASS, T_PARCHE, T_ARO, T_CAJA, T_LEAD, T_COUNT };
 enum {
     LEN_STRUM = SCENE_RATE * 3 / 2, LEN_CHASQUIDO = SCENE_RATE / 8,
     LEN_BASS = SCENE_RATE * 2, LEN_PARCHE = SCENE_RATE * 6 / 10,
-    LEN_ARO = SCENE_RATE / 8, LEN_CAJA = SCENE_RATE * 4 / 10
+    LEN_ARO = SCENE_RATE / 8, LEN_CAJA = SCENE_RATE * 4 / 10, LEN_LEAD = SCENE_RATE * 2
 };
+#define LEAD_ROOT_MIDI 69u   /* La4: muestra del violín; la melodía la transpone. */
+#define LEAD_TONIC_MIDI 57   /* rel_pitch del lead es relativo a La3. */
 #define BASS_ROOT_MIDI 45u   /* La2: tónica del bajo; + raíz del acorde + rel_pitch. */
 #define STRUM_PITCH_MIDI 57u /* La3: tónica; el rasguido usa el acorde del compás. */
 #define CHORD_KEYS 36u       /* (raíz -6..+5) x 3 calidades. */
@@ -83,6 +86,7 @@ typedef struct {
 static int16_t timbre_pcm_strum_down[LEN_STRUM], timbre_pcm_strum_up[LEN_STRUM];
 static int16_t timbre_pcm_chasquido[LEN_CHASQUIDO], timbre_pcm_bass[LEN_BASS];
 static int16_t timbre_pcm_parche[LEN_PARCHE], timbre_pcm_aro[LEN_ARO], timbre_pcm_caja[LEN_CAJA];
+static int16_t timbre_pcm_lead[LEN_LEAD];
 static ss_pcm_source_t timbre_source[T_COUNT];
 static float synth_scratch[LEN_BASS];
 static int timbres_ready;
@@ -262,11 +266,31 @@ static void make_timbres(void)
         }
         to_pcm(synth_scratch, timbre_pcm_caja, LEN_CAJA, 0.85f);
     }
+    /* Violín (lead): aditivo con brillo de arco (armónicos 1/n, cuerpo en
+     * 2..5), ataque de arco de 60 ms, vibrato de 5,5 Hz que entra a los
+     * 0,25 s y caída suave. Muestra en La4; la voz tonal transpone. */
+    {
+        double ph = 0.0;
+        for (i = 0; i < LEN_LEAD; ++i) {
+            double t = (double)i / SCENE_RATE, v = 0.0, env;
+            double vib = 1.0 + 0.0035 * sin(tau * 5.5 * t) * (t < 0.25 ? 0.0 : t < 0.5 ? (t - 0.25) / 0.25 : 1.0);
+            unsigned h;
+            ph += tau * midi_hz((int)LEAD_ROOT_MIDI) * vib / SCENE_RATE;
+            for (h = 1u; h <= 12u; ++h) {
+                double a = 1.0 / h * (h >= 2u && h <= 5u ? 1.4 : 1.0) * (h > 8u ? 0.5 : 1.0);
+                v += a * sin(ph * h);
+            }
+            env = (t < 0.06 ? t / 0.06 : 1.0) * exp(-t / 2.5);
+            synth_scratch[i] = (float)(v * env * 0.35) + noise() * 0.01f * (float)env;
+        }
+        to_pcm(synth_scratch, timbre_pcm_lead, LEN_LEAD, 0.7f);
+    }
     {
         const int16_t *data[T_COUNT] = {timbre_pcm_strum_down, timbre_pcm_strum_up,
-            timbre_pcm_chasquido, timbre_pcm_bass, timbre_pcm_parche, timbre_pcm_aro, timbre_pcm_caja};
+            timbre_pcm_chasquido, timbre_pcm_bass, timbre_pcm_parche, timbre_pcm_aro, timbre_pcm_caja,
+            timbre_pcm_lead};
         const uint32_t len[T_COUNT] = {LEN_STRUM, LEN_STRUM, LEN_CHASQUIDO, LEN_BASS,
-            LEN_PARCHE, LEN_ARO, LEN_CAJA};
+            LEN_PARCHE, LEN_ARO, LEN_CAJA, LEN_LEAD};
         for (i = 0; i < T_COUNT; ++i) {
             if (ss_pcm_source_init(&timbre_source[i], data[i], len[i], SCENE_RATE) != SS_AUDIO_OK) {
                 fprintf(stderr, "render_scene: timbre %u inválido\n", (unsigned)i);
@@ -321,8 +345,44 @@ static void hash_bytes(uint64_t *h, uint64_t value, unsigned bytes)
     }
 }
 
+/* Capa 4: la melodía se genera compás a compás desde ss_music_melody y se
+ * encola con la misma forma de evento que las capas de tabla. */
+static int lane_refill_melody(scene_t *s, scene_lane_t *lane)
+{
+    ss_music_profile_info_t info;
+    unsigned guard = 0u;
+    if (ss_music_profile_info(s->config.profile, &info) != SS_MUSIC_OK) return 0;
+    while (lane->count + SS_MUSIC_MELODY_MAX_PER_BAR <= SCENE_QUEUE && guard++ < 64u) {
+        ss_music_melody_note_t notes[SS_MUSIC_MELODY_MAX_PER_BAR];
+        uint8_t n = 0, i;
+        const uint64_t bar = (lane->gen_tick - lane->request.anchor_tick) / info.anchor_ticks;
+        if (ss_music_melody_bar(s->config.profile, bar, s->config.seed, notes, &n) != SS_MUSIC_OK)
+            return 0;
+        for (i = 0; i < n; ++i) {
+            ss_music_profile_event_t e;
+            memset(&e, 0, sizeof e);
+            e.tick = e.nominal_tick = lane->gen_tick + notes[i].tick;
+            e.cycle_index = bar;
+            e.gate_ticks = notes[i].gate;
+            e.rel_pitch = (int8_t)((int)notes[i].pitch_midi - LEAD_TONIC_MIDI);
+            e.role = SS_MUSIC_ROLE_LEAD;
+            e.velocity = notes[i].velocity;
+            e.index = i;
+            if (lane->has_last && e.tick <= lane->last_tick) ++s->stats->tick_regressions;
+            lane->last_tick = e.tick;
+            lane->has_last = 1;
+            lane->items[(lane->head + lane->count) % SCENE_QUEUE] = e;
+            ++lane->count;
+        }
+        lane->gen_tick += info.anchor_ticks;
+        if (n > 0u) break;
+    }
+    return 1;
+}
+
 static int lane_refill(scene_t *s, scene_lane_t *lane)
 {
+    if (lane->request.layer == 4u) return lane_refill_melody(s, lane);
     while (lane->count + 16u <= SCENE_QUEUE) {
         ss_music_profile_event_t out[SCENE_QUEUE];
         size_t n = 0, i;
@@ -355,6 +415,7 @@ static uint8_t pitch_for(const ss_music_profile_event_t *e, ss_music_chord_t c)
     case SS_MUSIC_ROLE_PARCHE: return 36u; /* Mapa GM de percusión, sólo informativo. */
     case SS_MUSIC_ROLE_ARO: return 37u;
     case SS_MUSIC_ROLE_CAJA: return 38u;
+    case SS_MUSIC_ROLE_LEAD: return (uint8_t)(LEAD_TONIC_MIDI + e->rel_pitch);
     default: return STRUM_PITCH_MIDI;
     }
 }
@@ -466,6 +527,7 @@ static int timbre_for(uint8_t role, uint32_t *release, uint32_t *attack, float *
     case SS_MUSIC_ROLE_PARCHE: *attack = 4u; *release = 9600u; *gain = 0.75f; return T_PARCHE;
     case SS_MUSIC_ROLE_ARO: *attack = 4u; *release = 2400u; *gain = 0.45f; return T_ARO;
     case SS_MUSIC_ROLE_CAJA: *attack = 4u; *release = 7200u; *gain = 0.65f; return T_CAJA;
+    case SS_MUSIC_ROLE_LEAD: *attack = 240u; *release = 2400u; *gain = 0.36f; return T_LEAD;
     default: return -1;
     }
 }
@@ -497,7 +559,9 @@ static void voice_on(scene_t *s, const ss_bridge_event_t *ev)
     if (active + 1u > s->stats->max_voices) s->stats->max_voices = active + 1u;
     {
         const ss_sample_pitch_t pitch = {
-            .tonal = timbre == T_BASS, .root_midi = BASS_ROOT_MIDI, .target_midi = ev->pitch_midi
+            .tonal = timbre == T_BASS || timbre == T_LEAD,
+            .root_midi = timbre == T_LEAD ? LEAD_ROOT_MIDI : BASS_ROOT_MIDI,
+            .target_midi = ev->pitch_midi
         };
         const ss_sample_voice_config_t config = {
             .loop = {0, 0, 0, 0}, .attack_frames = attack, .release_frames = release,
@@ -617,7 +681,7 @@ static int ss_scene_run(const ss_scene_config_t *config, ss_scene_stats_t *stats
         ss_music_profile_layer_info_t li;
         scene_lane_t *lane = &s->lanes[layer];
         if (ss_music_profile_layer(config->profile, layer, &li) != SS_MUSIC_OK) return 0;
-        lane->active = li.count > 0u;
+        lane->active = layer == 4u ? ss_music_melody_available(config->profile) : li.count > 0u;
         lane->chunk_ticks = li.cycle_ticks ? li.cycle_ticks : info.anchor_ticks;
         lane->request.profile = config->profile;
         lane->request.layer = layer;
