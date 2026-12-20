@@ -82,6 +82,6 @@ del motor original en tu unidad (chip UC25HQ80).
 3. Anotá `CPU actual/pico` y si aparece `!n` (cortes), al minuto 1 y al 5.
 4. Repetí con un preset pesado (eco y nube altos) y anotá lo mismo.
 
-**Fase B (cuando exista la imagen del adaptador):** los mismos pasos con
+**Fase B (imagen del adaptador disponible, ver [docs/fm1-dev.md](../fm1-dev.md)):** los mismos pasos con
 cada ritmo de SinteSerrano y con un juego de sonidos alternativo; además
 arranque en frío, cambio de ritmo en marcha y apagado y encendido.
