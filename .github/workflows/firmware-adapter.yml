@@ -1,7 +1,7 @@
 name: Imagen DEV de SinteSerrano (adaptador)
 on:
   push:
-    branches: ["ss/**", "develop"]
+    branches: ["ss/**", "claude/**", "develop"]
     paths: ["src/**", "fm1/**", "tools/firmware_adapter.py", ".github/workflows/firmware-adapter.yml"]
   workflow_dispatch:
 permissions:
