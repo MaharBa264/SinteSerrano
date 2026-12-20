@@ -34,6 +34,9 @@ KEEP = [
     "ss_control_owner_init", "ss_music_profile_emit", "ss_music_live_response",
     "ss_serrana_frame", "ss_sample_store_mount", "ss_sample_transfer_process",
     "ss_sample_voice_render",
+    # F2 música/sonido (ADR-0007 a ADR-0011): forma, armonía, melodía y banco de sonidos.
+    "ss_music_form_at", "ss_music_harmony_chord", "ss_music_melody_bar",
+    "ss_sound_assign", "ss_sound_step",
 ]
 
 
@@ -79,6 +82,37 @@ def main():
         except SystemExit as error:
             report["modules"][rel] = f"no compila: {error}"
     report["objects"] = len(objects)
+
+    # Tamaño por módulo (secciones del objeto) y uso de pila por función
+    # (-fstack-usage, compilación aparte que no entra en ninguna imagen).
+    sizes = {}
+    for obj in objects:
+        text = build.tc("common/bin/objdump", "-h", obj)
+        row = {}
+        for name, size in re.findall(r"^\s*\d+\s+(\.\S+)\s+([0-9a-f]+)\s", text, re.M):
+            key = ("text" if name.startswith(".text") else "rodata" if name.startswith(".rodata")
+                   else "data" if name.startswith(".data") else "bss" if name.startswith(".bss") else None)
+            if key:
+                row[key] = row.get(key, 0) + int(size, 16)
+        sizes[obj.name] = row
+    report["module_sizes"] = sizes
+    sudir = build.OUT / "ss_su"
+    sudir.mkdir(parents=True, exist_ok=True)
+    stack = {}
+    for src in sorted(stage.rglob("*.c")):
+        rel = src.relative_to(stage).as_posix()
+        obj = sudir / (rel.replace("/", "__")[:-2] + ".o")
+        try:
+            build.tc("cc", *flags, "-fstack-usage", "-c", src, "-o", obj)
+        except SystemExit:
+            continue
+        su = obj.with_suffix(".su")
+        if su.exists():
+            for line in su.read_text(errors="replace").splitlines():
+                parts = line.split("\t")
+                if len(parts) >= 2 and parts[1].strip().isdigit():
+                    stack[f"{rel}:{parts[0].split(':')[-1]}"] = int(parts[1])
+    report["stack_top"] = dict(sorted(stack.items(), key=lambda kv: -kv[1])[:25])
 
     original_tc = build.tc
 
