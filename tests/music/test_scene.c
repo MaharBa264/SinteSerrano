@@ -151,6 +151,40 @@ int main(int argc, char **argv)
             printf(" hueco%u=%.3fs", (unsigned)layer, (double)a.max_gap_frames[layer] / SCENE_RATE);
         printf("\n");
     }
+    {
+        /* Sonidos por capa: cada sonido del banco suena en algún perfil, sin
+         * errores de voz, sin clip, y no cambia el flujo de eventos. */
+        static const uint8_t sets[][4] = {
+            {SS_SOUND_CHARANGO, SS_SOUND_BAJO_ELECTRICO, SS_SOUND_KIT_ELECTRONICO, SS_SOUND_QUENA},
+            {SS_SOUND_TECLADO, SS_SOUND_BAJO_SINTE, SS_SOUND_KIT_CAJON, SS_SOUND_ACORDEON},
+            {SS_SOUND_GUITARRA, SS_SOUND_BORDON, SS_SOUND_KIT_LEGUERO, SS_SOUND_SINTE}
+        };
+        size_t k;
+        for (p = SS_MUSIC_PROFILE_ZAMBA; p <= SS_MUSIC_PROFILE_CHAMAME; ++p) {
+            ss_scene_config_t c = {0};
+            c.profile = (ss_music_profile_id_t)p;
+            c.seed = 0x50Du + (uint32_t)p;
+            c.seconds = 90u;
+            c.humanize = 2u;
+            c.block_frames = 256u;
+            c.render_audio = 1;
+            CHECK(ss_scene_run(&c, &a, NULL)); /* Por defecto. */
+            for (k = 0u; k < sizeof sets / sizeof sets[0]; ++k) {
+                uint8_t l;
+                ss_sound_assignment_default(&c.sounds);
+                for (l = 0u; l < 4u; ++l) CHECK(ss_sound_assign(&c.sounds, (uint8_t)(l + 1u), sets[k][l]) == SS_AUDIO_OK);
+                CHECK(ss_scene_run(&c, &b, NULL));
+                check_run(&c, &b);
+                CHECK(b.event_hash == a.event_hash && b.ons == a.ons);
+                if (k < 2u) CHECK(b.audio_hash != a.audio_hash);
+            }
+            memset(&c.sounds, 0, sizeof c.sounds);
+            c.sounds.id[1] = SS_SOUND_VIOLIN; /* Sonido de otra capa: rechazado. */
+            CHECK(!ss_scene_run(&c, &b, NULL));
+        }
+        printf("scene: sonidos por capa, %u juegos x 4 perfiles sin errores ni clip\n",
+               (unsigned)(sizeof sets / sizeof sets[0]));
+    }
     printf("scene: checks=%u failures=0\n", checks);
     return EXIT_SUCCESS;
 }

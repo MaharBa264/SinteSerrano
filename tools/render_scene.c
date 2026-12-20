@@ -17,6 +17,7 @@
 #include "ss_music_harmony.h"
 #include "ss_music_melody.h"
 #include "ss_music_profile.h"
+#include "ss_sound_bank.h"
 #include "ss_safety.h"
 
 #include <math.h>
@@ -56,6 +57,7 @@ typedef struct {
     uint8_t humanize;
     uint32_t block_frames;   /* 1..SCENE_BLOCK_MAX. */
     int render_audio;        /* 0: sólo eventos (sin voces ni WAV). */
+    ss_sound_assignment_t sounds; /* Sonido por capa; todo cero = por defecto. */
 } ss_scene_config_t;
 
 typedef struct {
@@ -91,9 +93,19 @@ static ss_pcm_source_t timbre_source[T_COUNT];
 static float synth_scratch[LEN_BASS];
 static int timbres_ready;
 /* Rasguidos por acorde, construidos la primera vez que se usan. */
-static int16_t strum_pcm[CHORD_KEYS][2][LEN_STRUM];
-static ss_pcm_source_t strum_source[CHORD_KEYS][2];
-static uint8_t strum_ready[CHORD_KEYS];
+/* Rasguidos por (sonido de rasguido, acorde, dirección): guitarra, charango,
+ * teclado. Construidos la primera vez que se usan. */
+#define STRUM_SOUNDS 3u
+static int16_t strum_pcm[STRUM_SOUNDS][CHORD_KEYS][2][LEN_STRUM];
+static ss_pcm_source_t strum_source[STRUM_SOUNDS][CHORD_KEYS][2];
+static uint8_t strum_ready[STRUM_SOUNDS][CHORD_KEYS];
+/* Timbres de un solo PCM de los sonidos no predeterminados (ver sound_slot). */
+#define LEN_SLOT (SCENE_RATE * 2)
+#define SOUND_SLOTS 16u
+static int16_t slot_pcm[SOUND_SLOTS][LEN_SLOT];
+static uint32_t slot_len[SOUND_SLOTS];
+static ss_pcm_source_t slot_source[SOUND_SLOTS];
+static uint8_t slot_ready[SOUND_SLOTS];
 
 static uint32_t noise_state = UINT32_C(0x2545F491);
 static float noise(void)
@@ -175,22 +187,237 @@ static void make_strum(int16_t *out, int down, float amp_scale, ss_music_chord_t
     to_pcm(synth_scratch, out, LEN_STRUM, 0.8f * amp_scale);
 }
 
-static const ss_pcm_source_t *strum_for(uint8_t key, int down)
+/* Charango: el mismo acorde una octava arriba, órdenes dobles levemente
+ * desafinados, rasguido más rápido, brillante y corto. */
+static void make_strum_charango(int16_t *out, int down, float amp_scale, ss_music_chord_t c)
 {
+    int chord[5];
+    uint32_t s;
+    chord_voicing(c, chord);
+    memset(synth_scratch, 0, sizeof synth_scratch);
+    for (s = 0; s < 5u; ++s) {
+        uint32_t order = down ? s : 4u - s, delay = order * 96u; /* 4 ms. */
+        float amp = down ? 1.0f : 0.75f;
+        int note = chord[s] + 12 > 81 ? chord[s] : chord[s] + 12;
+        ks_add(synth_scratch, LEN_STRUM, delay, midi_hz(note), amp, 0.993f, 0.85f);
+        ks_add(synth_scratch, LEN_STRUM, delay + 40u, midi_hz(note) * 1.003, amp * 0.8f, 0.993f, 0.85f);
+    }
+    to_pcm(synth_scratch, out, LEN_STRUM, 0.75f * amp_scale);
+}
+
+/* Teclado sintético: acorde de dientes de sierra (aditivo, 8 armónicos),
+ * ataque de 8 ms y caída de medio segundo; arriba más suave. */
+static void make_strum_teclado(int16_t *out, int down, float amp_scale, ss_music_chord_t c)
+{
+    const double tau = 6.2831853071795864769;
+    int chord[5];
+    uint32_t i, s;
+    chord_voicing(c, chord);
+    for (i = 0; i < LEN_STRUM; ++i) {
+        const double t = (double)i / SCENE_RATE;
+        const double env = (t < 0.008 ? t / 0.008 : 1.0) * exp(-t / (down ? 0.5 : 0.3));
+        double v = 0.0;
+        for (s = 0; s < 5u; ++s) {
+            const double f = midi_hz(chord[s] + 12);
+            unsigned h;
+            for (h = 1u; h <= 8u; ++h) v += sin(tau * f * h * t) / h * (h > 4u ? 0.5 : 1.0);
+        }
+        synth_scratch[i] = (float)(v * env);
+    }
+    to_pcm(synth_scratch, out, LEN_STRUM, (down ? 0.7f : 0.55f) * amp_scale);
+}
+
+static int strum_sound_index(uint8_t sound)
+{
+    switch (sound) {
+    case SS_SOUND_CHARANGO: return 1;
+    case SS_SOUND_TECLADO: return 2;
+    default: return 0;
+    }
+}
+
+static const ss_pcm_source_t *strum_for(uint8_t sound, uint8_t key, int down)
+{
+    const int k = strum_sound_index(sound);
     if (key >= CHORD_KEYS) return 0;
-    if (!strum_ready[key]) {
+    if (!strum_ready[k][key]) {
         ss_music_chord_t c;
         int d;
         c.root = (int8_t)(key / 3u) - 6;
         c.quality = (uint8_t)(key % 3u);
+        if (k != 0) noise_state = UINT32_C(0x9E3779B9) ^ ((uint32_t)k << 8) ^ key; /* Independiente del orden. */
         for (d = 0; d < 2; ++d) {
-            make_strum(strum_pcm[key][d], d, d ? 1.0f : 0.85f, c);
-            if (ss_pcm_source_init(&strum_source[key][d], strum_pcm[key][d], LEN_STRUM,
+            if (k == 1) make_strum_charango(strum_pcm[k][key][d], d, d ? 1.0f : 0.85f, c);
+            else if (k == 2) make_strum_teclado(strum_pcm[k][key][d], d, d ? 1.0f : 0.85f, c);
+            else make_strum(strum_pcm[k][key][d], d, d ? 1.0f : 0.85f, c);
+            if (ss_pcm_source_init(&strum_source[k][key][d], strum_pcm[k][key][d], LEN_STRUM,
                                    SCENE_RATE) != SS_AUDIO_OK) return 0;
         }
-        strum_ready[key] = 1u;
+        strum_ready[k][key] = 1u;
     }
-    return &strum_source[key][down ? 1 : 0];
+    return &strum_source[k][key][down ? 1 : 0];
+}
+
+/* Ranura del timbre de un sonido no predeterminado para un rol; -1 si el rol
+ * usa el timbre por defecto (sonidos de fábrica o chasquido de charango). */
+static int sound_slot(uint8_t sound, uint8_t role)
+{
+    switch (sound) {
+    case SS_SOUND_TECLADO: return role == SS_MUSIC_ROLE_CHASQUIDO ? 0 : -1;
+    case SS_SOUND_BAJO_ELECTRICO: return role == SS_MUSIC_ROLE_BASS ? 1 : -1;
+    case SS_SOUND_BAJO_SINTE: return role == SS_MUSIC_ROLE_BASS ? 2 : -1;
+    case SS_SOUND_KIT_ELECTRONICO:
+        return role == SS_MUSIC_ROLE_PARCHE ? 3 : role == SS_MUSIC_ROLE_ARO ? 4
+             : role == SS_MUSIC_ROLE_CAJA ? 5 : -1;
+    case SS_SOUND_KIT_CAJON:
+        return role == SS_MUSIC_ROLE_PARCHE ? 6 : role == SS_MUSIC_ROLE_ARO ? 7
+             : role == SS_MUSIC_ROLE_CAJA ? 8 : -1;
+    case SS_SOUND_QUENA: return role == SS_MUSIC_ROLE_LEAD ? 9 : -1;
+    case SS_SOUND_ACORDEON: return role == SS_MUSIC_ROLE_LEAD ? 10 : -1;
+    case SS_SOUND_SINTE: return role == SS_MUSIC_ROLE_LEAD ? 11 : -1;
+    default: return -1;
+    }
+}
+
+/* Síntesis de cada ranura. Los timbres pueden sonar sintéticos (pedido del
+ * propietario); lo importante es que cada uno se distinga y se oiga en un
+ * parlante chico (sin energía sólo por debajo de 100 Hz). */
+static void make_slot(unsigned slot)
+{
+    const double tau = 6.2831853071795864769;
+    uint32_t i, n = LEN_SLOT;
+    float lp = 0.0f, lp2 = 0.0f, prev = 0.0f;
+    double ph = 0.0, ph2 = 0.0;
+    noise_state = UINT32_C(0x51ED2701) ^ (slot * UINT32_C(0x01000193));
+    memset(synth_scratch, 0, sizeof synth_scratch);
+    switch (slot) {
+    case 0: /* Teclado: chasquido como clic filtrado corto. */
+        n = SCENE_RATE / 10;
+        for (i = 0; i < n; ++i) {
+            const double t = (double)i / SCENE_RATE;
+            float w = noise(), hp = w - prev;
+            prev = w;
+            synth_scratch[i] = hp * (float)exp(-t / 0.006) + (float)(0.5 * sin(tau * 1200.0 * t) * exp(-t / 0.01));
+        }
+        break;
+    case 1: /* Bajo eléctrico: cuerda más amortiguada y redonda, con fundamental. */
+        ks_add(synth_scratch, n, 0, midi_hz((int)BASS_ROOT_MIDI), 1.0f, 0.999f, 0.2f);
+        for (i = 0; i < n; ++i) {
+            const double t = (double)i / SCENE_RATE;
+            synth_scratch[i] += (float)(0.5 * sin(tau * midi_hz((int)BASS_ROOT_MIDI) * t) * exp(-t / 0.8));
+        }
+        break;
+    case 2: /* Bajo sintético: seno + segundo armónico saturados, caída de 0,6 s. */
+        for (i = 0; i < n; ++i) {
+            const double t = (double)i / SCENE_RATE, f = midi_hz((int)BASS_ROOT_MIDI);
+            const double v = sin(tau * f * t) + 0.6 * sin(tau * 2.0 * f * t) + 0.3 * sin(tau * 3.0 * f * t);
+            synth_scratch[i] = (float)(tanh(1.6 * v) * (t < 0.005 ? t / 0.005 : 1.0) * exp(-t / 0.6));
+        }
+        break;
+    case 3: /* Electrónico, parche: bombo tipo 808 con caída de afinación y clic. */
+        n = SCENE_RATE * 6 / 10;
+        for (i = 0; i < n; ++i) {
+            const double t = (double)i / SCENE_RATE, hz = 55.0 + 110.0 * exp(-t / 0.03);
+            ph += tau * hz / SCENE_RATE;
+            synth_scratch[i] = (float)(tanh(2.2 * sin(ph)) * exp(-t / 0.35)) +
+                               noise() * 0.5f * (float)exp(-t / 0.003);
+        }
+        break;
+    case 4: /* Electrónico, aro: aplauso (tres ráfagas de ruido en banda media). */
+        n = SCENE_RATE / 5;
+        for (i = 0; i < n; ++i) {
+            const double t = (double)i / SCENE_RATE;
+            const double env = exp(-fmod(t, 0.011) / 0.003) * (t < 0.033 ? 1.0 : 0.0) + exp(-t / 0.05) * 0.6;
+            float w = noise();
+            lp += 0.5f * (w - lp);
+            lp2 += 0.12f * (lp - lp2);
+            synth_scratch[i] = (lp - lp2) * (float)env;
+        }
+        break;
+    case 5: /* Electrónico, caja: tono de 190 Hz + ruido. */
+        n = SCENE_RATE * 3 / 10;
+        for (i = 0; i < n; ++i) {
+            const double t = (double)i / SCENE_RATE;
+            synth_scratch[i] = (float)(0.6 * sin(tau * 190.0 * t) * exp(-t / 0.05)) + noise() * 0.7f * (float)exp(-t / 0.12);
+        }
+        break;
+    case 6: /* Cajón, parche: golpe grave de la palma en el centro. */
+        n = SCENE_RATE * 4 / 10;
+        for (i = 0; i < n; ++i) {
+            const double t = (double)i / SCENE_RATE, hz = 95.0 + 40.0 * exp(-t / 0.02);
+            ph += tau * hz / SCENE_RATE;
+            ph2 += tau * hz * 2.3 / SCENE_RATE;
+            lp += 0.2f * (noise() - lp);
+            synth_scratch[i] = (float)(tanh(1.5 * (sin(ph) + 0.4 * sin(ph2))) * exp(-t / 0.12)) +
+                               lp * 1.2f * (float)exp(-t / 0.01);
+        }
+        break;
+    case 7: /* Cajón, aro: golpe agudo en el borde con zumbido de bordona. */
+    case 8:
+        n = SCENE_RATE / 4;
+        for (i = 0; i < n; ++i) {
+            const double t = (double)i / SCENE_RATE;
+            float w = noise(), hp = w - prev;
+            prev = w;
+            synth_scratch[i] = (float)(0.5 * sin(tau * (slot == 7u ? 420.0 : 330.0) * t) * exp(-t / 0.025)) +
+                               hp * (slot == 7u ? 0.8f : 1.0f) * (float)exp(-t / (slot == 7u ? 0.03 : 0.06));
+        }
+        break;
+    case 9: /* Quena: seno con pocos armónicos, soplido y vibrato tardío. */
+        for (i = 0; i < n; ++i) {
+            const double t = (double)i / SCENE_RATE;
+            const double vib = 1.0 + 0.004 * sin(tau * 5.0 * t) * (t < 0.3 ? 0.0 : t < 0.6 ? (t - 0.3) / 0.3 : 1.0);
+            const double env = (t < 0.05 ? t / 0.05 : 1.0) * exp(-t / 3.0);
+            ph += tau * midi_hz((int)LEAD_ROOT_MIDI) * vib / SCENE_RATE;
+            lp += 0.3f * (noise() - lp);
+            synth_scratch[i] = (float)((sin(ph) + 0.18 * sin(2.0 * ph) + 0.08 * sin(3.0 * ph)) * env) +
+                               lp * 0.12f * (float)env;
+        }
+        break;
+    case 10: /* Acordeón: dos lengüetas desafinadas (batido), timbre de lengüeta. */
+        for (i = 0; i < n; ++i) {
+            const double t = (double)i / SCENE_RATE, f = midi_hz((int)LEAD_ROOT_MIDI);
+            const double env = (t < 0.03 ? t / 0.03 : 1.0) * exp(-t / 4.0);
+            double v = 0.0;
+            unsigned h;
+            ph += tau * f * 0.9965 / SCENE_RATE;
+            ph2 += tau * f * 1.0035 / SCENE_RATE;
+            for (h = 1u; h <= 10u; ++h) {
+                const double a = (h % 2u ? 1.0 : 0.6) / h;
+                v += a * (sin(ph * h) + sin(ph2 * h));
+            }
+            synth_scratch[i] = (float)(v * env);
+        }
+        break;
+    case 11: /* Sinte: onda cuadrada (armónicos impares) con leve coro. */
+        for (i = 0; i < n; ++i) {
+            const double t = (double)i / SCENE_RATE, f = midi_hz((int)LEAD_ROOT_MIDI);
+            const double env = (t < 0.01 ? t / 0.01 : 1.0) * exp(-t / 2.0);
+            double v = 0.0;
+            unsigned h;
+            ph += tau * f / SCENE_RATE;
+            ph2 += tau * f * 1.004 / SCENE_RATE;
+            for (h = 1u; h <= 15u; h += 2u) v += (sin(ph * h) + 0.5 * sin(ph2 * h)) / h;
+            synth_scratch[i] = (float)(v * env);
+        }
+        break;
+    default:
+        break;
+    }
+    slot_len[slot] = n;
+    to_pcm(synth_scratch, slot_pcm[slot], n, slot >= 3u && slot <= 8u ? 0.85f : 0.75f);
+}
+
+static const ss_pcm_source_t *slot_for(int slot)
+{
+    if (slot < 0 || (unsigned)slot >= SOUND_SLOTS) return 0;
+    if (!slot_ready[slot]) {
+        make_slot((unsigned)slot);
+        if (ss_pcm_source_init(&slot_source[slot], slot_pcm[slot], slot_len[slot], SCENE_RATE) != SS_AUDIO_OK)
+            return 0;
+        slot_ready[slot] = 1u;
+    }
+    return &slot_source[slot];
 }
 
 static void make_timbres(void)
@@ -544,8 +771,13 @@ static void voice_on(scene_t *s, const ss_bridge_event_t *ev)
     const ss_pcm_source_t *source;
     if (timbre < 0) { ++s->stats->voice_errors; return; }
     source = &timbre_source[timbre];
-    if (timbre == T_STRUM_DOWN || timbre == T_STRUM_UP) {
-        source = strum_for(s->chord_by_id[ev->note_id % SCENE_ROLE_TABLE], timbre == T_STRUM_DOWN);
+    {
+        const uint8_t sound = ev->layer_id < SS_SOUND_LAYERS ? s->config.sounds.id[ev->layer_id] : 0u;
+        const int slot = sound_slot(sound, role);
+        if (timbre == T_STRUM_DOWN || timbre == T_STRUM_UP)
+            source = strum_for(sound, s->chord_by_id[ev->note_id % SCENE_ROLE_TABLE], timbre == T_STRUM_DOWN);
+        else if (slot >= 0)
+            source = slot_for(slot);
         if (!source) { ++s->stats->voice_errors; return; }
     }
     for (i = 0; i < SCENE_VOICES; ++i) {
@@ -669,6 +901,16 @@ static int ss_scene_run(const ss_scene_config_t *config, ss_scene_stats_t *stats
     memset(s, 0, sizeof *s);
     memset(stats, 0, sizeof *stats);
     s->config = *config;
+    {
+        uint8_t l, any = 0u;
+        for (l = 0u; l < SS_SOUND_LAYERS; ++l) any |= s->config.sounds.id[l];
+        if (!any) ss_sound_assignment_default(&s->config.sounds);
+        for (l = 0u; l < SS_SOUND_LAYERS; ++l) {
+            ss_sound_info_t si;
+            if (s->config.sounds.id[l] &&
+                (ss_sound_find(s->config.sounds.id[l], &si) != SS_AUDIO_OK || si.layer != l)) return 0;
+        }
+    }
     s->stats = stats;
     stats->event_hash = UINT64_C(0xCBF29CE484222325);
     stats->audio_hash = UINT64_C(0xCBF29CE484222325);
@@ -779,6 +1021,16 @@ static void ss_scene_print(const ss_scene_config_t *c, const ss_scene_stats_t *s
            info.name, (unsigned)c->seed, (unsigned)c->humanize, (unsigned)c->seconds,
            (unsigned long long)st->frames, (unsigned long long)st->scene_frames,
            (unsigned long long)(st->frames - st->scene_frames));
+    {
+        uint8_t l;
+        printf("scene: sonidos");
+        for (l = 1u; l <= 4u; ++l) {
+            ss_sound_info_t si;
+            const uint8_t id = c->sounds.id[l] ? c->sounds.id[l] : ss_sound_default(l);
+            printf(" capa%u=%s", (unsigned)l, ss_sound_find(id, &si) == SS_AUDIO_OK ? si.name : "?");
+        }
+        printf("\n");
+    }
     printf("scene: on=%llu off=%llu huerfanas_on=%llu huerfanas_off=%llu cerradas_all_off=%llu\n",
            (unsigned long long)st->ons, (unsigned long long)st->offs,
            (unsigned long long)st->orphan_on, (unsigned long long)st->orphan_off,
@@ -808,19 +1060,41 @@ static void ss_scene_print(const ss_scene_config_t *c, const ss_scene_stats_t *s
 
 int main(int argc, char **argv)
 {
-    ss_scene_config_t config = {0};
+    ss_scene_config_t config;
+    memset(&config, 0, sizeof config);
     ss_scene_stats_t stats;
     unsigned long profile, seed, seconds, humanize = 2ul;
     FILE *wav;
-    if (argc != 5 && argc != 6) {
-        fprintf(stderr, "Uso: %s perfil(1..6) semilla segundos salida.wav [humanize 0..3]\n", argv[0]);
+    if (argc < 5 || argc > 7) {
+        fprintf(stderr, "Uso: %s perfil(1..5) semilla segundos salida.wav [humanize 0..3] "
+                        "[rasguido,bajo,percusion,lead]\n"
+                        "  sonidos (IDs de ss_sound_bank.h): rasguido 1 guitarra, 2 charango, 3 teclado;\n"
+                        "  bajo 10 bordon, 11 electrico, 12 sinte; percusion 20 leguero, 21 electronico,\n"
+                        "  22 cajon; lead 30 violin, 31 quena, 32 acordeon, 33 sinte. 0 = por defecto.\n",
+                argv[0]);
         return EXIT_FAILURE;
     }
     profile = strtoul(argv[1], NULL, 10);
     seed = strtoul(argv[2], NULL, 10);
     seconds = strtoul(argv[3], NULL, 10);
-    if (argc == 6) humanize = strtoul(argv[5], NULL, 10);
-    if (profile < 1ul || profile > 6ul || seconds == 0ul || seconds > 3600ul * 3ul ||
+    if (argc >= 6) humanize = strtoul(argv[5], NULL, 10);
+    ss_sound_assignment_default(&config.sounds);
+    if (argc == 7) {
+        unsigned long v[4];
+        uint8_t l;
+        if (sscanf(argv[6], "%lu,%lu,%lu,%lu", &v[0], &v[1], &v[2], &v[3]) != 4) {
+            fprintf(stderr, "render_scene: sonidos como rasguido,bajo,percusion,lead\n");
+            return EXIT_FAILURE;
+        }
+        for (l = 0u; l < 4u; ++l) {
+            if (v[l] == 0ul) continue;
+            if (v[l] > 255ul || ss_sound_assign(&config.sounds, (uint8_t)(l + 1u), (uint8_t)v[l]) != SS_AUDIO_OK) {
+                fprintf(stderr, "render_scene: sonido %lu no vale para la capa %u\n", v[l], (unsigned)(l + 1u));
+                return EXIT_FAILURE;
+            }
+        }
+    }
+    if (profile < 1ul || profile > 5ul || seconds == 0ul || seconds > 3600ul * 3ul ||
         humanize > SS_MUSIC_PROFILE_HUMANIZE_MAX || seed > UINT32_MAX) {
         fprintf(stderr, "render_scene: argumentos fuera de rango\n");
         return EXIT_FAILURE;
