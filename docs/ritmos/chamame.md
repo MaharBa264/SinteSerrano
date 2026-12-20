@@ -1,7 +1,7 @@
 # Chamamé (perfil 4)
 
 Estado: v3, aprobado en la primera escucha del propietario (2026-12-19).
-Sin informe de investigación propio todavía. El nombre interno es
+Investigación: [chamame-investigacion.md](chamame-investigacion.md). El nombre interno es
 `Chamame` (ASCII) mientras no se verifique la tilde en la fuente de la
 pantalla.
 
@@ -18,9 +18,23 @@ pantalla.
   su ubicación.
 - El golpe usa el rol `CHASQUIDO` por ser el apagado disponible.
 
-## Armonía (v1)
+## Forma, armonía y melodía (v2)
 
-La mayor, un acorde por compás: A | A | D | E7 | E7 | E7 | A | A
-(I I IV V7 | V7 V7 I I).
+56 compases por vuelta, La mayor, un acorde por compás:
 
-Pendiente: investigación propia (marcación, sapucay, variantes) y forma.
+| Sección | Compases | Armonía |
+|---|---:|---|
+| Introducción | 8 | A E7 E7 A · A E7 E7 A |
+| Estrofa | 8 | A A E7 E7 · A A7 D A |
+| Estrofa | 8 | igual |
+| Estribillo | 8 | D A E7 A · D A E7 A |
+| Interludio | 8 | como la introducción |
+| Estrofa | 8 | igual |
+| Estribillo | 8 | igual |
+
+La melodía en 6/8 sobre la base en 3/4 va doblada por una segunda voz una
+tercera diatónica abajo, homorrítmica, como las melodías paralelas de las
+guitarras chamameceras.
+
+Pendiente: variante de acompañamiento de acordeón (bajo en 1-3-5, acento en
+la 5, la 6 en silencio), sapucay.

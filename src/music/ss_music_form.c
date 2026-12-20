@@ -14,18 +14,25 @@ typedef struct {
 } form_t;
 
 #define LOOP8 {1u, {{SS_MUSIC_SECTION_LOOP, 8u}}}
+#define S(role, bars) {SS_MUSIC_SECTION_##role, bars}
 
-/* Tablas v1: PROPUESTA PENDIENTE DE ESCUCHA HUMANA. Todas las secciones de la
- * chacarera miden 8, múltiplo del ciclo de 8 compases del bombo llamador, así
- * el repique del compás 8 de cada ciclo anuncia siempre un cambio de sección. */
+/* Tablas v2: PROPUESTA PENDIENTE DE ESCUCHA HUMANA (informes en docs/ritmos).
+ * Todas las secciones miden múltiplos de 4 (frases de cuatro compases). */
 static const form_t forms[] = {
-    LOOP8, /* Zamba. */
-    {7u, {{SS_MUSIC_SECTION_INTRO, 8u}, {SS_MUSIC_SECTION_VERSE, 8u},
-          {SS_MUSIC_SECTION_INTERLUDE, 8u}, {SS_MUSIC_SECTION_VERSE, 8u},
-          {SS_MUSIC_SECTION_INTERLUDE, 8u}, {SS_MUSIC_SECTION_VERSE, 8u},
-          {SS_MUSIC_SECTION_CHORUS, 8u}}},
-    LOOP8, /* Gato. */
-    LOOP8, /* Chamamé. */
+    /* Zamba: intro 8, estrofa 12, estrofa 12, estribillo 12 (44). */
+    {4u, {S(INTRO, 8u), S(VERSE, 12u), S(VERSE, 12u), S(CHORUS, 12u)}},
+    /* Chacarera simple (56). Secciones de 8 = ciclo del bombo llamador, así su
+     * repique del compás 8 anuncia siempre un cambio de sección. */
+    {7u, {S(INTRO, 8u), S(VERSE, 8u), S(INTERLUDE, 8u), S(VERSE, 8u),
+          S(INTERLUDE, 8u), S(VERSE, 8u), S(CHORUS, 8u)}},
+    /* Gato cuyano: intro 8; vuelta 8, giro 4, contragiro 4 (cantados),
+     * zapateo 8 (instrumental), media vuelta 4, zapateo 8, giro final 4 (48). */
+    {8u, {S(INTRO, 8u), S(VERSE, 8u), S(VERSE, 4u), S(VERSE, 4u),
+          S(INTERLUDE, 8u), S(VERSE, 4u), S(INTERLUDE, 8u), S(VERSE, 4u)}},
+    /* Chamamé canción: intro, estrofa, estrofa, estribillo, interludio,
+     * estrofa, estribillo, de 8 cada una (56). */
+    {7u, {S(INTRO, 8u), S(VERSE, 8u), S(VERSE, 8u), S(CHORUS, 8u),
+          S(INTERLUDE, 8u), S(VERSE, 8u), S(CHORUS, 8u)}},
     LOOP8  /* Libre. */
 };
 

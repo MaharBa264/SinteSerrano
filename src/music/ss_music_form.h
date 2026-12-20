@@ -2,19 +2,18 @@
 #ifndef SS_MUSIC_FORM_H
 #define SS_MUSIC_FORM_H
 
-/* Forma por perfil, versión 1. Una pieza es una lista de secciones que se
+/* Forma por perfil, versión 2 (v2: zamba, gato cuyano y chamamé). Una pieza es una lista de secciones que se
  * repite (primera y segunda de la danza). La forma decide qué sección suena
  * en cada compás y qué capas están activas; armonía y percusión la leen.
- * Chacarera simple (docs/ritmos/chacarera.md): introducción 8, estrofa 8,
- * interludio 8, estrofa 8, interludio 8, estrofa 8, estribillo 8. Los demás
- * perfiles: un único bucle de 8 compases hasta tener su investigación. */
+ * Secciones de 4, 8 o 12 compases; tablas y fuentes en docs/ritmos. Libre:
+ * un único bucle de 8 compases. */
 
 #include <stdint.h>
 
 #include "ss_music_clock.h"
 #include "ss_music_profile.h"
 
-#define SS_MUSIC_FORM_VERSION 1u
+#define SS_MUSIC_FORM_VERSION 2u
 #define SS_MUSIC_FORM_MAX_SECTIONS 8u
 
 typedef enum {

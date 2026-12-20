@@ -29,7 +29,10 @@ static void test_progressions(void)
         CHECK(ss_music_harmony_info((ss_music_profile_id_t)p, &info) == SS_MUSIC_OK);
         CHECK(info.length >= 1u && info.length <= 64u);
         CHECK(ss_music_harmony_chord((ss_music_profile_id_t)p, 0u, &first) == SS_MUSIC_OK);
-        CHECK(is_tonic(first, &info));
+        /* Empieza en una función principal: tónica, dominante (introducción
+         * del gato) o subdominante (introducción de la zamba). */
+        CHECK(is_tonic(first, &info) || (first.root == -5 && first.quality == SS_MUSIC_CHORD_DOM7) ||
+              first.root == 5);
         CHECK(ss_music_harmony_chord((ss_music_profile_id_t)p, info.length - 1u, &c) == SS_MUSIC_OK);
         if (p != SS_MUSIC_PROFILE_LIBRE) CHECK(is_tonic(c, &info));
         for (bar = 0u; bar < info.length; ++bar) {
@@ -120,11 +123,10 @@ static void test_chacarera_form(void)
     CHECK(c7.root == -2 && c7.quality == SS_MUSIC_CHORD_DOM7);
 }
 
-/* Los demás perfiles: un bucle de 8, todas las capas activas. */
+/* Libre: un bucle de 8, todas las capas activas. */
 static void test_loop_forms(void)
 {
-    static const ss_music_profile_id_t loops[] = {SS_MUSIC_PROFILE_ZAMBA, SS_MUSIC_PROFILE_GATO,
-        SS_MUSIC_PROFILE_CHAMAME, SS_MUSIC_PROFILE_LIBRE};
+    static const ss_music_profile_id_t loops[] = {SS_MUSIC_PROFILE_LIBRE};
     ss_music_form_info_t info;
     ss_music_form_position_t pos;
     size_t i;
@@ -147,12 +149,46 @@ static void test_loop_forms(void)
     CHECK(pos.section_index == (UINT64_MAX % 56u) / 8u);
 }
 
+/* Zamba (44), gato cuyano (48) y chamamé (56): secciones de 4, 8 o 12, cada
+ * sección con su progresión del mismo largo y cierre en la tónica. */
+static void test_new_forms(void)
+{
+    static const struct { ss_music_profile_id_t p; uint16_t total; uint8_t sections; uint8_t bars[8]; } f[] = {
+        {SS_MUSIC_PROFILE_ZAMBA, 44u, 4u, {8u, 12u, 12u, 12u}},
+        {SS_MUSIC_PROFILE_GATO, 48u, 8u, {8u, 8u, 4u, 4u, 8u, 4u, 8u, 4u}},
+        {SS_MUSIC_PROFILE_CHAMAME, 56u, 7u, {8u, 8u, 8u, 8u, 8u, 8u, 8u}}
+    };
+    size_t k;
+    for (k = 0u; k < sizeof f / sizeof f[0]; ++k) {
+        ss_music_form_info_t info;
+        ss_music_harmony_info_t hinfo;
+        uint64_t bar = 0u;
+        uint8_t s;
+        CHECK(ss_music_form_info(f[k].p, &info) == SS_MUSIC_OK);
+        CHECK(info.total_bars == f[k].total && info.section_count == f[k].sections);
+        CHECK(ss_music_harmony_info(f[k].p, &hinfo) == SS_MUSIC_OK && hinfo.length == f[k].total);
+        for (s = 0u; s < f[k].sections; ++s) {
+            ss_music_form_position_t pos;
+            ss_music_chord_t last;
+            uint8_t b;
+            for (b = 0u; b < f[k].bars[s]; ++b) {
+                CHECK(ss_music_form_at(f[k].p, bar + b, &pos) == SS_MUSIC_OK);
+                CHECK(pos.section_index == s && pos.bar_in_section == b && pos.section_bars == f[k].bars[s]);
+            }
+            CHECK(ss_music_harmony_chord(f[k].p, bar + f[k].bars[s] - 1u, &last) == SS_MUSIC_OK);
+            CHECK(is_tonic(last, &hinfo));
+            bar += f[k].bars[s];
+        }
+    }
+}
+
 int main(void)
 {
     test_progressions();
     test_intervals_and_invalid();
     test_chacarera_form();
     test_loop_forms();
+    test_new_forms();
     printf("harmony+form: checks=%u failures=0\n", checks);
     return EXIT_SUCCESS;
 }

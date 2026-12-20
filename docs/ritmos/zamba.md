@@ -1,7 +1,7 @@
 # Zamba (perfil 1)
 
 Estado: v3, aprobada en la primera escucha del propietario (2026-12-19).
-Sin informe de investigación propio todavía.
+Investigación: [zamba-investigacion.md](zamba-investigacion.md).
 
 6/8 lento sobre 3/4. Tempo por defecto: 60 negras con punto.
 
@@ -15,10 +15,19 @@ Sin informe de investigación propio todavía.
 - La tercera negra del 3/4 pesa en el grave (la "tumbada").
 - Aro sobre las negras con punto, parche en el "dos-tres".
 
-## Armonía (v1)
+## Forma, armonía y melodía (v2)
 
-La menor, un acorde por compás: Am | G7 | C | E7 | Am | Dm | E7 | Am
-(i VII7 III V7 | i iv V7 i).
+44 compases por vuelta, La menor, un acorde por compás:
 
-Pendiente: forma (introducción, estrofas, estribillo) y una
+| Sección | Compases | Armonía | Melodía |
+|---|---:|---|---|
+| Introducción | 8 | Dm Am E7 Am · Dm Am E7 Am | A A' |
+| Estrofa | 12 | Am Am E7 Am · G7 C E7 Am · Dm Am E7 Am | A B A' |
+| Estrofa | 12 | igual (misma música) | igual |
+| Estribillo | 12 | C G7 G7 C · C7 F E7 Am · Dm Am E7 Am | A B A' |
+
+Las frases de 12 siguen exposición, diferenciación y conclusión
+(Martínez): A, una B con motivo nuevo y A' que retoma el ritmo de A.
+
+Pendiente: el estribillo de 4+3+4 como variante, el festejo/arresto y (introducción, estrofas, estribillo) y una
 investigación como la de la chacarera.

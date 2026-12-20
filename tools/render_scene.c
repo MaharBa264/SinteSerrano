@@ -368,7 +368,9 @@ static int lane_refill_melody(scene_t *s, scene_lane_t *lane)
             e.role = SS_MUSIC_ROLE_LEAD;
             e.velocity = notes[i].velocity;
             e.index = i;
-            if (lane->has_last && e.tick <= lane->last_tick) ++s->stats->tick_regressions;
+            /* La segunda voz (terceras) comparte tick con su nota principal. */
+            if (lane->has_last && (notes[i].voice ? e.tick != lane->last_tick : e.tick <= lane->last_tick))
+                ++s->stats->tick_regressions;
             lane->last_tick = e.tick;
             lane->has_last = 1;
             lane->items[(lane->head + lane->count) % SCENE_QUEUE] = e;

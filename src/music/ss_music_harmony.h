@@ -2,8 +2,8 @@
 #ifndef SS_MUSIC_HARMONY_H
 #define SS_MUSIC_HARMONY_H
 
-/* Armonía por perfil, versión 2 (v2: progresión por sección de la forma,
- * ss_music_form.h): un acorde por compás (ritmo armónico más
+/* Armonía por perfil, versión 3 (v3: una progresión por cada sección de la
+ * forma, ss_music_form.h; zamba, gato y chamamé con forma): un acorde por compás (ritmo armónico más
  * frecuente en el corpus de chacareras de Santillán, docs/ritmos), en
  * progresiones de 8 compases con cadencias V7–I. El motor sólo decide la
  * función: raíz relativa a la tónica y calidad. El voicing y el timbre los
@@ -14,7 +14,7 @@
 #include "ss_music_clock.h"
 #include "ss_music_profile.h"
 
-#define SS_MUSIC_HARMONY_VERSION 2u
+#define SS_MUSIC_HARMONY_VERSION 3u
 #define SS_MUSIC_HARMONY_MAX_TONES 4u
 
 typedef enum {

@@ -7,10 +7,10 @@ fuentes de las decisiones de diseño.
 
 | ID | Perfil | Compás | Tempo por defecto | Definición | Investigación |
 |---:|---|---|---|---|---|
-| 1 | Zamba | 6/8 sobre 3/4 | 60 negras con punto | [zamba.md](zamba.md) | — |
+| 1 | Zamba | 6/8 sobre 3/4 | 60 negras con punto | [zamba.md](zamba.md) | [zamba-investigacion.md](zamba-investigacion.md) |
 | 2 | Chacarera | 6/8 sobre 3/4 | 108 negras con punto | [chacarera.md](chacarera.md) | [chacarera-investigacion.md](chacarera-investigacion.md) |
-| 3 | Gato | 6/8 sobre 3/4 | 92 negras con punto | [gato.md](gato.md) | — |
-| 4 | Chamamé | 3/4 | 168 negras | [chamame.md](chamame.md) | — |
+| 3 | Gato (cuyano) | 6/8 sobre 3/4 | 92 negras con punto | [gato.md](gato.md) | [gato-investigacion.md](gato-investigacion.md) |
+| 4 | Chamamé | 3/4 | 168 negras | [chamame.md](chamame.md) | [chamame-investigacion.md](chamame-investigacion.md) |
 | 5 | Libre | sin compás | 60 negras (ventana) | sin acentos ni compás; rasguido y bajo lentos | — |
 
 Vidala, baguala y huayno se retiraron en v3 tras la primera escucha del
@@ -28,14 +28,16 @@ dominante. Las progresiones de cada ritmo están en su definición.
 ## Forma
 
 `src/music/ss_music_form.c` (v1): la pieza es una lista de secciones que se
-repite; decide la progresión de cada compás y qué capas suenan. Chacarera:
-forma simple completa (ver su definición). Los demás perfiles: un bucle de
-8 compases hasta tener su investigación.
+repite; decide la progresión de cada compás y qué capas suenan. Zamba (44),
+chacarera simple (56), gato cuyano (48) y chamamé (56) tienen forma
+completa; libre es un bucle de 8.
 
 ## Melodía
 
-`src/music/ss_music_melody.c` (v1): melodía generativa por sección en la
-capa 4 (lead). Sólo chacarera; reglas en su definición.
+`src/music/ss_music_melody.c` (v2): melodía generativa por sección en la
+capa 4 (lead) para todos los perfiles salvo libre. Secciones de 4 (A), 8
+(A A') y 12 (A B A'); el chamamé suma una segunda voz en terceras. Reglas en
+la definición de la chacarera.
 
 ## Convenciones
 

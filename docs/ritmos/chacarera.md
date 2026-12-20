@@ -55,7 +55,7 @@ E7 → Am. Introducción de 8 fija para toda la pieza, como pide el informe.
 render. Generativa por semilla y determinista. Reglas, todas verificadas por
 `tests/music/test_melody.c`:
 
-- Grupos de cuatro compases: el 1 es el más denso, el 2 empieza con la
+- (v2: el mismo generador sirve a zamba, gato y chamamé.) Grupos de cuatro compases: el 1 es el más denso, el 2 empieza con la
   síncopa ligada desde la 6.a corchea del 1, el 3 continúa y el 4 resuelve
   con una nota larga (Mola: densidad máxima en 1 y 5, síncopa entre 1–2 y
   5–6).
