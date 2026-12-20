@@ -1,0 +1,73 @@
+name: Imagen DEV de SinteSerrano (adaptador)
+on:
+  push:
+    branches: ["ss/**", "develop"]
+    paths: ["src/**", "fm1/**", "tools/firmware_adapter.py", ".github/workflows/firmware-adapter.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: firmware-adapter-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  adapter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          submodules: true
+          persist-credentials: false
+      - name: Verificar baseline fijado
+        shell: bash
+        run: test "$(git -C third_party/nachtfahrt rev-parse HEAD)" = 5c3d69c4a04421cf4d06390e31eed0bf1271cf92
+      - name: Obtener toolchain JieLi fijado por hash
+        shell: bash
+        run: |
+          mkdir -p .adapter/toolchain
+          curl --fail --location --retry 1 --connect-timeout 20 --max-time 180 \
+            https://pkgman.jieliapp.com/s/linux-toolchain -o .adapter/toolchain.tar.xz
+          echo 'a1545cddbc451a06bac43eb5cd96d831470c42a97c5c0b1f98879a20fc7647bd  .adapter/toolchain.tar.xz' | sha256sum --check -
+          tar --extract --xz --file .adapter/toolchain.tar.xz --no-same-owner --directory .adapter/toolchain
+          compiler="$(find -L "$GITHUB_WORKSPACE/.adapter/toolchain" -path '*/pi32v2/bin/clang' -type f -print -quit)"
+          test -n "$compiler"
+          printf 'JIELI_TOOLCHAIN=%s\n' "${compiler%/pi32v2/bin/clang}" >> "$GITHUB_ENV"
+          python3 -m venv .adapter/venv
+          .adapter/venv/bin/python -m pip install Pillow==12.0.0 > /dev/null
+      - name: Obtener SDK AC79 oficial fijado por commit
+        shell: bash
+        run: |
+          timeout 300s git clone --depth 1 --single-branch --branch AC79NN_SDK_V1.2.1_2023-12-13 \
+            https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git .adapter/sdk > .adapter/sdk-clone.txt 2>&1
+          test "$(git -C .adapter/sdk rev-parse HEAD)" = d179b4484759423312073f5fbb232501aa491047
+      - name: Enlazar imagen DEV y empaquetar
+        env:
+          JIELI_DOCKER: "0"
+        shell: bash
+        run: |
+          export PATH="$GITHUB_WORKSPACE/.adapter/venv/bin:$PATH"
+          git rev-parse HEAD
+          python3 tools/firmware_adapter.py --upstream third_party/nachtfahrt --out .adapter/out --sdk .adapter/sdk
+          git -C third_party/nachtfahrt diff --exit-code
+      - name: Anotaciones públicas
+        if: always()
+        shell: bash
+        run: |
+          test -f .adapter/out/sinteserrano-dev.json || { echo '::error title=Adaptador::sin informe'; exit 0; }
+          python3 - <<'PY'
+          import json
+          r = json.load(open('.adapter/out/sinteserrano-dev.json', encoding='utf-8'))
+          rows = [f"imagen {r.get('image_bytes')} B sha {str(r.get('image_sha256', ''))[:16]}",
+                  f"paquete {r.get('package')} {r.get('package_bytes')} B sha {str(r.get('package_sha256', ''))[:16]}",
+                  f"motor en .pool: {r.get('engine_in_pool')}"]
+          rows += [f"CHECK {c}" for c in r.get('checks', [])]
+          print('::notice title=Imagen DEV SinteSerrano::' + '%0A'.join(rows))
+          for f in r.get('failures', [])[:9]:
+              print('::error title=Adaptador::' + f.replace('\n', '%0A'))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: sinteserrano-dev
+          path: .adapter/out/
+          retention-days: 30
