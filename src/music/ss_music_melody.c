@@ -6,7 +6,7 @@
 
 #define BAR 288u
 #define TONIC_MIDI 57   /* La3; las raíces de armonía son relativas a La. */
-#define MAX_SECTION_NOTES 96u
+#define MAX_SECTION_NOTES 64u /* 12 compases: ~48 notas como máximo. */
 #define MAX_CELL 7u
 #define MAX_GROUPS 3u   /* Secciones de hasta 12 compases. */
 
